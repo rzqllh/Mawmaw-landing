@@ -156,6 +156,7 @@ with sync_playwright() as p:
             response = page.goto(origin+"/projects/"+slug, wait_until="domcontentloaded")
             assert response and response.ok
             credit = page.get_by_text("Foto ilustrasi, bukan dokumentasi proyek.", exact=False)
+            credit.wait_for(state="visible", timeout=60000)
             assert credit.is_visible()
             cover = page.locator("header img").last
             cover.scroll_into_view_if_needed()
