@@ -4,7 +4,7 @@ import { activateModalFocus } from "./use-modal-focus.ts";
 
 test("nested dialogs contain focus, dismiss only the top layer, and restore scroll and focus", () => {
   const listeners = new Map<string, Set<(event: object) => void>>();
-  let active: ElementMock | undefined;
+  const focusState: { active?: ElementMock } = {};
   class ElementMock {
     tabIndex = 0;
     isConnected = true;
@@ -14,7 +14,7 @@ test("nested dialogs contain focus, dismiss only the top layer, and restore scro
     matches() { return false; }
     closest() { return null; }
     getClientRects() { return [1]; }
-    focus() { active = this; dispatch("focusin", { target: this }); }
+    focus() { focusState.active = this; dispatch("focusin", { target: this }); }
   }
   const dispatch = (name: string, event: object) => {
     for (const listener of listeners.get(name) ?? []) listener(event);
@@ -22,7 +22,7 @@ test("nested dialogs contain focus, dismiss only the top layer, and restore scro
   const doc = {
     body: { style: { overflow: "auto" } },
     documentElement: { style: { overflow: "clip" } },
-    get activeElement() { return active; },
+    get activeElement() { return focusState.active; },
     addEventListener(name: string, listener: (event: object) => void) {
       if (!listeners.has(name)) listeners.set(name, new Set());
       listeners.get(name)?.add(listener);
@@ -48,28 +48,28 @@ test("nested dialogs contain focus, dismiss only the top layer, and restore scro
     outside.focus();
     let outerClosed = 0, innerClosed = 0;
     cleanOuter = activateModalFocus(outer as unknown as HTMLElement, () => outerClosed++);
-    assert.equal(active, trigger);
+    assert.equal(focusState.active, trigger);
     cleanInner = activateModalFocus(inner as unknown as HTMLElement, () => innerClosed++, cancel as unknown as HTMLElement);
-    assert.equal(active, cancel);
+    assert.equal(focusState.active, cancel);
     const key = (name: string, shiftKey = false) => {
       let prevented = false;
       dispatch("keydown", { key: name, shiftKey, preventDefault: () => { prevented = true; }, stopPropagation() {} });
       assert.equal(prevented, true);
     };
     key("Tab", true);
-    assert.equal(active, confirm);
+    assert.equal(focusState.active, confirm);
     key("Tab");
-    assert.equal(active, cancel);
+    assert.equal(focusState.active, cancel);
     outside.focus();
-    assert.equal(active, cancel);
+    assert.equal(focusState.active, cancel);
     key("Escape");
     assert.equal(innerClosed, 1);
     assert.equal(outerClosed, 0);
     cleanInner(); cleanInner = undefined;
-    assert.equal(active, trigger);
+    assert.equal(focusState.active, trigger);
     assert.equal(doc.body.style.overflow, "hidden");
     cleanOuter(); cleanOuter = undefined;
-    assert.equal(active, outside);
+    assert.equal(focusState.active, outside);
     assert.equal(doc.body.style.overflow, "auto");
     assert.equal(doc.documentElement.style.overflow, "clip");
     assert.equal(listeners.get("keydown")?.size, 0);
