@@ -106,7 +106,7 @@
 html {
   background: var(--background);
   scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--navbar-height) + env(safe-area-inset-top, 0px) + 0.75rem);
+  scroll-padding-top: calc(var(--navbar-height) + env(safe-area-inset-top, 0px) + 1.5rem);
   scrollbar-color: rgba(58, 82, 65, 0.78) rgba(244, 241, 232, 0.92);
   scrollbar-gutter: stable;
   scrollbar-width: thin;

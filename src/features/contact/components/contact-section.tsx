@@ -82,7 +82,7 @@ export function ContactSection({ settings }: { settings: SiteSetting }) {
       <div className="section-container relative z-10 w-full">
         <div className="grid items-start gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
           <Reveal>
-            <div className="lg:sticky lg:top-0">
+            <div className="lg:sticky lg:top-[calc(var(--navbar-height)+env(safe-area-inset-top,0px)+1.5rem)]">
               <div className="flex items-center gap-2.5 mb-2">
                 <span className="text-[0.65rem] lg:text-[0.7rem] font-bold tracking-[0.22em] uppercase text-gold-300">
                   {contactContent.label || "KONSULTASI"}

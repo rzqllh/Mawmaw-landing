@@ -450,16 +450,16 @@ export const contactContent = {
     "Isi formulir ini dan tim Mawmaw Interior akan menghubungi Anda untuk memahami kebutuhan proyek secara lebih detail.",
   trustBullets: [
     {
-      label: "Respon awal dalam 1x24 jam",
-      icon: "clock" satisfies IconName,
+      label: "Ceritakan kebutuhan ruang",
+      icon: "chat" satisfies IconName,
     },
     {
-      label: "Konsultasi awal tanpa biaya",
-      icon: "calendar" satisfies IconName,
+      label: "Pilih layanan yang sesuai",
+      icon: "compass" satisfies IconName,
     },
     {
-      label: "Data Anda aman bersama kami",
-      icon: "shield" satisfies IconName,
+      label: "Tinjau detail sebelum dikirim",
+      icon: "check" satisfies IconName,
     },
   ],
   fields: {

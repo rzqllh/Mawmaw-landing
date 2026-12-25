@@ -53,7 +53,6 @@ const menuItemVariants = {
 export function SiteHeader({ settings }: { settings: SiteSetting }) {
   const pathname = usePathname();
   const shouldReduceMotion = useReducedMotion();
-  const [hasScrolled, setHasScrolled] = useState(false);
   const [isPastHero, setIsPastHero] = useState(false);
   const [activeSectionHref, setActiveSectionHref] = useState<string | null>(
     null
@@ -62,7 +61,6 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
   const mobileMenuTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const mobileMenuCloseRef = useRef<HTMLButtonElement>(null);
-  const showLiquidHeader = true;
   const showHeaderActions = pathname !== "/" || isPastHero;
   const activeNavHref = pathname.startsWith("/projects")
     ? "#proyek"
@@ -70,7 +68,6 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
       ? "#artikel"
       : activeSectionHref;
       
-  const [isDarkBg, setIsDarkBg] = useState(pathname === "/");
 
   const headerTransition = shouldReduceMotion
     ? { duration: 0 }
@@ -97,6 +94,25 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
     setIsMobileMenuOpen(false);
   }
 
+  function handleSectionClick(event: MouseEvent<HTMLAnchorElement>, href: string) {
+    setIsMobileMenuOpen(false);
+    if (pathname !== "/" || !href.startsWith("/#") || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const section = document.getElementById(href.slice(2));
+    if (!section) return;
+    event.preventDefault();
+    if (window.location.hash !== href.slice(1)) window.history.pushState(null, "", href);
+    // Let the mobile dialog release its scroll lock before navigating.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      section.scrollIntoView({ block: "start", behavior: shouldReduceMotion ? "instant" : "smooth" });
+      const heading = section.querySelector<HTMLElement>("h2");
+      if (heading) {
+        heading.setAttribute("tabindex", "-1");
+        heading.focus({ preventScroll: true });
+      }
+    }));
+  }
+
   useModalFocus(isMobileMenuOpen, mobileMenuRef, () => setIsMobileMenuOpen(false), mobileMenuCloseRef);
 
   useEffect(() => {
@@ -115,36 +131,7 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
 
     const updateHeaderActions = () => {
       frame = 0;
-      const scrollY = window.scrollY;
-      setHasScrolled(scrollY > 4);
-
-      const headerTargetY = 48; // Middle of header height
       const hero = document.getElementById("home-hero");
-      const contact = document.getElementById("kontak");
-      const footer = document.querySelector("footer");
-
-      let overDark = false;
-      if (hero) {
-        const heroRect = hero.getBoundingClientRect();
-        if (heroRect.bottom > headerTargetY) {
-          overDark = true;
-        }
-      }
-
-      if (contact) {
-        const contactRect = contact.getBoundingClientRect();
-        // Dari awal kontak sampai ke footer di bawahnya adalah area gelap
-        if (contactRect.top <= headerTargetY) {
-          overDark = true;
-        }
-      } else if (footer) {
-        const footerRect = footer.getBoundingClientRect();
-        if (footerRect.top <= headerTargetY) {
-          overDark = true;
-        }
-      }
-
-      setIsDarkBg(overDark);
       setIsPastHero(hero ? hero.getBoundingClientRect().bottom <= 80 : true);
 
       if (pathname === "/") {
@@ -188,12 +175,10 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
       <div className="section-container px-0">
         <motion.div
           layout
-          data-header-state={showLiquidHeader ? "glass" : "hero"}
+          data-header-state="solid" data-site-header
           className={cn(
             "mx-auto flex min-h-12 md:min-h-16 max-w-6xl items-center justify-between gap-2 rounded-pill px-3 py-1.5 md:py-2 transition-[box-shadow] duration-200 ease-out md:px-4",
-            !hasScrolled && isDarkBg && pathname === "/"
-              ? "bg-transparent border border-transparent text-[#FDFBF7]"
-              : "bg-surface/95 border border-black/10 backdrop-blur-md shadow-card text-forest-900"
+            "bg-surface border border-black/10 shadow-card text-forest-900"
           )}
           transition={headerTransition}
         >
@@ -242,11 +227,11 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
                   <li key={item.href}>
                     <Link
                       href={item.href}
+                      onClick={(event) => handleSectionClick(event, item.href)}
                       aria-current={isActive ? "location" : undefined}
                       className={cn(
                         "relative inline-flex min-h-11 items-center rounded-pill px-2 py-2 md:px-3 text-[0.8rem] lg:text-sm font-semibold hover:bg-surface/75 hover:text-forest-900 whitespace-nowrap",
-                        (!hasScrolled && isDarkBg && pathname === "/") ? "text-text-inverse" : "text-text-secondary",
-                        isActive && ((!hasScrolled && isDarkBg && pathname === "/") ? "text-text-inverse" : "text-forest-900")
+                        isActive ? "text-forest-900" : "text-text-secondary"
                       )}
                     >
                       {item.label}
@@ -254,7 +239,7 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
                         aria-hidden
                         className={cn(
                           "absolute inset-x-3 -bottom-0.5 h-[2px] origin-center rounded-t-full transition-all duration-300 ease-out",
-                          (!hasScrolled && isDarkBg && pathname === "/") ? "bg-text-inverse" : "bg-forest-900",
+                          "bg-forest-900",
                           isActive
                             ? "scale-x-100 opacity-100"
                             : "scale-x-0 opacity-0"
@@ -309,7 +294,7 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
               onClick={() => setIsMobileMenuOpen(true)}
               className={cn(
                 "flex items-center justify-center rounded-full p-2 lg:hidden transition-colors min-h-[44px] min-w-[44px]",
-                (!hasScrolled && isDarkBg && pathname === "/") ? "text-[#FDFBF7] hover:bg-white/10" : "text-forest-900 hover:bg-forest-900/5"
+                "text-forest-900 hover:bg-forest-900/5"
               )}
               aria-label="Buka menu"
               aria-controls="mobile-navigation-dialog"
@@ -372,7 +357,7 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
                   <motion.div key={item.href} variants={shouldReduceMotion ? undefined : menuItemVariants}>
                     <Link
                       href={item.href}
-                      onClick={() => setIsMobileMenuOpen(false)}
+                      onClick={(event) => handleSectionClick(event, item.href)}
                       className="group flex items-baseline justify-between border-b border-white/[0.08] pb-3.5 pt-1 transition-all focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-400"
                     >
                       <div className="flex items-baseline gap-4">

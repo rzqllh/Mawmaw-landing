@@ -52,14 +52,44 @@ with sync_playwright() as p:
             page.get_by_text(title, exact=True).filter(visible=True).first.wait_for(timeout=60000)
         page.screenshot(path=str(out / f"{variant}-{width}-home.png"))
         layout = metrics(page)
-        page.locator("#layanan").scroll_into_view_if_needed()
-        page.screenshot(path=str(out / f"{variant}-{width}-services.png"))
         if variant == "candidate":
+            # Exercise the actual navigation control, not synthetic scrolling.
+            for section in ("layanan", "kontak"):
+                if width < 1024:
+                    page.get_by_role("button", name="Buka menu").click()
+                    page.locator("#mobile-navigation-dialog").wait_for(state="visible")
+                page.locator(f'header a[href="/#{section}"]').filter(visible=True).first.click()
+                page.wait_for_function("""(id) => {
+                    const header=document.querySelector('[data-site-header]');
+                    const heading=document.querySelector('#'+id+' h2');
+                    return location.hash==='#'+id && header && heading &&
+                        heading.getBoundingClientRect().top>=header.getBoundingClientRect().bottom+8 &&
+                        heading.getBoundingClientRect().bottom<=innerHeight;
+                }""", arg=section)
+                contrast = page.evaluate("""() => {
+                    const h=document.querySelector('[data-site-header]');
+                    const fg=h.querySelector('button[aria-label="Buka menu"]');
+                    const text=innerWidth<1024 ? fg : h.querySelector('nav a');
+                    const rgb=value=>value.match(/(?:rgb|rgba)\(([^)]+)\)/)?.[1].split(/[ ,/]+/).slice(0,3).map(Number);
+                    const lum=value=>{const v=rgb(value);if(!v||v.some(Number.isNaN))return null;return v.map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0)};
+                    const a=lum(getComputedStyle(h).backgroundColor),b=lum(getComputedStyle(text).color);
+                    return {bg:getComputedStyle(h).backgroundColor,fg:getComputedStyle(text).color,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+                }""")
+                assert contrast["ratio"]>=4.5, contrast
+                record(f"anchor-{width}-{section}",contrast=contrast,
+                       headingTop=page.locator("#"+section+" h2").first.bounding_box()["y"],
+                       headerBottom=page.locator("[data-site-header]").bounding_box()["y"]+page.locator("[data-site-header]").bounding_box()["height"])
+                page.screenshot(path=str(out / f"{variant}-{width}-{'services' if section=='layanan' else 'contact'}.png"))
+            for claim in ("Respon awal dalam 1x24 jam","Konsultasi awal tanpa biaya","Data Anda aman bersama kami"):
+                assert page.get_by_text(claim,exact=True).count()==0
             page.locator("#tentang").scroll_into_view_if_needed()
             assert page.get_by_role("heading", name="Aisyah", exact=True).is_visible()
             page.screenshot(path=str(out / f"{variant}-{width}-profile.png"))
-        page.locator("#kontak").scroll_into_view_if_needed()
-        page.screenshot(path=str(out / f"{variant}-{width}-contact.png"))
+        else:
+            page.locator("#layanan").scroll_into_view_if_needed()
+            page.screenshot(path=str(out / f"{variant}-{width}-services.png"))
+            page.locator("#kontak").scroll_into_view_if_needed()
+            page.screenshot(path=str(out / f"{variant}-{width}-contact.png"))
         mode = "Panduan proyek" if variant == "candidate" else "Mode Interaktif"
         layout["modeHeight"] = page.get_by_role("button", name=mode, exact=True).bounding_box()["height"]
         if variant == "candidate":
