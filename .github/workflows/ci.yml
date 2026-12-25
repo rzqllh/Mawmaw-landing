@@ -24,7 +24,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd pg_isready
+          --health-cmd "pg_isready -U fixture -d mawmaw_fixture"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
@@ -53,7 +53,7 @@ jobs:
         run: |
           node tests/integration/prepare-prisma8-fixture.mjs
           npx --no-install prisma db sign
-          npx --no-install prisma db migrate | tee /tmp/mawmaw-prisma8-migration.log
+          npx --no-install prisma db migrate 2>&1 | tee /tmp/mawmaw-prisma8-migration.log
           grep -F "(no operations)" /tmp/mawmaw-prisma8-migration.log
           node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/integration/prisma8-fixture.mjs
         env:
