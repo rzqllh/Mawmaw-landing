@@ -1,5 +1,6 @@
 import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import {resolve} from "node:path";
 
 export type AuditVulnerability = {
   name: string;
@@ -116,9 +117,7 @@ export function runAuditCi(): void {
   );
 }
 
-const currentFile = fileURLToPath(import.meta.url);
-const executedFile = process.argv[1] ? fileURLToPath(new URL(`file:///${process.argv[1].replace(/\\/g, "/")}`)) : "";
-
-if (executedFile && currentFile.toLowerCase() === executedFile.toLowerCase()) {
-  runAuditCi();
-}
+const currentFile = resolve(fileURLToPath(import.meta.url));
+const executedFile = process.argv[1] ? resolve(process.argv[1]) : "";
+const sameFile=process.platform==="win32"?currentFile.toLowerCase()===executedFile.toLowerCase():currentFile===executedFile;
+if (executedFile && sameFile) runAuditCi();

@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import {mkdtempSync,writeFileSync,rmSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join,delimiter} from "node:path";
+import {fileURLToPath} from "node:url";
+import {spawnSync} from "node:child_process";
 import {
   checkAuditReport,
   parseAuditOutput,
@@ -138,4 +143,21 @@ test("a critical escalation of an approved upstream advisory still fails",()=>{
 
 test("audit counts cannot conceal reported high vulnerabilities",()=>{
  assert.throws(()=>parseAuditOutput(JSON.stringify({vulnerabilities:{},metadata:{vulnerabilities:{info:0,low:0,moderate:0,high:1,critical:0,total:1}}})),/inconsistent vulnerability counts/);
+});
+
+test("audit CLI entrypoint executes on absolute POSIX/Windows paths and fails a high finding",()=>{
+ const temp=mkdtempSync(join(tmpdir(),"mawmaw-audit-cli-"));
+ try {
+  const report={vulnerabilities:{fixture:{name:"fixture",severity:"high",isDirect:true,via:[{title:"Fixture high"}],effects:[]}},metadata:{vulnerabilities:{info:0,low:0,moderate:0,high:1,critical:0,total:1}}};
+  const fixture=join(temp,"report.json");writeFileSync(fixture,JSON.stringify(report));
+  const npm=join(temp,process.platform==="win32"?"npm.cmd":"npm");
+  writeFileSync(npm,process.platform==="win32"?'@echo off\r\ntype "%MAWMAW_AUDIT_FIXTURE%"\r\nexit /b 1\r\n':'#!/bin/sh\ncat "$MAWMAW_AUDIT_FIXTURE"\nexit 1\n',{mode:0o755});
+  const entry=fileURLToPath(new URL("./audit-ci.ts",import.meta.url));
+  const result=spawnSync(process.execPath,["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON","--experimental-strip-types",entry],{
+   encoding:"utf8",env:{...process.env,PATH:temp+delimiter+(process.env.PATH??""),MAWMAW_AUDIT_FIXTURE:fixture},
+  });
+  assert.equal(result.status,1,result.stdout+result.stderr);
+  assert.match(result.stderr,/audit CI gate FAILED/);
+  assert.match(result.stderr,/Fixture high/);
+ }finally{rmSync(temp,{recursive:true,force:true});}
 });
