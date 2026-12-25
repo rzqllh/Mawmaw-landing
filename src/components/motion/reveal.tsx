@@ -19,10 +19,10 @@ export function Reveal({ children, className, delay = 0 }: RevealProps) {
   return (
     <motion.div
       className={cn(className)}
-      initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
-      whileInView={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
+      initial={shouldReduceMotion ? false : { y: 8 }}
+      whileInView={shouldReduceMotion ? undefined : { y: 0 }}
       viewport={{ once: true, margin: "-10% 0px" }}
-      transition={{ duration: 0.7, ease, delay }}
+      transition={{ duration: 0.35, ease, delay }}
     >
       {children}
     </motion.div>

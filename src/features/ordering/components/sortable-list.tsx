@@ -1,61 +1,38 @@
 "use client";
 
-import React, { useState } from "react";
+import { useRef, useOptimistic, useTransition, type ReactNode } from "react";
 import {
-  DndContext,
-  closestCenter,
-  KeyboardSensor,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  DragEndEvent,
+  closestCenter, DndContext, KeyboardSensor, PointerSensor,
+  useSensor, useSensors, type DragEndEvent,
 } from "@dnd-kit/core";
 import {
-  arrayMove,
-  SortableContext,
-  sortableKeyboardCoordinates,
-  verticalListSortingStrategy,
-  useSortable,
+  SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { DotsSixVertical } from "@phosphor-icons/react";
+import { CaretDown, CaretUp, DotsSixVertical } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { reorderItems } from "../api/ordering-actions";
+import { moveOrderedItem, persistOrder } from "../order-transaction";
 
-// Define Sortable Item Component
-function SortableItem({ id, renderItem }: { id: string; renderItem: (dragHandle: React.ReactNode) => React.ReactNode }) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id });
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    zIndex: isDragging ? 10 : 1,
-  };
-
+function SortableItem({ id, renderItem, disabled, canMoveUp, canMoveDown, onMove }: {
+  id: string; renderItem: (dragHandle: ReactNode) => ReactNode; disabled: boolean;
+  canMoveUp: boolean; canMoveDown: boolean; onMove: (direction: -1|1) => void;
+}) {
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id, disabled });
+  const handleStyle = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-forest-700 hover:bg-forest-100 focus-visible:outline-2 focus-visible:outline-gold-700 disabled:opacity-40 disabled:cursor-not-allowed";
   const dragHandle = (
-    <div
-      {...attributes}
-      {...listeners}
-      className="cursor-grab hover:text-gold-600 active:cursor-grabbing p-2"
-      title="Drag to reorder"
-    >
-      <DotsSixVertical size={24} weight="bold" className="text-forest-900/40 hover:text-forest-900" />
+    <div className="inline-flex items-center gap-0.5" role="group" aria-label="Ubah urutan item">
+      <button type="button" ref={setActivatorNodeRef} {...attributes} {...listeners} disabled={disabled}
+        className={handleStyle + " cursor-grab touch-none active:cursor-grabbing"} aria-label="Seret untuk mengubah urutan">
+        <DotsSixVertical aria-hidden="true" size={22} />
+      </button>
+      <button type="button" disabled={disabled || !canMoveUp} onClick={() => onMove(-1)} className={handleStyle} aria-label="Naikkan urutan"><CaretUp aria-hidden="true" size={18}/></button>
+      <button type="button" disabled={disabled || !canMoveDown} onClick={() => onMove(1)} className={handleStyle} aria-label="Turunkan urutan"><CaretDown aria-hidden="true" size={18}/></button>
     </div>
   );
-
   return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      className={isDragging ? "opacity-50 ring-2 ring-gold-500 rounded-2xl" : ""}
-    >
+    <div ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition, zIndex: isDragging ? 10 : 1 }}
+      className={isDragging ? "opacity-70 ring-2 ring-forest-700 rounded-xl" : ""}>
       {renderItem(dragHandle)}
     </div>
   );
@@ -64,85 +41,50 @@ function SortableItem({ id, renderItem }: { id: string; renderItem: (dragHandle:
 interface SortableListProps<T extends { id: string }> {
   items: T[];
   model: "Project" | "Service";
-  renderItem: (item: T, dragHandle: React.ReactNode) => React.ReactNode;
+  renderItem: (item: T, dragHandle: ReactNode) => ReactNode;
 }
 
-export function SortableList<T extends { id: string }>({
-  items: initialItems,
-  model,
-  renderItem,
-}: SortableListProps<T>) {
-  const [items, setItems] = useState(initialItems);
-  const [isSaving, setIsSaving] = useState(false);
+export function SortableList<T extends { id: string }>({ items: initialItems, model, renderItem }: SortableListProps<T>) {
+  const [items, setOptimisticItems] = useOptimistic(initialItems);
+  const [isSaving, startTransition] = useTransition();
+  const lock = useRef(false);
+  const sensors = useSensors(useSensor(PointerSensor, {activationConstraint:{distance:6}}), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
 
-  const sensors = useSensors(
-    useSensor(PointerSensor),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    })
-  );
-
-  async function handleDragEnd(event: DragEndEvent) {
-    const { active, over } = event;
-
-    if (over && active.id !== over.id) {
-      setItems((items) => {
-        const oldIndex = items.findIndex((i) => i.id === active.id);
-        const newIndex = items.findIndex((i) => i.id === over.id);
-        const newItems = arrayMove(items, oldIndex, newIndex);
-        
-        // Save to DB immediately
-        saveOrder(newItems);
-        return newItems;
-      });
-    }
+  async function move(from: string, to: string) {
+    if (lock.current) return;
+    const previous = items;
+    const next = moveOrderedItem(previous, from, to);
+    if (!next) return;
+    lock.current = true;
+    startTransition(async () => {
+      setOptimisticItems(next);
+      try {
+        const result = await persistOrder(previous, next, changes => reorderItems(changes, model));
+        if (result.success) toast.success("Urutan tersimpan.");
+        else toast.error(result.error);
+      } finally {
+        lock.current = false;
+      }
+    });
   }
 
-  async function saveOrder(newItems: T[]) {
-    setIsSaving(true);
-    const updates = newItems.map((item, idx) => ({
-      id: item.id,
-      sortOrder: idx,
-    }));
-
-    const result = await reorderItems(updates, model);
-    if (!result.success) {
-      toast.error(result.error);
-    } else {
-      toast.success("Urutan berhasil disimpan.");
-    }
-    setIsSaving(false);
+  function handleDragEnd({ active, over }: DragEndEvent) {
+    if (over) void move(String(active.id), String(over.id));
   }
 
   return (
-    <div className="w-full relative">
-      {isSaving && (
-        <div className="absolute top-2 right-2 text-xs font-medium text-gold-600 z-10">
-          Menyimpan...
-        </div>
-      )}
-      <DndContext
-        sensors={sensors}
-        collisionDetection={closestCenter}
-        onDragEnd={handleDragEnd}
-      >
-        <SortableContext
-          items={items.map((i) => i.id)}
-          strategy={verticalListSortingStrategy}
-        >
-          <div className="flex flex-col gap-6">
-            {items.map((item) => (
-              <SortableItem 
-                key={item.id} 
-                id={item.id} 
-                renderItem={(dragHandle) => renderItem(item, dragHandle)}
-              />
+    <div className="relative w-full" aria-busy={isSaving}>
+      <p role="status" className="mb-2 min-h-5 text-sm text-text-secondary">{isSaving ? "Menyimpan urutan…" : ""}</p>
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <SortableContext items={items.map(i => i.id)} strategy={verticalListSortingStrategy}>
+          <div className="flex flex-col gap-4">
+            {items.map((item, index) => (
+              <SortableItem key={item.id} id={item.id} disabled={isSaving}
+                canMoveUp={index > 0} canMoveDown={index < items.length - 1}
+                onMove={direction => { const target = items[index + direction]; if (target) void move(item.id,target.id); }}
+                renderItem={dragHandle => renderItem(item,dragHandle)} />
             ))}
-            {items.length === 0 && (
-              <div className="text-sm text-gray-500 italic p-4 text-center border rounded-lg">
-                Belum ada data.
-              </div>
-            )}
+            {items.length === 0 && <p className="rounded-md border border-forest-900/15 p-4 text-center text-sm text-text-secondary">Belum ada data.</p>}
           </div>
         </SortableContext>
       </DndContext>

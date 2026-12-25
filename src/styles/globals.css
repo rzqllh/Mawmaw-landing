@@ -16,14 +16,20 @@
   --color-forest-700: #395241;
   --color-forest-800: #24392c;
   --color-forest-900: #112019;
+  --color-forest-950: #0a1610;
   --color-gold-100: #f5e88a;
+  --color-gold-200: #f1e17d;
   --color-gold-300: #edd96a;
+  --color-gold-400: #e0cc54;
   --color-gold-500: #d4be42;
-  --color-gold-700: #a88f2a;
+  --color-gold-600: #846b1c;
+  --color-gold-700: #745b12;
+  --color-gold-800: #5c480e;
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
   --color-text-inverse: var(--text-inverse);
+  --color-focus: var(--focus-ring);
   --color-white: #ffffff;
   --color-black: #000000;
 
@@ -88,9 +94,9 @@
   --ambient-sage: #eef3ef;
   --text-primary: #112019;
   --text-secondary: #536357;
-  --text-muted: #7c857a;
+  --text-muted: #626f64;
   --text-inverse: #faf8f1;
-  --focus-ring: rgba(212, 190, 66, 0.86);
+  --focus-ring: #745b12;
 }
 
 * {
@@ -100,8 +106,7 @@
 html {
   background: var(--background);
   scroll-behavior: smooth;
-  /* navbar height + section top-padding → section border-t nempel tepat di bawah navbar */
-  scroll-padding-top: calc(var(--navbar-height) + var(--section-pt));
+  scroll-padding-top: calc(var(--navbar-height) + env(safe-area-inset-top, 0px) + 0.75rem);
   scrollbar-color: rgba(58, 82, 65, 0.78) rgba(244, 241, 232, 0.92);
   scrollbar-gutter: stable;
   scrollbar-width: thin;
@@ -936,4 +941,7 @@ button.field-dark[data-state="open"] {
 
 .animate-fade-in-up {
   animation: fade-in-up 0.5s ease-out forwards;
+}
+#home-hero, #kontak, footer, .glass-dark, .lightbox-backdrop {
+  --focus-ring: #edd96a;
 }

@@ -4,18 +4,19 @@ import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { ProjectCard } from "./project-card";
 import { Reveal } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
-import { getFeaturedProjects } from "../api/projects-queries";
+import { CatalogUnavailable } from "@/components/feedback/catalog-unavailable";
+import { getFeaturedProjectsSection } from "../api/projects-queries";
 import { getSiteSettings } from "@/features/settings";
 
 export async function FeaturedProjectsSection() {
-  const featuredProjects = await getFeaturedProjects();
-  const settings = await getSiteSettings();
+  const [result, settings] = await Promise.all([getFeaturedProjectsSection(), getSiteSettings()]);
+  const featuredProjects = result.status === "ready" ? result.data : [];
   const [firstProject, secondProject, thirdProject] = featuredProjects;
 
   return (
-    <section id="proyek" className="relative py-16 sm:py-20 md:py-24 lg:py-28 bg-[#FAF8F5] border-t border-forest-900/[0.08]">
+    <section id="proyek" className={`relative border-t border-forest-900/[0.08] bg-surface-warm ${firstProject ? "py-16 sm:py-20 md:py-24" : "py-9 sm:py-12"}`}>
       <div className="section-container relative z-10 w-full">
-        <div className="mb-8 flex flex-col justify-between gap-6 md:mb-16 md:flex-row md:items-end">
+        <div className={`flex flex-col justify-between gap-4 md:flex-row md:items-end ${firstProject ? "mb-8 md:mb-12" : "mb-5"}`}>
         <div className="max-w-2xl">
           <div className="flex items-center gap-2.5 mb-2.5">
             <span className="text-[0.65rem] lg:text-xs font-bold tracking-[0.22em] uppercase text-gold-700">
@@ -40,7 +41,7 @@ export async function FeaturedProjectsSection() {
         </div>
       </div>
 
-      {firstProject ? (
+      {result.status === "unavailable" ? <CatalogUnavailable label="Proyek" /> : firstProject ? (
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(20rem,0.65fr)]">
           <Reveal>
             <ProjectCard
@@ -61,7 +62,7 @@ export async function FeaturedProjectsSection() {
           ) : null}
         </div>
       ) : (
-        <div className="border-y border-forest-900/15 py-10 text-text-secondary">
+        <div className="border-y border-forest-900/15 py-5 text-text-secondary">
           Portfolio pilihan sedang disiapkan.
         </div>
       )}

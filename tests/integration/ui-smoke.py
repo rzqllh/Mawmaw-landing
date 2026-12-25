@@ -1,0 +1,129 @@
+"""Public browser smoke; CI uses an isolated PostgreSQL fixture only."""
+import json
+import os
+import re
+from pathlib import Path
+from urllib.parse import urlsplit
+from playwright.sync_api import sync_playwright
+
+origin = os.environ["MAWMAW_UI_ORIGIN"]
+variant = os.environ.get("MAWMAW_UI_VARIANT", "candidate")
+assert urlsplit(origin).hostname == "127.0.0.1", "Refusing non-loopback environment"
+assert os.environ.get("MAWMAW_FIXTURE_ACK") == "disposable-only"
+out = Path(os.environ["MAWMAW_UI_EVIDENCE"])
+out.mkdir(parents=True, exist_ok=True)
+results = []
+
+
+def record(name, **values):
+    item = dict(name=name, variant=variant, **values)
+    results.append(item)
+    print(json.dumps(item, ensure_ascii=False), flush=True)
+
+
+def metrics(page):
+    return page.evaluate("""() => ({
+        viewport:innerWidth, pageWidth:document.documentElement.scrollWidth,
+        headerMenu:[...document.querySelectorAll('button[aria-label="Buka menu"]')]
+            .some(el=>el.getBoundingClientRect().width>0),
+        sections:[...document.querySelectorAll('main section')].map(el=>({
+            id:el.id,height:Math.round(el.getBoundingClientRect().height)
+        }))
+    })""")
+
+
+def protect_external(context):
+    context.route(re.compile(r"https://(?:wa\.me|api\.whatsapp\.com)/"),
+                  lambda route: route.abort())
+
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(headless=True)
+    for width, height in [(390, 844), (768, 1024), (1440, 900)]:
+        ctx = browser.new_context(viewport={"width": width, "height": height},
+                                  reduced_motion="reduce")
+        protect_external(ctx)
+        page = ctx.new_page()
+        error_messages = []
+        page.on("pageerror", lambda error: error_messages.append(str(error)))
+        response = page.goto(origin, wait_until="domcontentloaded", timeout=180000)
+        assert response and response.ok, f"home failed: {response.status if response else 'no response'}"
+        for title in ["Desain interior fixture", "Proyek fixture", "Artikel fixture"]:
+            page.get_by_text(title, exact=True).filter(visible=True).first.wait_for(timeout=60000)
+        page.screenshot(path=str(out / f"{variant}-{width}-home.png"))
+        layout = metrics(page)
+        page.locator("#layanan").scroll_into_view_if_needed()
+        page.screenshot(path=str(out / f"{variant}-{width}-services.png"))
+        page.locator("#kontak").scroll_into_view_if_needed()
+        page.screenshot(path=str(out / f"{variant}-{width}-contact.png"))
+        mode = "Panduan proyek" if variant == "candidate" else "Mode Interaktif"
+        layout["modeHeight"] = page.get_by_role("button", name=mode, exact=True).bounding_box()["height"]
+        if variant == "candidate":
+            assert layout["pageWidth"] <= width + 1
+            assert layout["modeHeight"] >= 44
+            assert layout["headerMenu"] == (width < 1024)
+            second = page.get_by_role("button", name="Furnitur custom fixture")
+            second.click()
+            assert second.get_attribute("aria-expanded") == "true"
+            region = page.locator("#" + second.get_attribute("aria-controls"))
+            assert region.is_visible() and "Deskripsi panjang" in region.inner_text()
+            assert not error_messages, error_messages
+        record(f"viewport-{width}", **layout, errors=error_messages)
+        ctx.close()
+
+    if variant == "candidate":
+        ctx = browser.new_context(viewport={"width":390,"height":844}, reduced_motion="reduce")
+        protect_external(ctx)
+        page = ctx.new_page()
+        page.goto(origin + "/#kontak", wait_until="domcontentloaded", timeout=120000)
+        page.get_by_role("button", name=re.compile("Desain Interior Perencanaan")).click()
+        next_button = page.get_by_role("button", name="Lanjut", exact=True)
+        next_button.click()
+        page.get_by_role("heading", name="Tentang ruang Anda").wait_for()
+        page.wait_for_function("document.activeElement.textContent === 'Tentang ruang Anda'")
+        page.get_by_role("button",name="Rumah",exact=True).click()
+        page.get_by_role("button",name="Di bawah 50 m²",exact=True).click()
+        next_button.click()
+        page.get_by_role("button",name=re.compile("Japandi")).click()
+        next_button.click()
+        page.get_by_role("button",name="Di bawah Rp100 juta",exact=True).click()
+        next_button.click()
+        page.get_by_role("button",name=re.compile("Secepatnya")).click()
+        next_button.click()
+        page.locator("#kontak").get_by_role("button",name="Jakarta",exact=True).click()
+        next_button.click()
+        page.locator("#wizard-name").fill("Fixture Test")
+        page.locator("#wizard-phone").fill("081234567890")
+        page.locator("#wizard-email").fill("fixture@example.invalid")
+        page.get_by_role("button",name="Kirim detail proyek",exact=True).filter(visible=True).click()
+        page.get_by_role("heading",name="Detail proyek tersimpan").wait_for(timeout=30000)
+        assert len(ctx.pages) == 1, "External tab opened automatically"
+        assert page.get_by_role("link",name="Lanjut ke WhatsApp").is_visible()
+        page.screenshot(path=str(out/"candidate-wizard-success.png"))
+        record("fixture-wizard", saved=True, automaticWhatsApp=False, explicitLink=True)
+
+        page.get_by_role("button",name="Form langsung",exact=True).click()
+        page.get_by_role("button",name="Kirim detail proyek",exact=True).filter(visible=True).click()
+        assert page.locator("[aria-invalid=true]").count() > 0
+        record("direct-form-validation", invalidFields=page.locator("[aria-invalid=true]").count())
+
+        for route, title in [
+            ("/projects", "Proyek fixture"), ("/projects/ui-fixture-project","Proyek fixture"),
+            ("/articles","Artikel fixture"), ("/articles/ui-fixture-article","Artikel fixture"),
+            ("/kebijakan-privasi","Kebijakan Privasi"), ("/admin/login","Masuk ke admin"),
+        ]:
+            response = page.goto(origin + route, wait_until="domcontentloaded", timeout=120000)
+            assert response and response.ok, route
+            page.get_by_text(title, exact=True).filter(visible=True).first.wait_for(timeout=30000)
+            assert metrics(page)["pageWidth"] <= 391, route
+            page.screenshot(path=str(out / ("candidate-" + route.strip("/").replace("/","-") + ".png")))
+            record(route, http=response.status)
+        page.goto(origin+"/projects/ui-fixture-not-present", wait_until="domcontentloaded")
+        page.get_by_role("heading",name="Ruang ini belum tersedia.").wait_for(timeout=30000)
+        page.goto(origin+"/admin", wait_until="domcontentloaded")
+        assert "/admin/login" in page.url
+        record("protected-admin",redirectedToLogin=True)
+        ctx.close()
+    browser.close()
+
+(out / f"{variant}-results.json").write_text(json.dumps(results,indent=2,ensure_ascii=False))

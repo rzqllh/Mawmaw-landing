@@ -26,3 +26,10 @@ test("gallery accepts current editor items and preserves existing image metadata
   if(parsed.success) assert.deepEqual(parsed.data.gallery,gallery);
   assert.equal(projectSchema.safeParse({...base,gallery:[{src:123}]}).success,false);
 });
+
+
+test("ordering payload rejects duplicate IDs or positions and negative values", () => {
+  for (const items of [[{id:"a",sortOrder:0},{id:"a",sortOrder:1}],[{id:"a",sortOrder:1},{id:"b",sortOrder:1}],[{id:"a",sortOrder:-1}],[]]) {
+    assert.equal(reorderSchema.safeParse({items,model:"Project"}).success,false);
+  }
+});

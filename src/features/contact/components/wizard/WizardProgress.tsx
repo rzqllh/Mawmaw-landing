@@ -8,8 +8,10 @@ export function WizardProgress() {
   const totalSteps = 7;
 
   return (
-    <div
-      className="mb-5 sm:mb-8 flex items-center gap-1.5 sm:gap-2"
+    <div className="mb-5 sm:mb-6">
+      <p aria-live="polite" className="mb-2 text-xs font-medium text-text-inverse/85">Langkah {step} dari {totalSteps}</p>
+      <div
+      className="flex items-center gap-1.5 sm:gap-2"
       role="progressbar"
       aria-label="Progres konsultasi"
       aria-valuemin={1}
@@ -30,12 +32,13 @@ export function WizardProgress() {
                 className="absolute inset-0 rounded-full bg-gold-500"
                 initial={{ width: 0 }}
                 animate={{ width: "100%" }}
-                transition={{ duration: 0.4, ease: "easeInOut" }}
+                transition={{ duration: 0.2, ease: "easeInOut" }}
               />
             )}
           </div>
         );
       })}
+      </div>
     </div>
   );
 }

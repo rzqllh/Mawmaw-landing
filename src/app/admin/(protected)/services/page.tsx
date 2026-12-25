@@ -1,8 +1,7 @@
-import { getServices, ServiceActions } from "@/features/services";
+import { getServices, ServiceOrderingList } from "@/features/services";
 import React from "react";
 import Link from "next/link";
 import { AdminPageHeader } from "@/components/admin/ui/admin-page-header";
-import { DataGrid, DataGridItem } from "@/components/admin/ui/data-grid";
 
 export const metadata = {
   title: "Layanan | Admin Mawmaw",
@@ -19,7 +18,7 @@ export default async function ServicesPage() {
         action={
           <Link
             href="/admin/services/new"
-            className="flex items-center gap-2 px-5 py-2.5 bg-forest-900 text-gold-300 font-bold rounded-lg hover:bg-forest-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500/50 shadow-sm"
+            className="flex items-center gap-2 px-5 py-2.5 bg-forest-900 text-gold-300 font-bold rounded-lg hover:bg-forest-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-700 shadow-sm"
           >
             Tambah Layanan
           </Link>
@@ -30,23 +29,10 @@ export default async function ServicesPage() {
         {services.length === 0 ? (
           <div className="admin-solid-surface flex flex-col items-center justify-center p-12 text-center">
             <p className="font-serif text-2xl text-forest-900 mb-2">Belum ada Layanan</p>
-            <p className="text-forest-900/60 text-sm">Buat layanan pertama Anda untuk menampilkannya di halaman publik.</p>
+            <p className="text-text-secondary text-sm">Buat layanan pertama Anda untuk menampilkannya di halaman publik.</p>
           </div>
         ) : (
-          <DataGrid>
-            {services.map((service) => (
-              <DataGridItem
-                key={service.id}
-                id={service.id}
-                title={service.title}
-                subtitle={`Urutan: ${service.sortOrder} • Icon: ${service.icon}`}
-                excerpt={service.description}
-                coverSrc={service.imageSrc}
-                editUrl={`/admin/services/${service.id}/edit`}
-                deleteAction={<ServiceActions id={service.id} />}
-              />
-            ))}
-          </DataGrid>
+          <ServiceOrderingList items={services.map(({id,title,description,imageSrc,sortOrder})=>({id,title,description,imageSrc,sortOrder}))} />
         )}
       </div>
     </div>

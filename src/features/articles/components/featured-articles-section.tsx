@@ -4,20 +4,21 @@ import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { ArticleCard } from "./article-card";
 import { Reveal } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
-import { getArticles } from "../api/articles-queries";
+import { CatalogUnavailable } from "@/components/feedback/catalog-unavailable";
+import { getFeaturedArticlesSectionData } from "../api/articles-queries";
 import { getSiteSettings } from "@/features/settings";
 
 export async function FeaturedArticlesSection() {
-  const articles = await getArticles();
-  const settings = await getSiteSettings();
+  const [result, settings] = await Promise.all([getFeaturedArticlesSectionData(), getSiteSettings()]);
+  const articles = result.status === "ready" ? result.data : [];
   const topArticles = articles.slice(0, 3);
   const featuredArticle = topArticles[0];
   const supportingArticles = topArticles.slice(1);
 
   return (
-    <section id="artikel" className="relative py-16 sm:py-20 md:py-24 lg:py-28 bg-[#F4F1EA] border-t border-forest-900/[0.08]">
+    <section id="artikel" className={`relative border-t border-forest-900/[0.08] bg-background-muted ${featuredArticle ? "py-16 sm:py-20 md:py-24" : "py-9 sm:py-12"}`}>
       <div className="section-container relative z-10 w-full">
-        <div className="mb-12 flex flex-col justify-between gap-6 md:mb-16 md:flex-row md:items-end">
+        <div className={`flex flex-col justify-between gap-4 md:flex-row md:items-end ${featuredArticle ? "mb-8 md:mb-12" : "mb-5"}`}>
         <div className="max-w-2xl">
           <div className="flex items-center gap-2.5 mb-2.5">
             <span className="text-[0.65rem] lg:text-xs font-bold tracking-[0.22em] uppercase text-gold-700">
@@ -42,7 +43,7 @@ export async function FeaturedArticlesSection() {
         </div>
       </div>
       
-      {featuredArticle ? (
+      {result.status === "unavailable" ? <CatalogUnavailable label="Artikel" /> : featuredArticle ? (
         <div className="grid items-start gap-8">
           <Reveal>
             <ArticleCard
@@ -61,7 +62,7 @@ export async function FeaturedArticlesSection() {
           </div>
         </div>
       ) : (
-        <div className="border-y border-forest-900/15 py-10 text-text-secondary">
+        <div className="border-y border-forest-900/15 py-5 text-text-secondary">
           Artikel terbaru sedang disiapkan.
         </div>
       )}

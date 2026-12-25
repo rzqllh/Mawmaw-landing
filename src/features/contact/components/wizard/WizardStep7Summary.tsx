@@ -71,6 +71,8 @@ export function WizardStep7Summary({
         }
       });
       setErrors(fieldErrors);
+      const field = Object.keys(fieldErrors)[0];
+      if (field) event.currentTarget.querySelector<HTMLElement>(`[name="${field}"]`)?.focus();
       return;
     }
 
@@ -83,18 +85,18 @@ export function WizardStep7Summary({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={{ y: 8 }}
+      animate={{ y: 0 }}
       exit={{ opacity: 0, y: -10 }}
-      transition={{ duration: 0.3, ease: "easeOut" }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
       className="space-y-5 sm:space-y-6"
     >
       <div>
-        <h2 className="mb-1 font-serif text-xl sm:text-2xl md:text-3xl font-normal text-white">
+        <h2 tabIndex={-1} className="mb-1 font-serif text-xl sm:text-2xl md:text-3xl font-normal text-white">
           Periksa detail proyek
         </h2>
         <p className="text-xs sm:text-sm font-sans text-white/70">
-          Pastikan ringkasan berikut sudah benar sebelum lanjut ke WhatsApp.
+          Periksa detail sebelum dikirim. Setelah tersimpan, Anda bisa lanjut ke WhatsApp.
         </p>
       </div>
 
@@ -115,6 +117,7 @@ export function WizardStep7Summary({
             <button
               type="button"
               onClick={() => setStep(item.step)}
+              disabled={isSubmitting}
               className="inline-flex min-h-11 items-center gap-2 self-center rounded-md px-2 font-sans text-sm font-medium text-gold-200 transition-colors hover:text-gold-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300"
               aria-label={`Ubah ${item.label.toLowerCase()}`}
             >
@@ -239,7 +242,7 @@ export function WizardStep7Summary({
               </>
             ) : (
               <>
-                Kirim &amp; lanjut ke WhatsApp
+                Kirim detail proyek
                 <PaperPlaneRight aria-hidden="true" className="size-5" weight="bold" />
               </>
             )}

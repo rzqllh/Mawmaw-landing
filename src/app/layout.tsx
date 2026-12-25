@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import { Toaster } from "sonner";
+import { MotionProvider } from "@/components/motion/motion-provider";
 
 import { siteConfig, heroContent } from "@/data/public-content";
 
@@ -68,7 +69,7 @@ export default function RootLayout({
       className={`${jakarta.variable} ${cormorant.variable}`}
     >
       <body className="antialiased">
-        {children}
+        <MotionProvider>{children}</MotionProvider>
         <Toaster
           richColors
           position="bottom-right"

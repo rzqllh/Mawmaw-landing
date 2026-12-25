@@ -61,7 +61,7 @@ export function AdminCommandPalette() {
         label="Global Command Menu"
       >
         <div className="flex items-center border-b border-forest-900/5 px-4">
-          <MagnifyingGlass weight="bold" className="w-5 h-5 text-forest-900/40 mr-2 shrink-0" />
+          <MagnifyingGlass weight="bold" className="w-5 h-5 text-text-muted mr-2 shrink-0" />
           <Command.Input 
             autoFocus
             value={inputValue}
@@ -72,42 +72,42 @@ export function AdminCommandPalette() {
         </div>
 
         <Command.List className="max-h-[300px] overflow-y-auto overflow-x-hidden p-2 custom-scrollbar">
-          <Command.Empty className="py-6 text-center text-sm text-forest-900/60">
+          <Command.Empty className="py-6 text-center text-sm text-text-secondary">
             Tidak ada hasil yang ditemukan.
           </Command.Empty>
 
-          <Command.Group heading="Navigasi" className="text-[11px] font-bold uppercase tracking-wider text-forest-900/40 px-2 py-1.5">
+          <Command.Group heading="Navigasi" className="text-[11px] font-bold uppercase tracking-wider text-text-muted px-2 py-1.5">
             <Command.Item 
               onSelect={() => runCommand(() => navigateTo("/admin/projects"))}
               className="flex items-center gap-3 px-3 py-2.5 mt-1 rounded-lg text-sm text-forest-900 font-medium cursor-pointer aria-selected:bg-forest-900/5 aria-selected:text-gold-700 transition-colors"
             >
-              <FolderOpen weight="duotone" className="w-4 h-4 text-forest-900/50" />
+              <FolderOpen weight="duotone" className="w-4 h-4 text-text-muted" />
               Kelola Proyek
             </Command.Item>
             <Command.Item 
               onSelect={() => runCommand(() => navigateTo("/admin/articles"))}
               className="flex items-center gap-3 px-3 py-2.5 mt-1 rounded-lg text-sm text-forest-900 font-medium cursor-pointer aria-selected:bg-forest-900/5 aria-selected:text-gold-700 transition-colors"
             >
-              <Article weight="duotone" className="w-4 h-4 text-forest-900/50" />
+              <Article weight="duotone" className="w-4 h-4 text-text-muted" />
               Kelola Artikel
             </Command.Item>
             <Command.Item 
               onSelect={() => runCommand(() => navigateTo("/admin/inbox"))}
               className="flex items-center gap-3 px-3 py-2.5 mt-1 rounded-lg text-sm text-forest-900 font-medium cursor-pointer aria-selected:bg-forest-900/5 aria-selected:text-gold-700 transition-colors"
             >
-              <Tray weight="duotone" className="w-4 h-4 text-forest-900/50" />
+              <Tray weight="duotone" className="w-4 h-4 text-text-muted" />
               Inbox Pesan
             </Command.Item>
             <Command.Item 
               onSelect={() => runCommand(() => navigateTo("/admin/services"))}
               className="flex items-center gap-3 px-3 py-2.5 mt-1 rounded-lg text-sm text-forest-900 font-medium cursor-pointer aria-selected:bg-forest-900/5 aria-selected:text-gold-700 transition-colors"
             >
-              <Briefcase weight="duotone" className="w-4 h-4 text-forest-900/50" />
+              <Briefcase weight="duotone" className="w-4 h-4 text-text-muted" />
               Kelola Layanan
             </Command.Item>
           </Command.Group>
 
-          <Command.Group heading="Aksi Cepat" className="text-[11px] font-bold uppercase tracking-wider text-forest-900/40 px-2 pt-3 pb-1.5 mt-2 border-t border-forest-900/5">
+          <Command.Group heading="Aksi Cepat" className="text-[11px] font-bold uppercase tracking-wider text-text-muted px-2 pt-3 pb-1.5 mt-2 border-t border-forest-900/5">
             <Command.Item 
               onSelect={() => runCommand(() => navigateTo("/admin/projects/new"))}
               className="flex items-center gap-3 px-3 py-2.5 mt-1 rounded-lg text-sm text-forest-900 font-medium cursor-pointer aria-selected:bg-forest-900/5 aria-selected:text-gold-700 transition-colors"
@@ -128,22 +128,22 @@ export function AdminCommandPalette() {
             </Command.Item>
           </Command.Group>
 
-          <Command.Group heading="Sistem" className="text-[11px] font-bold uppercase tracking-wider text-forest-900/40 px-2 pt-3 pb-1.5 mt-2 border-t border-forest-900/5">
+          <Command.Group heading="Sistem" className="text-[11px] font-bold uppercase tracking-wider text-text-muted px-2 pt-3 pb-1.5 mt-2 border-t border-forest-900/5">
             <Command.Item 
               onSelect={() => runCommand(() => window.open("/", "_blank"))}
               className="flex items-center gap-3 px-3 py-2.5 mt-1 rounded-lg text-sm text-forest-900 font-medium cursor-pointer aria-selected:bg-forest-900/5 aria-selected:text-gold-700 transition-colors"
             >
-              <House weight="duotone" className="w-4 h-4 text-forest-900/50" />
+              <House weight="duotone" className="w-4 h-4 text-text-muted" />
               Lihat Website Publik
             </Command.Item>
           </Command.Group>
         </Command.List>
 
         <div className="border-t border-forest-900/5 px-4 py-3 bg-forest-900/[0.02] flex items-center justify-between">
-          <div className="flex items-center gap-2 text-xs text-forest-900/40 font-medium">
+          <div className="flex items-center gap-2 text-xs text-text-muted font-medium">
             <span className="bg-white border border-forest-900/10 px-1.5 py-0.5 rounded shadow-sm text-[10px] font-bold font-mono">↑↓</span> navigasi
           </div>
-          <div className="flex items-center gap-2 text-xs text-forest-900/40 font-medium">
+          <div className="flex items-center gap-2 text-xs text-text-muted font-medium">
             <span className="bg-white border border-forest-900/10 px-1.5 py-0.5 rounded shadow-sm text-[10px] font-bold font-mono">Enter</span> pilih
           </div>
         </div>

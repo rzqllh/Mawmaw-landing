@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 /* ─── Nav Group label ─── */
 function NavGroupLabel({ children }: { children: React.ReactNode }) {
   return (
-    <div className="px-2 mt-5 mb-2 first:mt-0 text-[10px] font-bold text-forest-900/40 uppercase tracking-widest">
+    <div className="px-2 mt-5 mb-2 first:mt-0 text-[10px] font-bold text-text-muted uppercase tracking-widest">
       {children}
     </div>
   );
@@ -39,10 +39,10 @@ function NavLink({
     <Link
       href={href}
       className={cn(
-        "group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-bold transition-all duration-200 relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500/50",
+        "group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-bold transition-all duration-200 relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-700",
         isActive
           ? "bg-forest-900 shadow-md shadow-forest-900/10 !text-white"
-          : "text-forest-900/60 hover:text-forest-900 hover:bg-forest-900/5"
+          : "text-text-secondary hover:text-forest-900 hover:bg-forest-900/5"
       )}
       aria-current={isActive ? "page" : undefined}
     >
@@ -67,7 +67,7 @@ export function AdminSidebar({ userEmail }: { userEmail: string }) {
       <div className="p-6 pb-4">
         <Link
           href="/admin"
-          className="flex items-center gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 rounded-md"
+          className="flex items-center gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-700 rounded-md"
           aria-label="Kembali ke Dashboard"
         >
           <div className="w-10 h-10 rounded-xl bg-forest-900/5 text-forest-900 flex items-center justify-center border border-forest-900/10 group-hover:bg-forest-900/10 transition-colors shadow-sm">
@@ -138,7 +138,7 @@ export function AdminSidebar({ userEmail }: { userEmail: string }) {
         <Link
           href="/"
           target="_blank"
-          className="group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-bold transition-colors text-forest-900/60 hover:text-forest-900 hover:bg-forest-900/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500/50 mb-3"
+          className="group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-bold transition-colors text-text-secondary hover:text-forest-900 hover:bg-forest-900/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-700 mb-3"
         >
           <ArrowSquareOut weight="duotone" className="w-4 h-4 shrink-0" />
           Lihat Website
@@ -152,7 +152,7 @@ export function AdminSidebar({ userEmail }: { userEmail: string }) {
             >
               {userEmail}
             </span>
-            <span className="text-[10px] text-forest-900/50 uppercase tracking-wider font-bold">
+            <span className="text-[10px] text-text-muted uppercase tracking-wider font-bold">
               Administrator
             </span>
           </div>

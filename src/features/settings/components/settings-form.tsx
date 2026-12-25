@@ -25,22 +25,34 @@ type SettingsProps = {
   };
 };
 
-const FormInput = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement> & { label?: string; error?: string | boolean }>(({ label, error, ...props }, ref) => (
-  <div className="space-y-1.5 w-full">
-    {label && <AdminLabel>{label}</AdminLabel>}
-    <AdminInput ref={ref} {...props} error={!!error} />
-    {error && typeof error === "string" && <p className="text-red-500 text-[11px] font-semibold">{error}</p>}
-  </div>
-));
+const FormInput = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement> & { label?: string; error?: string | boolean }>(({ label, error, ...props }, ref) => {
+  const generatedId = React.useId();
+  const id = props.id ?? generatedId;
+  const errorId = error && typeof error === "string" ? id + "-error" : undefined;
+  return (
+    <div className="w-full space-y-1.5">
+      {label && <AdminLabel htmlFor={id}>{label}</AdminLabel>}
+      <AdminInput ref={ref} {...props} id={id} error={!!error}
+        aria-describedby={[props["aria-describedby"], errorId].filter(Boolean).join(" ") || undefined} />
+      {errorId && <p id={errorId} role="alert" className="text-sm text-red-700">{error}</p>}
+    </div>
+  );
+});
 FormInput.displayName = "FormInput";
 
-const FormTextarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttributes<HTMLTextAreaElement> & { label?: string; error?: string | boolean }>(({ label, error, ...props }, ref) => (
-  <div className="space-y-1.5 w-full">
-    {label && <AdminLabel>{label}</AdminLabel>}
-    <AdminTextarea ref={ref} {...props} error={!!error} />
-    {error && typeof error === "string" && <p className="text-red-500 text-[11px] font-semibold">{error}</p>}
-  </div>
-));
+const FormTextarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttributes<HTMLTextAreaElement> & { label?: string; error?: string | boolean }>(({ label, error, ...props }, ref) => {
+  const generatedId = React.useId();
+  const id = props.id ?? generatedId;
+  const errorId = error && typeof error === "string" ? id + "-error" : undefined;
+  return (
+    <div className="w-full space-y-1.5">
+      {label && <AdminLabel htmlFor={id}>{label}</AdminLabel>}
+      <AdminTextarea ref={ref} {...props} id={id} error={!!error}
+        aria-describedby={[props["aria-describedby"], errorId].filter(Boolean).join(" ") || undefined} />
+      {errorId && <p id={errorId} role="alert" className="text-sm text-red-700">{error}</p>}
+    </div>
+  );
+});
 FormTextarea.displayName = "FormTextarea";
 
 export function SettingsForm({ initialData }: SettingsProps) {
@@ -153,7 +165,7 @@ export function SettingsForm({ initialData }: SettingsProps) {
           <Link
             href="/"
             target="_blank"
-            className="inline-flex items-center gap-2 text-[13px] font-bold text-forest-900/50 hover:text-forest-900 transition-colors px-3 py-2 rounded-lg hover:bg-forest-900/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500/50"
+            className="inline-flex items-center gap-2 text-[13px] font-bold text-forest-900/50 hover:text-forest-900 transition-colors px-3 py-2 rounded-lg hover:bg-forest-900/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-700"
           >
             <ArrowSquareOut weight="bold" className="w-4 h-4" />
             Lihat Website
@@ -184,7 +196,7 @@ export function SettingsForm({ initialData }: SettingsProps) {
                 activeTab === tab.id
                   ? "bg-forest-900 text-gold-300 border-forest-900"
                   : "bg-white text-forest-900 hover:bg-forest-900/5 border-forest-900/10"
-              } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500/50`}
+              } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-700`}
             >
               <div className="text-sm font-bold">{tab.label}</div>
               <div className={`text-xs mt-0.5 ${activeTab === tab.id ? "text-gold-300/70" : "text-forest-900/50"}`}>

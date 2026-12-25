@@ -46,7 +46,7 @@ export default async function ArticlesPage({ searchParams }: ArticlesPageProps) 
                 key={category}
                 href={category === "Semua" ? "/articles" : `/articles?category=${encodeURIComponent(category)}`}
                 aria-current={category === activeCategory ? "page" : undefined}
-                className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 ${
+                className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-700 ${
                   category === activeCategory
                     ? "border-forest-900 bg-[#112019] text-[#FAF8F1] shadow-sm"
                     : "border-forest-900/15 bg-forest-50/80 text-forest-800 hover:border-forest-500 hover:bg-forest-100"

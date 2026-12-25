@@ -35,7 +35,7 @@ export function AdminEditorShell({
         <div>
           <Link 
             href={backUrl} 
-            className="inline-flex items-center gap-2 text-forest-900/50 hover:text-gold-700 transition-colors text-xs font-bold uppercase tracking-widest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500/50 rounded-sm mb-1"
+            className="inline-flex items-center gap-2 text-text-muted hover:text-gold-700 transition-colors text-xs font-bold uppercase tracking-widest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-700 rounded-sm mb-1"
           >
             <ArrowLeft weight="bold" className="w-4 h-4" />
             {backLabel}
@@ -48,14 +48,14 @@ export function AdminEditorShell({
             <Link 
               href={previewUrl} 
               target="_blank"
-              className="text-[13px] font-bold text-forest-900/50 hover:text-forest-900 transition-colors px-3 py-2 rounded-lg hover:bg-forest-900/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500/50"
+              className="text-[13px] font-bold text-text-muted hover:text-forest-900 transition-colors px-3 py-2 rounded-lg hover:bg-forest-900/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-700"
             >
               Pratinjau
             </Link>
           )}
           <Link 
             href={backUrl} 
-            className="text-[13px] font-bold text-forest-900/50 hover:text-forest-900 transition-colors px-3 py-2 rounded-lg hover:bg-forest-900/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500/50"
+            className="text-[13px] font-bold text-text-muted hover:text-forest-900 transition-colors px-3 py-2 rounded-lg hover:bg-forest-900/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-700"
           >
             Batal
           </Link>

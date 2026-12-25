@@ -83,7 +83,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
   return (
     <>
       <ReadingProgressBar />
-      <article>
+      <article id="article-reading-content">
         <header className="section-container pt-32 md:pt-40">
           <Button asChild variant="ghost" size="sm" className="mb-8">
             <Link href="/articles">

@@ -8,18 +8,19 @@ export function ReadingProgressBar({ className }: { className?: string }) {
 
   useEffect(() => {
     const updateProgress = () => {
-      const currentScroll = window.scrollY;
-      const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
-      
-      if (scrollHeight) {
-        setProgress(Number((currentScroll / scrollHeight).toFixed(2)) * 100);
-      }
+      const article = document.getElementById("article-reading-content");
+      if (!article) return;
+      const rect = article.getBoundingClientRect();
+      const distance = rect.height - window.innerHeight;
+      const value = distance > 0 ? Math.max(0, Math.min(1, -rect.top / distance)) * 100 : rect.bottom <= window.innerHeight ? 100 : 0;
+      setProgress(value);
     };
 
     window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress);
     updateProgress();
 
-    return () => window.removeEventListener("scroll", updateProgress);
+    return () => { window.removeEventListener("scroll", updateProgress); window.removeEventListener("resize", updateProgress); };
   }, []);
 
   return (

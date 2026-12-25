@@ -1,18 +1,20 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { requireAuth } from "@/server/modules/auth";
 import { reorderSchema } from "@/shared/content";
 import { reorder } from "./ordering.service";
+import { logServerError } from "@/server/common/server-log";
 
 export async function reorderItems(items: {id:string;sortOrder:number}[], model:"Project"|"Service") {
   await requireAuth();
   const parsed = reorderSchema.safeParse({items,model});
-  if (!parsed.success) return {success:false,error:"Failed to reorder items."};
+  if (!parsed.success) return {success:false,error:"Urutan belum tersimpan. Coba lagi."};
   try {
     const paths = await reorder(parsed.data.items,parsed.data.model);
+    updateTag(parsed.data.model === "Project" ? "projects" : "services");
     paths.forEach(path => revalidatePath(path));
     return {success:true};
   } catch (error) {
-    console.error("Error reordering items:",error);
-    return {success:false,error:"Failed to reorder items."};
+    logServerError("ordering.save_failed",error);
+    return {success:false,error:"Urutan belum tersimpan. Coba lagi."};
   }
 }

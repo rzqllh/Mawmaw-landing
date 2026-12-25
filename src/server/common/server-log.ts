@@ -2,6 +2,8 @@ export type ServerErrorEvent =
   | "contact.persistence_failed"
   | "contact.rate_limit_failed"
   | "contact.notification_failed"
+  | "catalog.read_failed"
+  | "ordering.save_failed"
   | "health.check_failed"
   | "system.unhandled_error";
 

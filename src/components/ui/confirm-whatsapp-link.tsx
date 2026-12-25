@@ -10,6 +10,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
+import { WhatsappLogo } from "@phosphor-icons/react";
 
 import { useModalFocus } from "@/hooks/use-modal-focus";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -87,22 +88,13 @@ export function ConfirmWhatsappLink({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
-        className="glass-dark relative w-full max-w-[30rem] overflow-hidden rounded-[2rem] p-6 text-text-inverse shadow-[0_32px_120px_rgba(4,12,8,0.42)] md:p-7"
+        className="glass-dark relative w-full max-w-[30rem] overflow-hidden rounded-xl p-6 text-text-inverse md:p-7"
         ref={dialogRef}
         tabIndex={-1}
       >
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -right-20 -top-20 h-44 w-44 rounded-full bg-gold-300/18 blur-3xl"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -bottom-24 -left-20 h-48 w-48 rounded-full bg-text-inverse/10 blur-3xl"
-        />
-
         <div className="relative">
-          <div className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-pill border border-text-inverse/14 bg-text-inverse/10 text-sm font-extrabold text-gold-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]">
-            WA
+          <div className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-pill border border-text-inverse/20 text-gold-300">
+            <WhatsappLogo aria-hidden="true" className="size-6" />
           </div>
 
           <h2

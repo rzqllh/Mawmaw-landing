@@ -100,7 +100,7 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
   useModalFocus(isMobileMenuOpen, mobileMenuRef, () => setIsMobileMenuOpen(false), mobileMenuCloseRef);
 
   useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 768px)");
+    const desktop = window.matchMedia("(min-width: 1024px)");
     const closeDesktop = () => { if (desktop.matches) setIsMobileMenuOpen(false); };
     desktop.addEventListener("change", closeDesktop);
     return () => desktop.removeEventListener("change", closeDesktop);
@@ -184,19 +184,19 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
   }, [pathname]);
 
   return (
-    <header className="fixed inset-x-0 top-3 z-40 px-3 md:top-5">
+    <header className="fixed inset-x-0 top-[calc(env(safe-area-inset-top,0px)+0.75rem)] z-40 px-3 lg:top-[calc(env(safe-area-inset-top,0px)+1.25rem)]">
       <div className="section-container px-0">
         <motion.div
           layout
           data-header-state={showLiquidHeader ? "glass" : "hero"}
           className={cn(
-            "mx-auto flex min-h-12 md:min-h-16 max-w-6xl items-center justify-between gap-2 rounded-pill px-3 py-1.5 md:py-2 transition-all duration-300 ease-out md:px-4",
+            "mx-auto flex min-h-12 md:min-h-16 max-w-6xl items-center justify-between gap-2 rounded-pill px-3 py-1.5 md:py-2 transition-[box-shadow] duration-200 ease-out md:px-4",
             isDarkBg
               ? hasScrolled
-                ? "bg-black/40 border border-white/15 backdrop-blur-2xl text-[#FDFBF7] shadow-glass"
+                ? "bg-forest-950/85 border border-white/15 backdrop-blur-md text-[#FDFBF7] shadow-glass"
                 : "bg-transparent border border-transparent text-[#FDFBF7]"
               : hasScrolled
-                ? "bg-surface/85 border border-black/5 backdrop-blur-2xl shadow-glass text-forest-900"
+                ? "bg-surface/95 border border-black/10 backdrop-blur-md shadow-card text-forest-900"
                 : "bg-surface/60 border border-transparent backdrop-blur-sm text-forest-900"
           )}
           transition={headerTransition}
@@ -227,7 +227,7 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
             layout
             aria-label="Navigasi utama"
             className={cn(
-              "hidden flex-1 min-w-0 md:flex items-center px-4",
+              "hidden flex-1 min-w-0 lg:flex items-center px-4",
               showHeaderActions ? "justify-center" : "justify-end"
             )}
             transition={headerTransition}
@@ -248,8 +248,8 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
                       href={item.href}
                       aria-current={isActive ? "location" : undefined}
                       className={cn(
-                        "relative rounded-pill px-2 py-2 md:px-3 text-[0.8rem] lg:text-sm font-semibold transition-colors hover:bg-surface/75 hover:text-forest-900 whitespace-nowrap",
-                        isDarkBg ? "text-text-inverse/70" : "text-text-secondary",
+                        "relative inline-flex min-h-11 items-center rounded-pill px-2 py-2 md:px-3 text-[0.8rem] lg:text-sm font-semibold hover:bg-surface/75 hover:text-forest-900 whitespace-nowrap",
+                        isDarkBg ? "text-text-inverse" : "text-text-secondary",
                         isActive && (isDarkBg ? "text-text-inverse" : "text-forest-900")
                       )}
                     >
@@ -299,7 +299,7 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
                       className="h-4 w-4"
                       weight="bold"
                     />
-                    Konsultasi Proyek
+                    WhatsApp
                   </ConfirmWhatsappLink>
                 </Button>
               </motion.div>
@@ -312,7 +312,7 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
               key="mobile-toggle"
               onClick={() => setIsMobileMenuOpen(true)}
               className={cn(
-                "flex items-center justify-center rounded-full p-2 md:hidden transition-colors min-h-[44px] min-w-[44px]",
+                "flex items-center justify-center rounded-full p-2 lg:hidden transition-colors min-h-[44px] min-w-[44px]",
                 isDarkBg ? "text-[#FDFBF7] hover:bg-white/10" : "text-forest-900 hover:bg-forest-900/5"
               )}
               aria-label="Buka menu"
@@ -339,18 +339,8 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
             initial="closed"
             animate="open"
             exit="closed"
-            className="fixed inset-0 z-50 flex flex-col justify-between overflow-y-auto overflow-x-hidden bg-[#0A1610]/98 backdrop-blur-3xl px-6 sm:px-8 pt-[calc(env(safe-area-inset-top,0px)+1.25rem)] pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] text-[#FDFBF7] md:hidden"
+            className="fixed inset-0 z-50 flex flex-col justify-between overflow-y-auto overflow-x-hidden bg-[#0A1610]/98 backdrop-blur-3xl px-6 sm:px-8 pt-[calc(env(safe-area-inset-top,0px)+1.25rem)] pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] text-[#FDFBF7] lg:hidden"
           >
-            {/* WARM AMBIENT GLOW ACCENTS */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-gold-400/[0.08] blur-3xl"
-            />
-            <div
-              aria-hidden
-              className="pointer-events-none absolute bottom-12 -left-20 h-72 w-72 rounded-full bg-forest-700/25 blur-3xl"
-            />
-
             <h2 id="mobile-navigation-title" className="sr-only">Menu navigasi</h2>
 
             {/* TOP HEADER */}

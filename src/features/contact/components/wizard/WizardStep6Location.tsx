@@ -18,14 +18,14 @@ export function WizardStep6Location() {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={{ y: 8 }}
+      animate={{ y: 0 }}
       exit={{ opacity: 0, y: -10 }}
       transition={{ duration: 0.4, ease: "easeOut" }}
       className="space-y-5 sm:space-y-6"
     >
       <div>
-        <h2 id="wizard-step-6-title" className="mb-1 font-serif text-xl sm:text-2xl md:text-3xl font-normal text-white">Lokasi proyek</h2>
+        <h2 tabIndex={-1} id="wizard-step-6-title" className="mb-1 font-serif text-xl sm:text-2xl md:text-3xl font-normal text-white">Lokasi proyek</h2>
         <p className="text-xs sm:text-sm font-sans text-white/70">Pilih area tempat properti berada.</p>
       </div>
 

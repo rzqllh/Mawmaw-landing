@@ -1,4 +1,5 @@
 import { listProjectRows, readProjectRow, listArticleRows, readArticleRow, listServiceRows, readSettingsRow } from "./catalog.repository";
+import { readCatalog } from "./catalog-read";
 import type { IconName } from "@/lib/icons";
 import {
   aboutContent,
@@ -14,7 +15,7 @@ import {
 } from "@/data/public-content";
 import type { Project as PrismaProject, Article as PrismaArticle, Service as PrismaService, SiteSetting } from "@/shared/db-types";
 
-function getDefaultSiteSettings(): SiteSetting {
+export function getDefaultSiteSettings(): SiteSetting {
   return {
     id: "global",
     siteName: siteConfig.name,
@@ -84,37 +85,32 @@ function toServiceDTO(row: PrismaService): Service {
 }
 
 
-export async function projects(draft:boolean, featured=false) {
-  try {
+export async function projects(draft: boolean, featured = false) {
+  return readCatalog(async () => {
     const rows = await listProjectRows(featured ? {featured:true,...(draft ? {} : {status:"PUBLISHED"})} : draft ? undefined : {status:"PUBLISHED"});
     return rows.map(toProjectDTO);
-  } catch { return []; }
+  });
 }
-export async function project(slug:string,draft:boolean) {
-  try {
+export async function project(slug: string, draft: boolean) {
+  return readCatalog(async () => {
     const row = await readProjectRow(slug);
-    if(!row || (!draft && row.status !== "PUBLISHED")) return null;
+    if (!row || (!draft && row.status !== "PUBLISHED")) return null;
     return toProjectDTO(row);
-  } catch { return null; }
+  });
 }
-export async function articles(draft:boolean) {
-  try {
-    const rows = await listArticleRows(draft ? undefined : {status:"PUBLISHED"});
-    return rows.map(toArticleDTO);
-  } catch { return []; }
+export async function articles(draft: boolean) {
+  return readCatalog(async () => (await listArticleRows(draft ? undefined : {status:"PUBLISHED"})).map(toArticleDTO));
 }
-export async function article(slug:string,draft:boolean) {
-  try {
+export async function article(slug: string, draft: boolean) {
+  return readCatalog(async () => {
     const row = await readArticleRow(slug);
-    if(!row || (!draft && row.status !== "PUBLISHED")) return null;
+    if (!row || (!draft && row.status !== "PUBLISHED")) return null;
     return toArticleDTO(row);
-  } catch { return null; }
+  });
 }
 export async function services() {
-  try { return (await listServiceRows()).map(toServiceDTO); }
-  catch { return []; }
+  return readCatalog(async () => (await listServiceRows()).map(toServiceDTO));
 }
 export async function settings() {
-  try { return await readSettingsRow() ?? getDefaultSiteSettings(); }
-  catch { return getDefaultSiteSettings(); }
+  return readCatalog(async () => await readSettingsRow() ?? getDefaultSiteSettings());
 }

@@ -52,7 +52,7 @@ export function AdminLayoutShell({
               onClick={openDrawer}
               aria-label="Buka menu navigasi"
               aria-expanded={drawerOpen}
-              className="flex h-11 w-11 items-center justify-center rounded-lg text-forest-900/60 hover:text-forest-900 hover:bg-forest-900/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500/50"
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-text-secondary hover:text-forest-900 hover:bg-forest-900/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-700"
             >
               <List weight="bold" className="w-5 h-5" />
             </button>

@@ -27,7 +27,7 @@ import {
 } from "@/shared/contact";
 import type { SiteSetting } from "@/shared/db-types";
 import { ContactWizard } from "./contact-wizard";
-import { MagicWand, ListDashes } from "@phosphor-icons/react";
+import Link from "next/link";
 
 const defaultValues: ContactFormValues = {
   name: "",
@@ -40,6 +40,7 @@ const defaultValues: ContactFormValues = {
 export function ContactSection({ settings }: { settings: SiteSetting }) {
   const formId = useId();
   const [mode, setMode] = useState<"form" | "wizard">("wizard");
+  const [message, setMessage] = useState<{kind:"success"|"error";text:string}|null>(null);
 
   const {
     register,
@@ -53,6 +54,7 @@ export function ContactSection({ settings }: { settings: SiteSetting }) {
   });
 
   async function onSubmit(values: ContactFormValues) {
+    setMessage(null);
     try {
       const formData = new FormData();
       Object.entries(values).forEach(([key, val]) => {
@@ -61,13 +63,13 @@ export function ContactSection({ settings }: { settings: SiteSetting }) {
 
       const result = await submitContactForm(formData);
       if (!result.success) {
-        toast.error(result.error || "Gagal mengirim detail proyek.");
+        setMessage({kind:"error",text:result.error || "Detail proyek belum terkirim. Coba lagi."});
         return;
       }
-      toast.success("Detail proyek terkirim. Tim kami akan segera menghubungi Anda.");
+      setMessage({kind:"success",text:"Detail proyek terkirim. Tim kami akan segera menghubungi Anda."});
       reset();
     } catch {
-      toast.error("Detail proyek belum terkirim. Silakan coba lagi.");
+      setMessage({kind:"error",text:"Detail proyek belum terkirim. Silakan coba lagi."});
     }
   }
 
@@ -92,7 +94,7 @@ export function ContactSection({ settings }: { settings: SiteSetting }) {
                 {settings.contactTitle}
               </h2>
 
-              <p className="mt-2 max-w-[28rem] text-xs sm:text-sm text-text-inverse/75 leading-relaxed text-pretty">
+              <p className="mt-2 max-w-[28rem] text-sm sm:text-base text-text-inverse/85 leading-relaxed text-pretty">
                 {settings.contactDesc}
               </p>
 
@@ -117,38 +119,37 @@ export function ContactSection({ settings }: { settings: SiteSetting }) {
 
           <Reveal delay={0.08} className="flex flex-col justify-center">
             <div className="mb-4 sm:mb-6 flex justify-center lg:justify-start">
-              <div className="flex rounded-pill border border-white/15 bg-white/[0.06] p-1" role="group" aria-label="Pilih cara mengirim detail proyek">
+              <div className="grid w-full max-w-sm grid-cols-2 gap-1 rounded-lg border border-white/20 bg-white/[0.05] p-1" role="group" aria-label="Pilih cara mengirim detail proyek">
                 <button
                   type="button"
                   onClick={() => setMode("wizard")}
                   aria-pressed={mode === "wizard"}
                   className={cn(
-                    "flex items-center gap-1.5 px-4 py-1.5 text-xs sm:text-sm font-medium rounded-pill transition-all",
+                    "inline-flex min-h-11 items-center justify-center px-3 py-2 text-sm font-medium rounded-md transition-colors",
                     mode === "wizard" ? "bg-white text-forest-900 shadow-sm" : "text-white/70 hover:text-white"
                   )}
                 >
-                  <MagicWand weight={mode === "wizard" ? "fill" : "regular"} className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                  Mode Interaktif
+                  Panduan proyek
                 </button>
                 <button
                   type="button"
                   onClick={() => setMode("form")}
                   aria-pressed={mode === "form"}
                   className={cn(
-                    "flex items-center gap-1.5 px-4 py-1.5 text-xs sm:text-sm font-medium rounded-pill transition-all",
+                    "inline-flex min-h-11 items-center justify-center px-3 py-2 text-sm font-medium rounded-md transition-colors",
                     mode === "form" ? "bg-white text-forest-900 shadow-sm" : "text-white/70 hover:text-white"
                   )}
                 >
-                  <ListDashes weight={mode === "form" ? "fill" : "regular"} className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                  Form Langsung
+                  Form langsung
                 </button>
               </div>
             </div>
 
-            {mode === "wizard" ? (
+            <div hidden={mode !== "wizard"}>
               <ContactWizard settings={settings} />
-            ) : (
-              <form
+              <p className="mt-3 text-xs text-text-inverse/85">Detail yang dikirim dipakai untuk konsultasi. <Link href="/kebijakan-privasi" className="underline underline-offset-2">Kebijakan privasi</Link>.</p>
+            </div>
+              <form hidden={mode !== "form"}
                 noValidate
                 onSubmit={handleSubmit(onSubmit, onInvalid)}
                 className="glass-dark contact-form-card"
@@ -283,6 +284,8 @@ export function ContactSection({ settings }: { settings: SiteSetting }) {
                 </Field>
               </div>
 
+              {message && <p role={message.kind === "error" ? "alert" : "status"} className={cn("mt-4 rounded-md border p-3 text-sm", message.kind === "error" ? "border-red-300/60 text-red-200" : "border-forest-200/40 text-text-inverse")}>{message.text}</p>}
+              <p className="mt-5 text-xs text-text-inverse/85">Detail yang dikirim dipakai untuk konsultasi. <Link href="/kebijakan-privasi" className="underline underline-offset-2">Kebijakan privasi</Link>.</p>
               <div className="mt-6">
                 <Button
                   type="submit"
@@ -295,7 +298,6 @@ export function ContactSection({ settings }: { settings: SiteSetting }) {
                 </Button>
               </div>
             </form>
-            )}
           </Reveal>
         </div>
       </div>

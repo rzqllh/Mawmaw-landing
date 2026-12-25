@@ -50,7 +50,7 @@ export function AdminMobileDrawer({ open, onClose, children }: AdminMobileDrawer
             ref={closeRef}
             onClick={onClose}
             aria-label="Tutup menu"
-            className="flex h-11 w-11 items-center justify-center rounded-lg text-forest-900/50 hover:text-forest-900 hover:bg-forest-900/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500/50"
+            className="flex h-11 w-11 items-center justify-center rounded-lg text-text-muted hover:text-forest-900 hover:bg-forest-900/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-700"
           >
             <X weight="bold" className="w-5 h-5" />
           </button>
