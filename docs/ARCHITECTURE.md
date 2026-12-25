@@ -21,7 +21,7 @@ Next.js hosts public UI, protected admin UI, server actions, draft preview route
 - `src/app/(public)/`: landing, project, and article pages.
 - `src/app/admin/login/`: public login page.
 - `src/app/admin/(protected)/`: authenticated admin pages.
-- `src/app/actions/`: authenticated content mutations and contact submission pipeline.
+- `src/app/actions/`: authenticated content mutations; contact uses `src/features/contact/api/contact-actions.ts` as its server-action boundary.
 - `src/app/api/draft/`: secret-checked draft-mode entry.
 - `src/app/api/disable-draft/`: safe internal draft-mode exit.
 - `src/app/sitemap.ts` and `src/app/robots.ts`: native metadata routes.
@@ -50,12 +50,12 @@ Projects and articles expose explicit `DRAFT`/`PUBLISHED` controls. Draft previe
 
 ## Contact pipeline
 
-Direct form and seven-step wizard keep separate Zod schemas. Both feed `persistContactSubmission()` in `src/app/actions/submit-contact.ts`:
+Direct form and seven-step wizard keep separate Zod schemas. Both pass from `src/features/contact/api/contact-actions.ts` to `src/server/modules/contact/contact.controller.ts`, which validates with `src/shared/contact` before calling `contact.service.ts`:
 
 1. Validate request shape.
 2. Apply optional Upstash sliding-window rate limit.
-3. Save `ContactSubmission` through shared Prisma client.
-4. Send optional Resend notification with escaped user HTML.
+3. Save `ContactSubmission` through `contact.repository.ts` and shared Prisma client.
+4. Send optional Resend notification through `src/server/integrations/contact-notification.ts` with escaped user HTML; contact integration environment config is parsed in `src/config/env.ts`.
 
 Wizard opens WhatsApp from the direct click before awaiting persistence. WhatsApp handoff and database result remain independent outcomes.
 

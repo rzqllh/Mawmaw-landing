@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import { useWizardStore } from "@/hooks/useWizardStore";
+import { useWizardStore } from "../../stores/use-wizard-store";
 import { HouseLine, Armchair, Plus } from "@phosphor-icons/react";
 
 const servicesList = [

@@ -24,7 +24,7 @@ These are server-only interfaces, not browser endpoints.
 
 ### Direct form
 
-`submitContactForm(formData: FormData)` in `src/app/actions/submit-contact.ts` validates the flat contact schema and returns:
+`submitContactForm(formData: FormData)` in `src/features/contact/api/contact-actions.ts` validates the flat contact schema and returns:
 
 ```ts
 { success: true }
@@ -40,7 +40,7 @@ or:
 
 `submitWizardContactForm(data: ContactFormData)` validates all seven wizard steps, maps them to the shared submission shape, and calls the same persistence pipeline.
 
-`src/actions/contact.ts` is a thin client-facing delegate for the wizard.
+Both exported actions delegate to the contact controller; direct and wizard schemas are shared via `src/shared/contact/index.ts`.
 
 ## Admin actions
 
@@ -91,7 +91,7 @@ Performs a lightweight PostgreSQL database connectivity check (`SELECT 1`).
 
 ## Validation and errors
 
-- Trust-boundary inputs use Zod (`src/lib/validations/admin.ts`, `src/lib/validations/contact.ts`) or constrained enum parsing.
+- Trust-boundary inputs use Zod (`src/lib/validations/admin.ts`, `src/shared/contact/wizard.schema.ts`) or constrained enum parsing.
 - Contact rate limit returns a user-safe Indonesian message.
 - Database write failure does not prevent wizard WhatsApp handoff.
 - Server logs (`src/lib/server-log.ts`) output structured JSON for operational events without printing request secrets, credentials, or environment values.

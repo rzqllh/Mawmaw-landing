@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import { useWizardStore } from "@/hooks/useWizardStore";
+import { useWizardStore } from "../../stores/use-wizard-store";
 
 const budgetRanges = [
   { id: "<100jt", label: "Di bawah Rp100 juta" },

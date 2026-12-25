@@ -45,7 +45,7 @@ Public site tersedia di `http://localhost:3000`. Admin login tersedia di `http:/
 | `npm run start` | Menjalankan hasil build |
 | `npm run lint` | Menjalankan ESLint |
 | `npm run typecheck` | Menjalankan TypeScript tanpa emit |
-| `npm test` | Menjalankan Node test runner untuk `src/lib/*.test.ts` |
+| `npm test` | Menjalankan unit test di `src/` dan integration test di `tests/` |
 | `npm run db:seed` | Membuat default settings/services/articles dan membersihkan enam project mock lama |
 
 ## Routes

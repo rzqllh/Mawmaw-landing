@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { AnimatePresence } from "motion/react";
 import { toast } from "sonner";
-import { useWizardStore } from "@/hooks/useWizardStore";
-import { submitContactForm } from "@/actions/contact";
-import type { ContactFormData } from "@/lib/validations/contact";
-import { createWizardWhatsappHref } from "@/lib/contact-actions";
+import { useWizardStore } from "../../stores/use-wizard-store";
+import { submitWizardContactForm } from "../../api/contact-actions";
+import type { WizardContactFormData as ContactFormData } from "@/shared/contact";
+import { createWizardWhatsappHref } from "@/shared/contact";
 
 import { WizardProgress } from "./WizardProgress";
 import { WizardStep1Service } from "./WizardStep1Service";
@@ -30,7 +30,7 @@ export function WizardForm({ settings }: { settings: SiteSetting }) {
     window.open(waUrl, "_blank", "noopener,noreferrer");
 
     try {
-      const response = await submitContactForm(values);
+      const response = await submitWizardContactForm(values);
       
       if (response.success) {
         toast.success("Detail proyek tersimpan. Percakapan WhatsApp sudah dibuka.");

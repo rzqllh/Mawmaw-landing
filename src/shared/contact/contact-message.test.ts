@@ -8,8 +8,8 @@ import {
   escapeHtml,
   toWizardContactSubmission,
   type ContactFormPayload,
-} from "./contact-actions.ts";
-import { contactFormSchema as wizardContactFormSchema } from "./validations/contact.ts";
+} from "./contact-message.ts";
+import { contactFormSchema as wizardContactFormSchema } from "./wizard.schema.ts";
 
 const payload: ContactFormPayload = {
   name: "Ayu Lestari",

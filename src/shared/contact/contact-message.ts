@@ -1,4 +1,4 @@
-import { createWhatsappLink } from "./whatsapp.ts";
+import { createWhatsappLink } from "../../lib/whatsapp.ts";
 
 export type ContactChannel = "whatsapp" | "email";
 

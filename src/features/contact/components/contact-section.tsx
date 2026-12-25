@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { submitContactForm } from "@/app/actions/submit-contact";
+import { submitContactForm } from "../api/contact-actions";
 
 import { Reveal } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
@@ -24,8 +24,8 @@ import { cn } from "@/lib/utils";
 import {
   contactFormSchema,
   type ContactFormValues,
-} from "@/lib/validation";
-import { SiteSetting } from "@prisma/client";
+} from "@/shared/contact";
+import type { SiteSetting } from "@prisma/client";
 import { ContactWizard } from "./contact-wizard";
 import { MagicWand, ListDashes } from "@phosphor-icons/react";
 

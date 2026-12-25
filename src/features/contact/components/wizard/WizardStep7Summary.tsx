@@ -7,9 +7,9 @@ import {
   PaperPlaneRight,
   PencilSimple,
 } from "@phosphor-icons/react";
-import { useWizardStore } from "@/hooks/useWizardStore";
-import { getWizardLabel } from "@/lib/contact-actions";
-import { step7Schema } from "@/lib/validations/contact";
+import { useWizardStore } from "../../stores/use-wizard-store";
+import { getWizardLabel } from "@/shared/contact";
+import { step7Schema } from "@/shared/contact";
 
 export function WizardStep7Summary({
   onSubmit,

@@ -7,7 +7,7 @@
 ```text
 node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON \
   --experimental-strip-types \
-  --test src/lib/*.test.ts
+  --test "src/**/*.test.ts" "tests/**/*.test.ts"
 ```
 
 No browser E2E or visual-regression runner is installed.
@@ -77,3 +77,5 @@ git diff --check
 - Production deployment smoke tests.
 
 Add a runner only after approval and only when existing Node tests cannot cover the required seam.
+
+Colocate new unit tests beside their owned modules. The contact architecture test under `tests/integration/` rejects migrated cross-boundary imports and direct database coupling.

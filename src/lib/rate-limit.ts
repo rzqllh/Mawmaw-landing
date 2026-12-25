@@ -1,11 +1,13 @@
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
+import { getContactRateLimitConfig } from "@/config/env";
 
-export const ratelimit = process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
+const config = getContactRateLimitConfig();
+export const ratelimit = config
   ? new Ratelimit({
       redis: new Redis({
-        url: process.env.UPSTASH_REDIS_REST_URL,
-        token: process.env.UPSTASH_REDIS_REST_TOKEN,
+        url: config.url,
+        token: config.token,
       }),
       limiter: Ratelimit.slidingWindow(3, "60 s"),
       analytics: true,

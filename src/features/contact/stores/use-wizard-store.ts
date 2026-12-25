@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { ContactFormData } from "@/lib/validations/contact";
+import type { WizardContactFormData as ContactFormData } from "@/shared/contact";
 
 interface WizardState {
   step: number;
