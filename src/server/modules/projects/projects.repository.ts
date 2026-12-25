@@ -1,16 +1,11 @@
-import { db } from "@/server/db";
-import type { Prisma } from "@prisma/client";
-import type { ProjectInput,ProjectUpdateInput } from "@/shared/content";
+import { db, requireRow } from "@/server/db";
+import { z } from "zod";
+import type { ProjectInput, ProjectUpdateInput } from "@/shared/content";
 
-function toStorage(data: ProjectInput) {
-  return {...data, gallery: data.gallery as Prisma.InputJsonArray};
-}
-export const insertProject = (data: ProjectInput) => db.project.create({data: toStorage(data)});
-export const replaceProject = (id: string, data: ProjectUpdateInput) => db.project.update({where:{id},data:{...data,gallery:data.gallery as Prisma.InputJsonArray}});
-export const removeProject = (id: string) => db.project.delete({where:{id}});
-export const readProject = (id: string) => db.project.findUnique({where:{id}});
-export const findProjectSlug = (slug: string) => db.project.findUnique({where:{slug},select:{slug:true}});
-export const listAdminProjects = () => db.project.findMany({
-  orderBy: {sortOrder:"asc"},
-  select: {id:true,title:true,category:true,featured:true,slug:true,excerpt:true,coverSrc:true,year:true,status:true,createdAt:true},
-});
+export const insertProject = (data: ProjectInput) => db().orm.public.Project.create({ ...data, gallery: z.json().parse(JSON.parse(JSON.stringify(data.gallery))) });
+export const replaceProject = (id: string, data: ProjectUpdateInput) => requireRow(db().orm.public.Project.where({ id }).updateFirst({ ...data, gallery: z.json().parse(JSON.parse(JSON.stringify(data.gallery))) }));
+export const removeProject = (id: string) => requireRow(db().orm.public.Project.where({ id }).deleteFirst());
+export const readProject = (id: string) => db().orm.public.Project.where({ id }).first();
+export const findProjectSlug = (slug: string) => db().orm.public.Project.where({ slug }).select("slug").first();
+export const listAdminProjects = () => db().orm.public.Project.orderBy(row => row.sortOrder.asc())
+  .select("id", "title", "category", "featured", "slug", "excerpt", "coverSrc", "year", "status", "createdAt").all();

@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { updateSubmissionStatus } from "../api/inbox-actions";
-import type { ContactStatus } from "@prisma/client";
+import type { ContactStatus } from "@/shared/db-types";
 
 export function InboxDetailClient({ id, status }: { id: string, status: ContactStatus }) {
   useEffect(() => {

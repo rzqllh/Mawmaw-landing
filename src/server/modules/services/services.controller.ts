@@ -1,3 +1,4 @@
+import { isUniqueConstraintError } from "@/server/common/database-errors";
 import { requireAuth } from "@/server/modules/auth";
 import { entityIdSchema, formDataSchema } from "@/shared/content";
 import * as service from "./services.service";
@@ -40,8 +41,7 @@ export async function createService(formData: FormData) {
   try {
     await service.create(parsed.data);
   } catch (error: unknown) {
-    const code = (error as { code?: string })?.code;
-    if (code === "P2002") {
+    if (isUniqueConstraintError(error)) {
       return { success: false, error: "Slug layanan sudah digunakan. Gunakan slug yang berbeda." };
     }
     return { success: false, error: "Gagal menyimpan layanan. Silakan coba lagi." };
@@ -74,8 +74,7 @@ export async function updateService(id: string, formData: FormData) {
   try {
     await service.update(id, parsed.data);
   } catch (error: unknown) {
-    const code = (error as { code?: string })?.code;
-    if (code === "P2002") {
+    if (isUniqueConstraintError(error)) {
       return { success: false, error: "Slug layanan sudah digunakan. Gunakan slug yang berbeda." };
     }
     return { success: false, error: "Gagal memperbarui layanan. Silakan coba lagi." };

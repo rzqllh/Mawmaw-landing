@@ -4,7 +4,7 @@ import { useTransition } from "react";
 import { Trash, EnvelopeOpen } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { deleteSubmission, updateSubmissionStatus } from "../api/inbox-actions";
-import type { ContactStatus } from "@prisma/client";
+import type { ContactStatus } from "@/shared/db-types";
 
 export function InboxActions({ id, status }: { id: string, status: ContactStatus }) {
   const [isPending, startTransition] = useTransition();

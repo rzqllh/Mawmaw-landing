@@ -1,11 +1,10 @@
-import { db } from "@/server/db";
-import type { Prisma } from "@prisma/client";
+import { db, requireRow } from "@/server/db";
+import { z } from "zod";
+import type { settingsJsonSchema } from "./settings.schema";
 import type { SettingsInput } from "./settings.schema";
 
-export async function writeSettings(data: SettingsInput, socials: Prisma.InputJsonObject, heroStatCards: Prisma.InputJsonArray, aboutValues: Prisma.InputJsonArray) {
-  await db.siteSetting.update({
-      where: { id: "global" },
-      data: {
+export async function writeSettings(data: SettingsInput, socials: z.infer<typeof settingsJsonSchema>["socials"], heroStatCards: z.infer<typeof settingsJsonSchema>["heroStatCards"], aboutValues: z.infer<typeof settingsJsonSchema>["aboutValues"]) {
+  await requireRow(db().orm.public.SiteSetting.where({ id: "global" }).updateFirst({
         siteName: data.siteName,
         siteDescription: data.siteDescription,
         email: data.email,
@@ -17,7 +16,7 @@ export async function writeSettings(data: SettingsInput, socials: Prisma.InputJs
         heroDescription: data.heroDescription,
         heroImageSrc: data.heroImageSrc,
         heroImageAlt: data.heroImageAlt,
-        heroStatCards: heroStatCards,
+        heroStatCards: z.json().parse(JSON.parse(JSON.stringify(heroStatCards))),
 
         aboutLabel: data.aboutLabel,
         aboutTitle: data.aboutTitle,
@@ -26,7 +25,7 @@ export async function writeSettings(data: SettingsInput, socials: Prisma.InputJs
         aboutImageAlt: data.aboutImageAlt,
         aboutBadgeTitle: data.aboutBadgeTitle || null,
         aboutBadgeDesc: data.aboutBadgeDesc || null,
-        aboutValues: aboutValues,
+        aboutValues: z.json().parse(JSON.parse(JSON.stringify(aboutValues))),
 
         servicesLabel: data.servicesLabel,
         servicesTitle: data.servicesTitle,
@@ -43,6 +42,5 @@ export async function writeSettings(data: SettingsInput, socials: Prisma.InputJs
         footerHeadline: data.footerHeadline,
         footerSummary: data.footerSummary,
         copyright: data.copyright,
-      },
-    });
+    }));
 }

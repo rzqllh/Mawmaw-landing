@@ -5,7 +5,7 @@ import { User, EnvelopeSimple, MapPin, Briefcase } from "@phosphor-icons/react";
 import { AdminEditorShell } from "@/components/admin/shell/admin-editor-shell";
 import { AdminCard, AdminCardContent } from "@/components/admin/ui/admin-card";
 import { updateSubmissionStatus } from "../api/inbox-actions";
-import type { ContactStatus, ContactSubmission } from "@prisma/client";
+import type { ContactStatus, ContactSubmission } from "@/shared/db-types";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 

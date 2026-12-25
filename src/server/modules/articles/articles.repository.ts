@@ -1,12 +1,10 @@
-import { db } from "@/server/db";
+import { db, requireRow } from "@/server/db";
 import type { ArticleInput } from "@/shared/content";
 
-export const insertArticle = (data: ArticleInput) => db.article.create({data});
-export const replaceArticle = (id: string, data: ArticleInput) => db.article.update({where:{id},data});
-export const removeArticle = (id: string) => db.article.delete({where:{id}});
-export const readArticle = (id: string) => db.article.findUnique({where:{id}});
-export const findArticleSlug = (slug: string) => db.article.findUnique({where:{slug},select:{slug:true}});
-export const listAdminArticles = () => db.article.findMany({
-  orderBy: { publishedAt: "desc" },
-  select: {id:true,title:true,category:true,featured:true,publishedAt:true,slug:true,excerpt:true,coverSrc:true,status:true},
-});
+export const insertArticle = (data: ArticleInput) => db().orm.public.Article.create(data);
+export const replaceArticle = (id: string, data: ArticleInput) => requireRow(db().orm.public.Article.where({ id }).updateFirst(data));
+export const removeArticle = (id: string) => requireRow(db().orm.public.Article.where({ id }).deleteFirst());
+export const readArticle = (id: string) => db().orm.public.Article.where({ id }).first();
+export const findArticleSlug = (slug: string) => db().orm.public.Article.where({ slug }).select("slug").first();
+export const listAdminArticles = () => db().orm.public.Article.orderBy(row => row.publishedAt.desc())
+  .select("id", "title", "category", "featured", "publishedAt", "slug", "excerpt", "coverSrc", "status").all();

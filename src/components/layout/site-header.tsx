@@ -8,7 +8,7 @@ import { WhatsappLogo, List, X, ArrowRight } from "@phosphor-icons/react/dist/ss
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import { navItems } from "@/data/public-content";
-import type { SiteSetting } from "@prisma/client";
+import type { SiteSetting } from "@/shared/db-types";
 import { Button } from "@/components/ui/button";
 import { ConfirmWhatsappLink } from "@/components/ui/confirm-whatsapp-link";
 import { useModalFocus } from "@/hooks/use-modal-focus";

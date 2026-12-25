@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import type { Project } from "@prisma/client";
+import type { Project } from "@/shared/db-types";
 import { previewProject, updateProject } from "../api/projects-actions";
 import { useRouter } from "next/navigation";
 import { ProjectPrimaryContent, ProjectSidebarContent } from "./project-form";

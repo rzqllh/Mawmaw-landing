@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import type { Service } from "@prisma/client";
+import type { Service } from "@/shared/db-types";
 import { updateService } from "../api/services-actions";
 import { useRouter } from "next/navigation";
 import { ServicePrimaryContent, ServiceSidebarContent } from "./service-form";

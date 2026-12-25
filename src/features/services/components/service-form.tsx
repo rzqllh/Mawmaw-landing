@@ -4,7 +4,7 @@ import { AdminCard } from "@/components/admin/ui/admin-card";
 import { AdminInput } from "@/components/admin/ui/admin-input";
 import { AdminLabel } from "@/components/admin/ui/admin-label";
 import { AdminTextarea } from "@/components/admin/ui/admin-textarea";
-import type { Service } from "@prisma/client";
+import type { Service } from "@/shared/db-types";
 
 export function ServicePrimaryContent({ service = {} }: { service?: Partial<Service> }) {
   return (

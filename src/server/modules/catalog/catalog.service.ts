@@ -12,7 +12,7 @@ import {
   type Service,
   type ImageAsset,
 } from "@/data/public-content";
-import type { Project as PrismaProject, Article as PrismaArticle, Service as PrismaService, SiteSetting } from "@prisma/client";
+import type { Project as PrismaProject, Article as PrismaArticle, Service as PrismaService, SiteSetting } from "@/shared/db-types";
 
 function getDefaultSiteSettings(): SiteSetting {
   return {
@@ -62,6 +62,7 @@ function toProjectDTO(row: PrismaProject): Project {
     ...row,
     coverImage: { src: row.coverSrc, alt: row.coverAlt, width: 1600, height: 1200, blurDataURL: row.coverBlur || undefined },
     gallery: row.gallery as ImageAsset[],
+    scope: (row.scope ?? []).filter((value): value is string => typeof value === "string"),
   };
 }
 

@@ -14,6 +14,20 @@ jobs:
   verify:
     name: Lint, Typecheck, Test & Build
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: fixture
+          POSTGRES_PASSWORD: fixture
+          POSTGRES_DB: mawmaw_fixture
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
 
     steps:
       - name: Checkout repository
@@ -28,8 +42,26 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Generate Prisma client
-        run: npx prisma generate
+      - name: Verify Prisma8 generated contract
+        run: |
+          npm run db:contract
+          git diff --exit-code -- src/shared/db-contract
+        env:
+          PRISMA_DISABLE_TELEMETRY: "1"
+
+      - name: Verify upgrade on disposable PostgreSQL 15 fixture
+        run: |
+          node tests/integration/prepare-prisma8-fixture.mjs
+          npx --no-install prisma db sign
+          npx --no-install prisma db migrate | tee /tmp/mawmaw-prisma8-migration.log
+          grep -F "(no operations)" /tmp/mawmaw-prisma8-migration.log
+          node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/integration/prisma8-fixture.mjs
+        env:
+          MAWMAW_FIXTURE_ACK: disposable-only
+          MAWMAW_FIXTURE_DATABASE_URL: postgresql://fixture:fixture@127.0.0.1:5432/mawmaw_fixture?sslmode=disable
+          DATABASE_URL: postgresql://fixture:fixture@127.0.0.1:5432/mawmaw_fixture?sslmode=disable
+          DIRECT_URL: postgresql://fixture:fixture@127.0.0.1:5432/mawmaw_fixture?sslmode=disable
+          PRISMA_DISABLE_TELEMETRY: "1"
 
       - name: Typecheck
         run: npm run typecheck
@@ -44,14 +76,14 @@ jobs:
         run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: "1"
-          DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/postgres"
-          DIRECT_URL: "postgresql://postgres:postgres@localhost:5432/postgres"
+          DATABASE_URL: "postgresql://fixture:fixture@127.0.0.1:5432/mawmaw_fixture?sslmode=disable"
+          DIRECT_URL: "postgresql://fixture:fixture@127.0.0.1:5432/mawmaw_fixture?sslmode=disable"
           NEXT_PUBLIC_SUPABASE_URL: "https://mock.supabase.co"
           NEXT_PUBLIC_SUPABASE_ANON_KEY: "mock-anon-key"
           SUPABASE_SERVICE_ROLE_KEY: "mock-service-role-key"
 
-      - name: Report production critical advisories
-        run: npm audit --omit=dev --package-lock-only --audit-level=critical
+      - name: Require zero production advisories
+        run: npm audit --omit=dev --package-lock-only --audit-level=info
 
       - name: CI Audit Gate
         run: npm run audit:ci

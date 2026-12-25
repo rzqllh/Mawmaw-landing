@@ -1,3 +1,4 @@
+import { isUniqueConstraintError } from "@/server/common/database-errors";
 import { requireAuth } from "@/server/modules/auth";
 import { entityIdSchema, entitySlugSchema, formDataSchema } from "@/shared/content";
 import * as service from "./articles.service";
@@ -62,8 +63,7 @@ export async function createArticle(formData: FormData) {
 
     return { success: true };
   } catch (error: unknown) {
-    const code = (error as { code?: string })?.code;
-    if (code === "P2002") {
+    if (isUniqueConstraintError(error)) {
       return { success: false, error: "Slug artikel sudah digunakan. Gunakan slug yang berbeda." };
     }
     return { success: false, error: "Gagal menyimpan artikel. Silakan coba lagi." };
@@ -109,8 +109,7 @@ export async function updateArticle(id: string, formData: FormData) {
 
     return { success: true };
   } catch (error: unknown) {
-    const code = (error as { code?: string })?.code;
-    if (code === "P2002") {
+    if (isUniqueConstraintError(error)) {
       return { success: false, error: "Slug artikel sudah digunakan. Gunakan slug yang berbeda." };
     }
     return { success: false, error: "Gagal memperbarui artikel. Silakan coba lagi." };

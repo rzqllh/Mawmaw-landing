@@ -1,26 +1,32 @@
 import { getDatabaseUrl, isProduction } from "../../config/env.ts";
-import { PrismaClient } from "@prisma/client";
-import { Pool } from "pg";
-import { PrismaPg } from "@prisma/adapter-pg";
+import postgres from "@prisma/orm-postgres/runtime";
+import { contractFromJson } from "@prisma/orm-postgres/static";
+import type { Contract } from "../../shared/db-contract/contract.d.ts";
+import contractJson from "../../shared/db-contract/contract.json" with { type: "json" };
 import { config } from "dotenv";
 
-const globalForPrisma = globalThis as unknown as { prisma: PrismaClient };
-
-function getPrismaClient() {
-  let connectionString = getDatabaseUrl();
-  if (!connectionString) {
+function createClient() {
+  let url = getDatabaseUrl();
+  if (!url) {
     config({ path: ".env.local" });
-    connectionString = getDatabaseUrl();
+    url = getDatabaseUrl();
   }
-  if (!connectionString) {
-    // Return empty client if no URL (e.g. during build)
-    return new PrismaClient();
-  }
-  const pool = new Pool({ connectionString });
-  const adapter = new PrismaPg(pool);
-  return new PrismaClient({ adapter });
+  if (!url) throw new Error("Database URL is not configured");
+  return postgres({ contract: contractFromJson<Contract>(contractJson), url });
 }
 
-export const db = globalForPrisma.prisma ?? getPrismaClient();
+const globalForDb = globalThis as typeof globalThis & { mawmawDb?: ReturnType<typeof createClient> };
+let client: ReturnType<typeof createClient> | undefined;
 
-if (!isProduction()) globalForPrisma.prisma = db;
+export function db() {
+  if (client) return client;
+  client = globalForDb.mawmawDb ?? createClient();
+  if (!isProduction()) globalForDb.mawmawDb = client;
+  return client;
+}
+
+export async function requireRow<T>(result: Promise<T | null>): Promise<T> {
+  const row = await result;
+  if (row === null) throw new Error("Database record not found");
+  return row;
+}

@@ -1,4 +1,4 @@
-import type { ContactStatus } from "@prisma/client";
+import type { ContactStatus } from "@/shared/db-types";
 import { listSubmissions, findSubmission, setSubmissionStatus, removeSubmission } from "./inbox.repository";
 
 export function list(limit: number) { return listSubmissions(Math.min(Math.max(1, limit), 250)); }

@@ -15,10 +15,10 @@ import { updateSiteSettings } from "../api/settings-actions";
 import { AdminLabel } from "@/components/admin/ui/admin-label";
 import { AdminCard } from "@/components/admin/ui/admin-card";
 import { Button } from "@/components/ui/button";
-import type { SiteSetting } from "@prisma/client";
+import type { SiteSetting } from "@/shared/db-types";
 
 type SettingsProps = {
-  initialData: Partial<SiteSetting> & { 
+  initialData: Partial<Omit<SiteSetting, "socials" | "heroStatCards" | "aboutValues">> & {
     socials?: Record<string, string>;
     heroStatCards?: Array<{ label: string; value: string; description: string; icon: string }>;
     aboutValues?: Array<{ title: string; description: string; icon: string }>;

@@ -3,7 +3,7 @@
 import {normalizePublishedAt} from "../published-at";
 
 import { useActionState } from "react";
-import type { Article } from "@prisma/client";
+import type { Article } from "@/shared/db-types";
 import { previewArticle, updateArticle } from "../api/articles-actions";
 import { useRouter } from "next/navigation";
 import { ArticlePrimaryContent, ArticleSidebarContent } from "./article-form";

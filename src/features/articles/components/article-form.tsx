@@ -8,7 +8,7 @@ import { AdminCard, AdminCardContent } from "@/components/admin/ui/admin-card";
 import { AdminInput } from "@/components/admin/ui/admin-input";
 import { AdminLabel } from "@/components/admin/ui/admin-label";
 import { AdminTextarea } from "@/components/admin/ui/admin-textarea";
-import type { Article } from "@prisma/client";
+import type { Article } from "@/shared/db-types";
 
 export function ArticlePrimaryContent({ article = {} }: { article?: Partial<Article> }) {
   // Format content array back to newline-separated string for editing

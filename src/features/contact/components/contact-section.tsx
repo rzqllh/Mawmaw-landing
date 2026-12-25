@@ -25,7 +25,7 @@ import {
   contactFormSchema,
   type ContactFormValues,
 } from "@/shared/contact";
-import type { SiteSetting } from "@prisma/client";
+import type { SiteSetting } from "@/shared/db-types";
 import { ContactWizard } from "./contact-wizard";
 import { MagicWand, ListDashes } from "@phosphor-icons/react";
 

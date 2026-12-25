@@ -2,7 +2,7 @@ import { requireAuth } from "@/server/modules/auth";
 import { entityIdSchema, inboxLimitSchema, inboxStatusSchema } from "@/shared/content";
 import * as service from "./inbox.service";
 import { revalidatePath } from "next/cache";
-import { ContactStatus } from "@prisma/client";
+import type { ContactStatus } from "@/shared/db-types";
 
 export async function getSubmissions(limit = 100) {
   await requireAuth();

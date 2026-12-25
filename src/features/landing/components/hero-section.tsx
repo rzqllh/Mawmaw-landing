@@ -7,7 +7,7 @@ import { ArrowRight, ArrowDown } from "@phosphor-icons/react/dist/ssr";
 import { motion, useReducedMotion, useScroll, useTransform, useSpring } from "motion/react";
 
 import { ConfirmWhatsappLink } from "@/components/ui/confirm-whatsapp-link";
-import type { SiteSetting } from "@prisma/client";
+import type { SiteSetting } from "@/shared/db-types";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 

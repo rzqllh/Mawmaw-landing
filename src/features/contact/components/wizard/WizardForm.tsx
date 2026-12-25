@@ -15,7 +15,7 @@ import { WizardStep4Budget } from "./WizardStep4Budget";
 import { WizardStep5Timeline } from "./WizardStep5Timeline";
 import { WizardStep6Location } from "./WizardStep6Location";
 import { WizardStep7Summary } from "./WizardStep7Summary";
-import type { SiteSetting } from "@prisma/client";
+import type { SiteSetting } from "@/shared/db-types";
 
 export function WizardForm({ settings }: { settings: SiteSetting }) {
   const { step, data, reset, setStep } = useWizardStore();

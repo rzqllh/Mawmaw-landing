@@ -1,30 +1,11 @@
 import { db } from "@/server/db";
 export async function getDashboardData() {
+  const { Project, Article, ContactSubmission } = db().orm.public;
   return Promise.all([
-      db.project.count(),
-      db.article.count(),
-      db.contactSubmission.count({ where: { status: "NEW" } }),
-      db.project.findMany({
-        orderBy: { updatedAt: "desc" },
-        take: 3,
-        select: {
-          id: true,
-          title: true,
-          category: true,
-          updatedAt: true,
-          slug: true,
-        },
-      }),
-      db.article.findMany({
-        orderBy: { updatedAt: "desc" },
-        take: 3,
-        select: {
-          id: true,
-          title: true,
-          category: true,
-          updatedAt: true,
-          slug: true,
-        },
-      }),
-    ]);
+    Project.aggregate(agg => ({ total: agg.count() })).then(row => Number(row.total)),
+    Article.aggregate(agg => ({ total: agg.count() })).then(row => Number(row.total)),
+    ContactSubmission.where({ status: "NEW" }).aggregate(agg => ({ total: agg.count() })).then(row => Number(row.total)),
+    Project.orderBy(row => row.updatedAt.desc()).limit(3).select("id", "title", "category", "updatedAt", "slug").all(),
+    Article.orderBy(row => row.updatedAt.desc()).limit(3).select("id", "title", "category", "updatedAt", "slug").all(),
+  ] as const);
 }

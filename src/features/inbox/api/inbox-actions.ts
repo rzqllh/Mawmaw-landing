@@ -1,7 +1,7 @@
 "use server";
 
 import * as controller from "@/server/modules/inbox";
-import type { ContactStatus } from "@prisma/client";
+import type { ContactStatus } from "@/shared/db-types";
 
 export async function getSubmissions(limit = 100) {
   return controller.getSubmissions(limit);

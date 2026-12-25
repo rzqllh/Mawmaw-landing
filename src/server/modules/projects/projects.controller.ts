@@ -1,3 +1,4 @@
+import { isUniqueConstraintError } from "@/server/common/database-errors";
 import { requireAuth } from "@/server/modules/auth";
 import { entityIdSchema, entitySlugSchema, formDataSchema } from "@/shared/content";
 import * as service from "./projects.service";
@@ -27,8 +28,7 @@ export async function createProject(formData: FormData) {
 
     return { success: true };
   } catch (error: unknown) {
-    const code = (error as { code?: string })?.code;
-    if (code === "P2002") {
+    if (isUniqueConstraintError(error)) {
       return { success: false, error: "Slug proyek sudah digunakan. Gunakan slug yang berbeda." };
     }
     return { success: false, error: "Gagal menyimpan proyek. Silakan coba lagi." };
@@ -56,8 +56,7 @@ export async function updateProject(id: string, formData: FormData) {
 
     return { success: true };
   } catch (error: unknown) {
-    const code = (error as { code?: string })?.code;
-    if (code === "P2002") {
+    if (isUniqueConstraintError(error)) {
       return { success: false, error: "Slug proyek sudah digunakan. Gunakan slug yang berbeda." };
     }
     return { success: false, error: "Gagal memperbarui proyek. Silakan coba lagi." };

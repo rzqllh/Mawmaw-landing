@@ -8,7 +8,7 @@ import { AdminInput } from "@/components/admin/ui/admin-input";
 import { AdminLabel } from "@/components/admin/ui/admin-label";
 import { AdminTextarea } from "@/components/admin/ui/admin-textarea";
 import { GalleryPreview } from "@/components/admin/ui/gallery-preview";
-import type { Project } from "@prisma/client";
+import type { Project } from "@/shared/db-types";
 
 export function ProjectPrimaryContent({ project = {} }: { project?: Partial<Project> }) {
   return (

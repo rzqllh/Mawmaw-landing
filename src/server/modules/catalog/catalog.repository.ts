@@ -1,9 +1,17 @@
 import { db } from "@/server/db";
-import type { Prisma } from "@prisma/client";
+import type { Project, Article } from "@/shared/db-types";
 
-export const listProjectRows = (where?: Prisma.ProjectWhereInput) => db.project.findMany({where,orderBy:{sortOrder:"asc"}});
-export const readProjectRow = (slug:string) => db.project.findUnique({where:{slug}});
-export const listArticleRows = (where?: Prisma.ArticleWhereInput) => db.article.findMany({where,orderBy:{publishedAt:"desc"}});
-export const readArticleRow = (slug:string) => db.article.findUnique({where:{slug}});
-export const listServiceRows = () => db.service.findMany({orderBy:{sortOrder:"asc"}});
-export const readSettingsRow = () => db.siteSetting.findUnique({where:{id:"global"}});
+type ProjectFilter = { status?: Project["status"]; featured?: boolean };
+type ArticleFilter = { status?: Article["status"] };
+export const listProjectRows = (where?: ProjectFilter) => {
+  const query = db().orm.public.Project;
+  return (where ? query.where(where) : query).orderBy(row => row.sortOrder.asc()).all();
+};
+export const readProjectRow = (slug: string) => db().orm.public.Project.where({ slug }).first();
+export const listArticleRows = (where?: ArticleFilter) => {
+  const query = db().orm.public.Article;
+  return (where ? query.where(where) : query).orderBy(row => row.publishedAt.desc()).all();
+};
+export const readArticleRow = (slug: string) => db().orm.public.Article.where({ slug }).first();
+export const listServiceRows = () => db().orm.public.Service.orderBy(row => row.sortOrder.asc()).all();
+export const readSettingsRow = () => db().orm.public.SiteSetting.where({ id: "global" }).first();
