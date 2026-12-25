@@ -1,62 +1,52 @@
 # Project Structure
 
-```text
+~~~text
 .
-├── prisma/
-│   ├── schema.prisma          # PostgreSQL data contract
-│   └── seed.ts                # Initial content and exact mock cleanup
-├── public/                    # Static brand assets
+├── prisma/                   # Schema, migrations and seed (unchanged)
+├── public/                   # Static brand assets
 ├── src/
-│   ├── app/
-│   │   ├── (public)/          # Public pages and layout
-│   │   ├── admin/             # Login and protected custom admin
-│   │   ├── actions/           # Server actions
-│   │   ├── api/               # Draft mode routes
-│   │   ├── globals.css        # Tailwind theme and global tokens
-│   │   ├── robots.ts          # Crawler policy
-│   │   └── sitemap.ts         # Public URL inventory
-│   ├── components/
-│   │   ├── admin/             # Admin shell and controls
-│   │   ├── cards/             # Project/article/service cards
-│   │   ├── editor/            # Markdown editor
-│   │   ├── layout/            # Public header/footer/page helpers
-│   │   ├── motion/            # Reveal primitive
-│   │   ├── sections/          # Landing-page sections
-│   │   └── ui/                # Shared UI primitives
-│   ├── data/                  # Static defaults and content types
+│   ├── app/                  # Next.js routes, layouts and metadata
+│   │   ├── (public)/
+│   │   ├── admin/
+│   │   └── api/              # Thin draft/health route handlers
 │   ├── features/
-│   │   └── contact/           # Client-facing consultation domain
-│   │       ├── api/           # Next server-action transport
-│   │       ├── components/    # Direct form and seven-step wizard
-│   │       ├── stores/        # Wizard state
-│   │       └── index.ts       # Feature public entry
-│   ├── shared/contact/        # Zod schemas, DTO and pure contact helper contracts
+│   │   ├── admin-navigation/
+│   │   ├── articles/
+│   │   ├── auth/
+│   │   ├── contact/
+│   │   ├── inbox/
+│   │   ├── landing/
+│   │   ├── ordering/
+│   │   ├── projects/
+│   │   ├── services/
+│   │   └── settings/         # Owned UI, api, stores (as applicable), index.ts
+│   ├── components/           # Reusable presentation, layout and UI primitives
+│   ├── config/               # Validated server and public environment
+│   ├── data/                 # Static public defaults/content types
+│   ├── lib/                  # Shared helpers, infrastructure client wrappers
+│   ├── styles/               # Global Tailwind theme and tokens
+│   ├── shared/               # Cross-boundary content/contact schemas and DTO helpers
 │   ├── server/
-│   │   ├── modules/contact/   # Controller, service, repository, unit tests
-│   │   └── integrations/      # Resend notification
-│   ├── config/                # Contact integration environment schema
-│   ├── lib/
-│   │   ├── supabase/          # Browser/server/middleware clients
-│   │   ├── validations/       # Remaining admin schemas
-│   │   ├── db.ts              # Singleton Prisma client
-│   │   ├── queries.ts         # Cached public reads and DTO mapping
-│   │   └── *.test.ts          # Node runner regression tests
-│   └── proxy.ts               # Supabase session refresh and admin guard
-├── tests/integration/         # Cross-module boundary tests
+│   │   ├── db/               # Singleton Prisma client
+│   │   ├── integrations/     # Notification provider
+│   │   └── modules/          # Owned controllers, services, repositories, schemas
+│   └── proxy.ts              # Supabase session refresh and admin guard
+├── tests/integration/        # Actual architecture boundary checks
 ├── .env.example
 ├── next.config.mjs
 ├── package.json
 ├── prisma.config.ts
 └── tsconfig.json
-```
+~~~
+
 
 ## Boundaries
 
-- Public pages read data through `src/lib/queries.ts`; they do not import seed arrays as runtime content.
-- Admin mutations live in `src/app/actions/` and verify Supabase user identity.
-- Only `src/lib/db.ts` creates `PrismaClient`.
-- Direct and wizard schemas remain separate, then converge on the contact server module. Only the contact repository accesses Prisma; its service receives data and dependencies, never HTTP transport or Prisma. Other legacy admin actions are not yet migrated.
-- Shared UI primitives stay presentation-focused; database access remains server-side.
+- Public pages call feature query entry points backed by the catalog module; published reads and draft visibility preserve their original cache keys and filters.
+- Admin mutations enter through feature server actions, then authenticated controllers and services.
+- Only `src/server/db/index.ts` creates `PrismaClient`; only repositories import the runtime database client.
+- Domain input is validated before business/storage operations. Direct and wizard contact schemas remain separate, then converge on the same persistence workflow.
+- Shared primitives stay presentation-focused. App routes import feature public index files; cross-feature consumers do not import internal files. Server-side transport is isolated in controllers and feature API adapters.
 
 ## Naming
 

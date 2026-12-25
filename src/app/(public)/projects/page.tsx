@@ -1,14 +1,13 @@
+import { ProjectCard, getProjects } from "@/features/projects";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 
-import { ProjectCard } from "@/components/cards/project-card";
-import { EmptyState } from "@/components/layout/empty-state";
+import { EmptyState } from "@/components/feedback/empty-state";
 import { PageHero } from "@/components/layout/page-hero";
 import { Reveal } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
 import { contactContent } from "@/data/public-content";
-import { getProjects } from "@/lib/queries";
 
 export const metadata: Metadata = {
   title: "Portfolio Proyek",

@@ -1,6 +1,6 @@
 import { config } from "dotenv";
 config({ path: ".env.local" });
-import { db as prisma } from "../src/lib/db.ts";
+import { db as prisma } from "../src/server/db/index.ts";
 import {
   aboutContent,
   articles,

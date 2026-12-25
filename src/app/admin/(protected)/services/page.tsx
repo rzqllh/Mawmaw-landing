@@ -1,9 +1,8 @@
+import { getServices, ServiceActions } from "@/features/services";
 import React from "react";
 import Link from "next/link";
 import { AdminPageHeader } from "@/components/admin/ui/admin-page-header";
 import { DataGrid, DataGridItem } from "@/components/admin/ui/data-grid";
-import { getServices } from "@/app/actions/services";
-import { ServiceActions } from "./components/service-actions";
 
 export const metadata = {
   title: "Layanan | Admin Mawmaw",

@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { getAdminOverview } from "@/server/modules/dashboard";
 import Link from "next/link";
 import {
   FolderOpen,
@@ -12,33 +12,7 @@ import { formatDate } from "@/lib/utils";
 
 export default async function AdminIndexPage() {
   const [totalProjects, totalArticles, totalInbox, recentProjects, recentArticles] =
-    await Promise.all([
-      db.project.count(),
-      db.article.count(),
-      db.contactSubmission.count({ where: { status: "NEW" } }),
-      db.project.findMany({
-        orderBy: { updatedAt: "desc" },
-        take: 3,
-        select: {
-          id: true,
-          title: true,
-          category: true,
-          updatedAt: true,
-          slug: true,
-        },
-      }),
-      db.article.findMany({
-        orderBy: { updatedAt: "desc" },
-        take: 3,
-        select: {
-          id: true,
-          title: true,
-          category: true,
-          updatedAt: true,
-          slug: true,
-        },
-      }),
-    ]);
+    await getAdminOverview();
 
   const recentItems = [
     ...recentProjects.map((p) => ({

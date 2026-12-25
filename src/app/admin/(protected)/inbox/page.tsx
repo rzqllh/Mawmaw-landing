@@ -1,9 +1,8 @@
+import { getSubmissions, InboxActions } from "@/features/inbox";
 import React from "react";
 import { AdminPageHeader } from "@/components/admin/ui/admin-page-header";
 import { DataGrid, DataGridItem } from "@/components/admin/ui/data-grid";
-import { getSubmissions } from "@/app/actions/inbox";
 import { formatDate } from "@/lib/utils";
-import { InboxActions } from "./components/inbox-actions";
 
 export const metadata = {
   title: "Inbox | Admin Mawmaw",

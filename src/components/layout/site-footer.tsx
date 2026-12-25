@@ -15,7 +15,7 @@ import {
   services,
 } from "@/data/public-content";
 import { IconGlyph } from "@/lib/icons";
-import { SiteSetting } from "@prisma/client";
+import type { SiteSetting } from "@prisma/client";
 
 function normalizeHref(href: string) {
   if (href.startsWith("/")) return href;

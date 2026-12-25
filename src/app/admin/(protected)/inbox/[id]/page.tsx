@@ -1,8 +1,6 @@
+import { getSubmission, InboxDetailForm, InboxDetailClient } from "@/features/inbox";
 import React from "react";
 import { notFound } from "next/navigation";
-import { getSubmission } from "@/app/actions/inbox";
-import { InboxDetailForm } from "./components/inbox-detail-form";
-import { InboxDetailClient } from "./components/inbox-detail-client";
 
 export default async function InboxDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

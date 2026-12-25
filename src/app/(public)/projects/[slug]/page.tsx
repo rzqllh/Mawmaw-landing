@@ -1,3 +1,4 @@
+import { ProjectCard, getProjectBySlug, getProjects, getPublishedProjects } from "@/features/projects";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ViewTransition } from "react";
@@ -9,13 +10,11 @@ import {
   MapPin,
 } from "@phosphor-icons/react/dist/ssr";
 
-import { ProjectCard } from "@/components/cards/project-card";
 import { MarkdownContent } from "@/components/ui/markdown-content";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { BlurImage } from "@/components/ui/blur-image";
 import { LightboxTrigger } from "@/components/ui/lightbox-trigger";
-import { getProjectBySlug, getProjects, getPublishedProjects } from "@/lib/queries";
 
 type ProjectPageProps = {
   params: Promise<{

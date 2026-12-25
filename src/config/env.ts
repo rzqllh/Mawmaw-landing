@@ -40,3 +40,25 @@ export function getContactRateLimitConfig(env: Record<string, string | undefined
     token: parsed.data.UPSTASH_REDIS_REST_TOKEN!,
   };
 }
+
+const databaseUrlSchema = z.url({protocol:/^(postgres|postgresql)$/}).optional();
+export function getDatabaseUrl(env: Record<string,string|undefined> = process.env) {
+  const parsed = databaseUrlSchema.safeParse(env.DATABASE_URL || undefined);
+  if (!parsed.success) throw new Error("Invalid DATABASE_URL");
+  return parsed.data;
+}
+export function getDirectDatabaseUrl(env: Record<string,string|undefined> = process.env) {
+  const parsed = databaseUrlSchema.safeParse(env.DIRECT_URL || undefined);
+  if (!parsed.success) throw new Error("Invalid DIRECT_URL");
+  return parsed.data;
+}
+export function getPreviewSecret(env: Record<string,string|undefined> = process.env) {
+  const parsed = optionalText.safeParse(env.PREVIEW_SECRET || undefined);
+  if (!parsed.success) throw new Error("Invalid PREVIEW_SECRET");
+  return parsed.data;
+}
+export function isProduction(env: Record<string,string|undefined> = process.env) {
+  const parsed = z.enum(["development","test","production"]).optional().safeParse(env.NODE_ENV);
+  if (!parsed.success) throw new Error("Invalid NODE_ENV");
+  return parsed.data === "production";
+}

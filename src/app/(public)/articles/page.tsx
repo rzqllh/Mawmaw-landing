@@ -1,14 +1,13 @@
+import { ArticleCard, getArticles } from "@/features/articles";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { ArticleCard } from "@/components/cards/article-card";
-import { EmptyState } from "@/components/layout/empty-state";
+import { EmptyState } from "@/components/feedback/empty-state";
 import { PageHero } from "@/components/layout/page-hero";
 import { Reveal } from "@/components/motion/reveal";
 import {
   articlesSection,
 } from "@/data/public-content";
-import { getArticles } from "@/lib/queries";
 
 export const metadata: Metadata = {
   title: "Artikel Interior",

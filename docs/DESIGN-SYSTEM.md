@@ -1,6 +1,6 @@
 # Design System
 
-Authoritative tokens and utilities live in `src/app/globals.css`.
+Authoritative tokens and utilities live in `src/styles/globals.css`.
 
 ## Brand direction
 

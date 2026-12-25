@@ -1,30 +1,19 @@
 import { headers } from "next/headers";
-import { logServerError } from "@/lib/server-log";
-import { ratelimit } from "@/lib/rate-limit";
 import {
   contactFormSchema, wizardContactFormSchema, toWizardContactSubmission,
   type ContactSubmissionInput,
 } from "@/shared/contact";
-import { createContactSubmission } from "./contact.repository";
-import { persistContactSubmission } from "./contact.service";
-import { sendContactNotification } from "@/server/integrations/contact-notification";
+import { contactRateLimitEnabled, submitContact } from "./contact-runtime.service";
 
 async function persist(data: ContactSubmissionInput) {
-  const limiter = ratelimit;
-  return persistContactSubmission(data, {
-    limit: limiter ? async () => {
-      const headersList = await headers();
-      const ip = headersList.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "127.0.0.1";
-      const result = await limiter.limit(ip);
-      return result.success;
-    } : undefined,
-    persist: createContactSubmission,
-    notify: sendContactNotification,
-    logError: logServerError,
-  });
+  const ip = contactRateLimitEnabled()
+    ? (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? "127.0.0.1"
+    : undefined;
+  return submitContact(data, ip);
 }
 
 export async function submitDirectContact(formData: FormData) {
+  if (!(formData instanceof FormData)) return {success:false,error:"Data form tidak valid. Silakan periksa kembali."};
   const validatedFields = contactFormSchema.safeParse({
     name: formData.get("name"),
     email: formData.get("email"),

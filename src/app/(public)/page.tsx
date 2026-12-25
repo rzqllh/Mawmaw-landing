@@ -1,10 +1,9 @@
-import { getSiteSettings } from "@/lib/queries";
-import { AboutSection } from "@/components/sections/about-section";
+import { getSiteSettings } from "@/features/settings";
+import { AboutSection, HeroSection } from "@/features/landing";
 import { ContactSection } from "@/features/contact";
-import { FeaturedArticlesSection } from "@/components/sections/featured-articles-section";
-import { FeaturedProjectsSection } from "@/components/sections/featured-projects-section";
-import { HeroSection } from "@/components/sections/hero-section";
-import { ServicesSection } from "@/components/sections/services-section";
+import { FeaturedArticlesSection } from "@/features/articles";
+import { FeaturedProjectsSection } from "@/features/projects";
+import { ServicesSection } from "@/features/services";
 
 export default async function Home() {
   const settings = await getSiteSettings();

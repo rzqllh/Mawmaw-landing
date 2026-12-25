@@ -1,5 +1,4 @@
-import { getSiteSettings } from "@/lib/queries";
-import { SettingsForm } from "./components/settings-form";
+import { getSiteSettings, SettingsForm } from "@/features/settings";
 
 export const metadata = {
   title: "Pengaturan Website | Mawmaw Admin",

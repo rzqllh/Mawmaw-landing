@@ -1,20 +1,16 @@
-import { createClient } from "@/lib/supabase/server";
+import { AdminSidebar, AdminCommandPalette } from "@/features/admin-navigation";
+import { currentUser } from "@/server/modules/auth";
 import { redirect } from "next/navigation";
-import { AdminSidebar } from "@/components/admin/shell/admin-sidebar";
 import { AdminLayoutShell } from "@/components/admin/shell/admin-layout-shell";
 import { type ReactNode } from "react";
 
-import { AdminCommandPalette } from "@/components/admin/shell/admin-command-palette";
 
 export default async function AdminLayout({
   children,
 }: {
   children: ReactNode;
 }) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await currentUser();
 
   if (!user) {
     redirect("/admin/login");

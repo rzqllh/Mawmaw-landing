@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { listAdminArticles, deleteArticle, previewArticle } from "@/features/articles";
 import Link from "next/link";
 import { Plus, Article as ArticleIcon } from "@phosphor-icons/react/dist/ssr";
 import { Button } from "@/components/ui/button";
@@ -6,27 +6,13 @@ import { formatDate } from "@/lib/utils";
 import { AdminPageHeader } from "@/components/admin/ui/admin-page-header";
 import { DataGrid, DataGridItem } from "@/components/admin/ui/data-grid";
 import { DeleteConfirm } from "@/components/admin/ui/delete-confirm";
-import { deleteArticle, previewArticle } from "@/app/actions/articles";
 
 export const metadata = {
   title: "Kelola Artikel - Admin",
 };
 
 export default async function AdminArticlesPage() {
-  const articles = await db.article.findMany({
-    orderBy: { publishedAt: "desc" },
-    select: {
-      id: true,
-      title: true,
-      category: true,
-      featured: true,
-      publishedAt: true,
-      slug: true,
-      excerpt: true,
-      coverSrc: true,
-      status: true,
-    },
-  });
+  const articles = await listAdminArticles();
 
   return (
     <div className="space-y-8 animate-in fade-in duration-700 max-w-4xl">

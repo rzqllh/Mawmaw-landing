@@ -9,7 +9,7 @@ Dokumen ini mencatat dependency dan platform yang benar-benar dipakai source saa
 | Framework | Next.js 16 App Router | `next` dependency, `src/app/` |
 | UI runtime | React 19 | `react`, `react-dom` |
 | Language | TypeScript 6 | `typescript`, `tsconfig.json` |
-| Styling | Tailwind CSS 4 | `@tailwindcss/postcss`, `src/app/globals.css` |
+| Styling | Tailwind CSS 4 | `@tailwindcss/postcss`, `src/styles/globals.css` |
 | Motion | Motion 12 | `motion/react` imports |
 | Icons | Phosphor Icons | `@phosphor-icons/react` |
 
@@ -18,10 +18,10 @@ Dokumen ini mencatat dependency dan platform yang benar-benar dipakai source saa
 | Concern | Technology | Evidence |
 | --- | --- | --- |
 | Database | PostgreSQL | `provider = "postgresql"` |
-| ORM | Prisma 7 | `prisma/schema.prisma`, `src/lib/db.ts` |
+| ORM | Prisma 7 | `prisma/schema.prisma`, `src/server/db/index.ts` |
 | Driver | `pg` + Prisma PostgreSQL adapter | `@prisma/adapter-pg` |
-| Authentication | Supabase Auth | `src/lib/supabase/` |
-| Server mutations | Next.js server actions | `src/app/actions/` |
+| Authentication | Supabase Auth | `src/server/integrations/supabase/` |
+| Server mutations | Next.js server actions | `src/features/*/api/` |
 | Validation | Zod 4 | contact and admin action schemas |
 | Email | Resend | contact notification pipeline |
 | Rate limiting | Upstash Redis | optional contact-form guard |

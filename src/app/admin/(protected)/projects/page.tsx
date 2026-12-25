@@ -1,32 +1,17 @@
-import { db } from "@/lib/db";
+import { listAdminProjects, deleteProject, previewProject } from "@/features/projects";
 import Link from "next/link";
 import { Plus, FolderOpen } from "@phosphor-icons/react/dist/ssr";
 import { Button } from "@/components/ui/button";
 import { AdminPageHeader } from "@/components/admin/ui/admin-page-header";
 import { DataGrid, DataGridItem } from "@/components/admin/ui/data-grid";
 import { DeleteConfirm } from "@/components/admin/ui/delete-confirm";
-import { deleteProject, previewProject } from "@/app/actions/projects";
 
 export const metadata = {
   title: "Kelola Proyek - Admin",
 };
 
 export default async function AdminProjectsPage() {
-  const projects = await db.project.findMany({
-    orderBy: { sortOrder: "asc" },
-    select: {
-      id: true,
-      title: true,
-      category: true,
-      featured: true,
-      slug: true,
-      excerpt: true,
-      coverSrc: true,
-      year: true,
-      status: true,
-      createdAt: true,
-    },
-  });
+  const projects = await listAdminProjects();
 
   return (
     <div className="space-y-8 animate-in fade-in duration-700 max-w-4xl">

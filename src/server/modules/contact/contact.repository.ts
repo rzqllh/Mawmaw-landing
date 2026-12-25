@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { db } from "@/server/db";
 import type { ContactSubmissionInput } from "@/shared/contact";
 
 export async function createContactSubmission(data: ContactSubmissionInput) {

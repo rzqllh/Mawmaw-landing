@@ -1,17 +1,14 @@
+import { ArticleCard, ReadingProgressBar, ArticleShare, getArticleBySlug, getArticles, getPublishedArticles } from "@/features/articles";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
 import { ArrowRight, CaretLeft } from "@phosphor-icons/react/dist/ssr";
 
-import { ArticleCard } from "@/components/cards/article-card";
 import { MarkdownContent } from "@/components/ui/markdown-content";
 import { Button } from "@/components/ui/button";
-import { ReadingProgressBar } from "@/components/ui/reading-progress-bar";
-import { ArticleShare } from "@/components/ui/article-share";
 import { BlurImage } from "@/components/ui/blur-image";
 import { formatDate } from "@/lib/utils";
-import { getArticleBySlug, getArticles, getPublishedArticles } from "@/lib/queries";
 
 type ArticlePageProps = {
   params: Promise<{

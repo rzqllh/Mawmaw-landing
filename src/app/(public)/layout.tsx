@@ -1,7 +1,7 @@
+import { getSiteSettings } from "@/features/settings";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { siteConfig } from "@/data/public-content";
-import { getSiteSettings } from "@/lib/queries";
 import { serializeJsonLd } from "@/lib/seo";
 import { draftMode } from "next/headers";
 import { Info } from "@phosphor-icons/react/dist/ssr";

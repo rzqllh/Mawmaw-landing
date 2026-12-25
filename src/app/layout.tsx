@@ -4,7 +4,7 @@ import { Toaster } from "sonner";
 
 import { siteConfig, heroContent } from "@/data/public-content";
 
-import "./globals.css";
+import "../styles/globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
