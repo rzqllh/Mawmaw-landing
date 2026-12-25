@@ -55,12 +55,13 @@ export function ProjectCard({
           <Badge variant="overlay" className="absolute left-5 top-5">
             {project.category}
           </Badge>
+          {project.coverImage.attribution&&<span className="absolute right-4 top-4 rounded-md bg-forest-950/90 px-2.5 py-1.5 text-xs font-medium text-white">Foto ilustrasi</span>}
           <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-5">
             <div className="max-w-xl text-text-inverse">
-              <p className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-text-inverse/70">
+              {(project.location||project.year)&&<p className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-text-inverse/70">
                 <MapPin aria-hidden className="h-4 w-4 text-gold-300" weight="duotone" />
-                {project.location} / {project.year}
-              </p>
+                {[project.location,project.year].filter(Boolean).join(" · ")}
+              </p>}
               <h3
                 className={cn(
                   "font-serif leading-none text-balance",
@@ -103,12 +104,14 @@ export function ProjectCard({
           <Badge className="absolute left-4 top-4 bg-surface/82 text-forest-900 ring-0 backdrop-blur-md hover:bg-surface/82 hover:text-forest-900">
             {project.category}
           </Badge>
+          {project.coverImage.attribution&&<span className="absolute right-4 top-4 rounded-md bg-forest-950/90 px-2.5 py-1.5 text-xs font-medium text-white">Foto ilustrasi</span>}
         </div>
         <div className={cn("p-5", variant === "compact" ? "md:p-5" : "md:p-6")}>
-          <div className="mb-3 flex items-center gap-2 text-xs font-medium text-text-muted">
+          {project.location&&<div className="mb-3 flex items-center gap-2 text-xs font-medium text-text-muted">
             <MapPin aria-hidden className="h-4 w-4 text-gold-700" weight="duotone" />
             {project.location}
-          </div>
+          </div>}
+          {project.coverImage.portfolioConcept&&<p className="mb-2 text-xs font-semibold text-gold-700">Konsep desain</p>}
           <h3 className={cn("font-semibold text-forest-900", variant === "compact" ? "text-lg" : "text-xl")}>
             <ViewTransition name={`project-title-${project.slug}`}>
               {project.title}

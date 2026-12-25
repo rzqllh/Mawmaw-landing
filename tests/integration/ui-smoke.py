@@ -54,6 +54,10 @@ with sync_playwright() as p:
         layout = metrics(page)
         page.locator("#layanan").scroll_into_view_if_needed()
         page.screenshot(path=str(out / f"{variant}-{width}-services.png"))
+        if variant == "candidate":
+            page.locator("#tentang").scroll_into_view_if_needed()
+            assert page.get_by_role("heading", name="Aisyah", exact=True).is_visible()
+            page.screenshot(path=str(out / f"{variant}-{width}-profile.png"))
         page.locator("#kontak").scroll_into_view_if_needed()
         page.screenshot(path=str(out / f"{variant}-{width}-contact.png"))
         mode = "Panduan proyek" if variant == "candidate" else "Mode Interaktif"
@@ -118,6 +122,18 @@ with sync_playwright() as p:
             assert metrics(page)["pageWidth"] <= 391, route
             page.screenshot(path=str(out / ("candidate-" + route.strip("/").replace("/","-") + ".png")))
             record(route, http=response.status)
+        for slug in ["modern-industrial-office","modern-scandinavian-kitchen-set","natural-industrial-bedroom","space-center","klinik-kelapa-dua","rumah-jagakarsa"]:
+            response = page.goto(origin+"/projects/"+slug, wait_until="domcontentloaded")
+            assert response and response.ok
+            credit = page.get_by_text("Foto ilustrasi, bukan dokumentasi proyek.", exact=False)
+            assert credit.is_visible()
+            cover = page.locator("header img").last
+            cover.scroll_into_view_if_needed()
+            page.wait_for_function("(img)=>img.complete && img.naturalWidth>0",arg=cover.element_handle())
+            assert page.get_by_text("Konsep desain", exact=False).first.is_visible()
+            assert page.locator("a[href^='https://unsplash.com/photos/']").count() == 1
+            page.screenshot(path=str(out / f"{variant}-portfolio-{slug}.png"))
+        record("portfolio-reference", concepts=6, visibleCredits=True)
         page.goto(origin+"/projects/ui-fixture-not-present", wait_until="domcontentloaded")
         page.get_by_role("heading",name="Ruang ini belum tersedia.").wait_for(timeout=30000)
         page.goto(origin+"/admin", wait_until="domcontentloaded")

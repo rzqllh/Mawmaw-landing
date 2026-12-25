@@ -78,6 +78,16 @@ jobs:
           MAWMAW_FIXTURE_ACK: disposable-only
           MAWMAW_FIXTURE_DATABASE_URL: postgresql://fixture:fixture@127.0.0.1:5432/mawmaw_fixture?sslmode=disable
 
+      - name: Verify reference portfolio import on disposable fixture
+        run: |
+          node --experimental-strip-types scripts/import-portfolio-reference.ts --fixture
+          node --experimental-strip-types scripts/import-portfolio-reference.ts --fixture --apply
+          node --experimental-strip-types scripts/import-portfolio-reference.ts --fixture --apply
+          node --experimental-strip-types scripts/import-portfolio-reference.ts --fixture
+        env:
+          MAWMAW_FIXTURE_ACK: disposable-only
+          MAWMAW_FIXTURE_DATABASE_URL: postgresql://fixture:fixture@127.0.0.1:5432/mawmaw_fixture?sslmode=disable
+
       - name: Production Build
         run: npm run build
         env:
@@ -131,6 +141,8 @@ jobs:
           git fetch --no-tags --depth=1 origin 95761e9b017c2b701914da66328cc08b36b0bc34
           git worktree add --detach "$RUNNER_TEMP/mawmaw-audit-baseline" FETCH_HEAD
           ln -s "$GITHUB_WORKSPACE/node_modules" "$RUNNER_TEMP/mawmaw-audit-baseline/node_modules"
+          mkdir -p "$RUNNER_TEMP/mawmaw-audit-baseline/public/images"
+          cp -a "$GITHUB_WORKSPACE/public/images/portfolio" "$RUNNER_TEMP/mawmaw-audit-baseline/public/images/"
           cd "$RUNNER_TEMP/mawmaw-audit-baseline"
           npm run dev -- --webpack --hostname 127.0.0.1 --port 3301 > "$RUNNER_TEMP/mawmaw-ui-baseline.log" 2>&1 &
           SERVER_PID=$!

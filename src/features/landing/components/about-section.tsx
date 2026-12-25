@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Reveal } from "@/components/motion/reveal";
 import { IconGlyph, IconName } from "@/lib/icons";
+import { designerProfile } from "@/data/portfolio-reference";
 import { getSiteSettings } from "@/features/settings";
 
 export async function AboutSection() {
@@ -42,27 +43,18 @@ export async function AboutSection() {
               </p>
             </Reveal>
 
-            <div className="mt-8 flex flex-wrap lg:flex-nowrap gap-4 shrink-0">
-              {(settings.heroStatCards as { label: string; value: string; icon?: IconName }[]).map((card, i) => (
-                <Reveal key={card.label} delay={0.2 + (i * 0.1)} className="flex-1 min-w-[160px]">
-                  <div className="flex items-center gap-4 border-t border-forest-900/15 py-4">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center text-forest-800">
-                      <IconGlyph name={card.icon ?? "sparkle"} className="h-6 w-6" weight="duotone" />
-                    </span>
-                    <div>
-                      <span className="block font-serif text-3xl leading-none text-forest-900">
-                        {card.value}
-                      </span>
-                      <span className="block text-[0.65rem] font-extrabold uppercase tracking-widest text-forest-900/50 mt-1">
-                        {card.label}
-                      </span>
-                    </div>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-
-            <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 shrink-0">
+            <Reveal className="mt-9 border-y border-forest-900/15 py-6">
+              <p className="text-xs font-semibold uppercase tracking-[0.13em] text-gold-700">Profil desainer</p>
+              <h3 className="mt-3 font-serif text-3xl text-forest-900">{designerProfile.name}</h3>
+              <p className="mt-1 text-sm text-text-secondary">{designerProfile.role}</p>
+              <dl className="mt-6 space-y-4 text-sm">
+                <div><dt className="font-semibold text-forest-900">{designerProfile.education}</dt><dd className="mt-1 text-text-secondary">{designerProfile.educationPeriod}</dd></div>
+                {designerProfile.experience.map(item=>(
+                  <div key={item.period}><dt className="font-semibold text-forest-900">{item.title}</dt><dd className="mt-1 text-text-secondary">{item.period} · {item.detail}</dd></div>
+                ))}
+              </dl>
+            </Reveal>
+            <div className="mt-8 grid sm:grid-cols-2 gap-x-6 gap-y-5 shrink-0">
               {aboutValues.map((value, i) => (
                 <Reveal key={value.title} delay={0.4 + (i * 0.1)}>
                   <div className="border-t border-forest-900/10 pt-4">
@@ -72,7 +64,7 @@ export async function AboutSection() {
                       </div>
                       <h3 className="font-semibold text-sm text-forest-900">{value.title}</h3>
                     </div>
-                    <p className="text-[0.75rem] sm:text-xs leading-relaxed text-text-secondary/80 line-clamp-2 lg:line-clamp-none">
+                    <p className="text-sm leading-relaxed text-text-secondary">
                       {value.description}
                     </p>
                   </div>

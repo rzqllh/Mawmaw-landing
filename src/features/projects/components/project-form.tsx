@@ -79,13 +79,13 @@ export function ProjectSidebarContent({ project = {} }: { project?: Partial<Proj
           </div>
 
           <div>
-            <AdminLabel htmlFor="location" className="text-[11px]" required>Lokasi</AdminLabel>
-            <AdminInput id="location" name="location" defaultValue={project.location} required placeholder="Jakarta Selatan" />
+            <AdminLabel htmlFor="location" className="text-[11px]">Lokasi (opsional)</AdminLabel>
+            <AdminInput id="location" name="location" defaultValue={project.location} placeholder="Jakarta Selatan" />
           </div>
 
           <div>
-            <AdminLabel htmlFor="year" className="text-[11px]" required>Tahun</AdminLabel>
-            <AdminInput id="year" name="year" defaultValue={project.year} required placeholder="2025" />
+            <AdminLabel htmlFor="year" className="text-[11px]">Tahun (opsional)</AdminLabel>
+            <AdminInput id="year" name="year" defaultValue={project.year} placeholder="2025" />
           </div>
 
           <div>

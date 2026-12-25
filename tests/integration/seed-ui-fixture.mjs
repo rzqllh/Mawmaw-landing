@@ -10,7 +10,7 @@ const image = "/brand/mawmaw-logo-ori.png";
 try {
   const row = await pool.query("select count(*)::int as count from \"SiteSetting\" where id='global'");
   assert.equal(row.rows[0].count,1,"Expected historical integration-test settings fixture");
-  await pool.query('UPDATE "SiteSetting" SET "heroTitle"=$1,"heroDescription"=$2,"heroImageSrc"=$3,"heroImageAlt"=$4,"aboutImageSrc"=$3,"aboutImageAlt"=$4,"phone"=$5 WHERE "id"=\'global\'',["Ruang yang mengerti cara Anda hidup","Desain interior yang personal dan fungsional.",image,"Media fixture","6281234567890"]);
+  await pool.query('UPDATE "SiteSetting" SET "heroTitle"=$1,"heroDescription"=$2,"heroImageSrc"=$3,"heroImageAlt"=$4,"aboutImageSrc"=$3,"aboutImageAlt"=$4,"phone"=$5 WHERE "id"=\'global\'',["Ruang yang mengerti cara Anda hidup","Desain interior yang personal dan fungsional.","/images/portfolio/kitchen.webp","Foto ilustrasi interior","6281234567890"]);
   for (const [n,title,description,icon] of [[1,"Desain interior fixture","Layanan sintetis untuk pengujian.","House"],[2,"Furnitur custom fixture","Deskripsi panjang untuk menguji tata letak responsif. ".repeat(8),"Chair"]]) {
     await pool.query('INSERT INTO "Service" ("id","slug","title","description","icon","imageSrc","imageAlt","sortOrder") VALUES ($1,$2,$3,$4,$5,$6,$7,$8)',[`ui-fixture-service-${n}`,`ui-fixture-service-${n}`,title,description,icon,image,"Media fixture",n]);
   }

@@ -105,7 +105,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
           <div className="grid gap-8 lg:grid-cols-[0.88fr_1.12fr] lg:items-end">
             <div>
               <p className="text-sm font-semibold uppercase text-gold-700">
-              {project.category} · {project.year}
+              {[project.category,project.coverImage.portfolioConcept?"Konsep desain":null,project.year].filter(Boolean).join(" · ")}
             </p>
             <ViewTransition name={`project-title-${project.slug}`}>
               <h1 className="mt-5 font-serif text-[clamp(3rem,7vw,7rem)] leading-[0.9] text-forest-900 text-balance">
@@ -116,15 +116,15 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
                 {project.excerpt}
               </p>
             </div>
-            <div className="grid gap-3 rounded-xl border border-forest-200/60 bg-surface p-5 shadow-card sm:grid-cols-3">
-              <ProjectMeta icon="location" label="Lokasi" value={project.location} />
-              <ProjectMeta icon="year" label="Tahun" value={project.year} />
-              <ProjectMeta
+            {(project.location||project.year||project.scope.length>0)&&<div className="grid gap-3 rounded-xl border border-forest-200/60 bg-surface p-5 shadow-card sm:grid-cols-3">
+              {project.location&&<ProjectMeta icon="location" label="Lokasi" value={project.location} />}
+              {project.year&&<ProjectMeta icon="year" label="Tahun" value={project.year} />}
+              {project.scope.length>0&&<ProjectMeta
                 icon="scope"
                 label="Lingkup"
                 value={project.scope.join(", ")}
-              />
-            </div>
+              />}
+            </div>}
           </div>
           <div className="relative mt-10 aspect-[16/9] overflow-hidden rounded-2xl bg-background-muted shadow-soft">
             <ViewTransition name={`project-cover-${project.slug}`}>
@@ -140,6 +140,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
               />
             </ViewTransition>
           </div>
+          {project.coverImage.attribution&&<p className="mt-3 text-sm text-text-secondary">Foto ilustrasi, bukan dokumentasi proyek. Foto oleh <a className="underline underline-offset-4" href={project.coverImage.attribution.sourceUrl} target="_blank" rel="noreferrer">{project.coverImage.attribution.photographer} di Unsplash</a>.</p>}
         </header>
 
         <section className="section-container grid gap-10 py-16 md:py-24 lg:grid-cols-[0.72fr_1fr]">
@@ -161,7 +162,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
           </div>
         </section>
 
-        <section className="section-container pb-16 md:pb-24">
+        {project.gallery.some(image=>image.src!==project.coverImage.src||!image.attribution)&&<section className="section-container pb-16 md:pb-24">
             <div className="mb-8 max-w-2xl">
               <p className="text-sm font-semibold uppercase text-gold-700">
                 Galeri
@@ -172,7 +173,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
             </div>
             <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3">
               {project.gallery && project.gallery.length > 0 ? (
-                project.gallery.map((image, idx) => (
+                project.gallery.map((image, idx) => image.src===project.coverImage.src&&image.attribution?null:(
                   <LightboxTrigger
                     key={`${image.src}-${idx}`}
                     images={project.gallery}
@@ -192,7 +193,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
                 ))
               ) : null}
             </div>
-        </section>
+        </section>}
       </article>
 
       <section className="section-container py-16 md:py-24 border-t border-forest-900/10">

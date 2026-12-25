@@ -27,6 +27,8 @@ export type ImageAsset = {
   width: number;
   height: number;
   blurDataURL?: string;
+  attribution?: {source:"Unsplash";photographer:string;sourceUrl:string;illustrative:true};
+  portfolioConcept?: true;
 };
 
 export type HeroContent = {

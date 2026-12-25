@@ -1,3 +1,4 @@
+import { photoAttributionSchema } from "../../../shared/content/admin.schema.ts";
 import { listProjectRows, readProjectRow, listArticleRows, readArticleRow, listServiceRows, readSettingsRow } from "./catalog.repository";
 import { readCatalog } from "./catalog-read";
 import type { IconName } from "@/lib/icons";
@@ -59,10 +60,13 @@ export function getDefaultSiteSettings(): SiteSetting {
 
 // DTO Mappers
 function toProjectDTO(row: PrismaProject): Project {
+  const gallery = row.gallery as ImageAsset[];
+  const cover = Array.isArray(gallery) ? gallery.find(image=>image.src===row.coverSrc) : undefined;
+  const credit = photoAttributionSchema.safeParse(cover?.attribution);
   return {
     ...row,
-    coverImage: { src: row.coverSrc, alt: row.coverAlt, width: 1600, height: 1200, blurDataURL: row.coverBlur || undefined },
-    gallery: row.gallery as ImageAsset[],
+    coverImage: { src: row.coverSrc, alt: row.coverAlt, width: cover?.width || 1600, height: cover?.height || 1200, blurDataURL: row.coverBlur || undefined, attribution:credit.success?credit.data:undefined, portfolioConcept:cover?.portfolioConcept===true?true:undefined },
+    gallery: Array.isArray(gallery)?gallery:[],
     scope: (row.scope ?? []).filter((value): value is string => typeof value === "string"),
   };
 }

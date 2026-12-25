@@ -191,13 +191,9 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
           data-header-state={showLiquidHeader ? "glass" : "hero"}
           className={cn(
             "mx-auto flex min-h-12 md:min-h-16 max-w-6xl items-center justify-between gap-2 rounded-pill px-3 py-1.5 md:py-2 transition-[box-shadow] duration-200 ease-out md:px-4",
-            isDarkBg
-              ? hasScrolled
-                ? "bg-forest-950/85 border border-white/15 backdrop-blur-md text-[#FDFBF7] shadow-glass"
-                : "bg-transparent border border-transparent text-[#FDFBF7]"
-              : hasScrolled
-                ? "bg-surface/95 border border-black/10 backdrop-blur-md shadow-card text-forest-900"
-                : "bg-surface/60 border border-transparent backdrop-blur-sm text-forest-900"
+            !hasScrolled && isDarkBg && pathname === "/"
+              ? "bg-transparent border border-transparent text-[#FDFBF7]"
+              : "bg-surface/95 border border-black/10 backdrop-blur-md shadow-card text-forest-900"
           )}
           transition={headerTransition}
         >
@@ -249,8 +245,8 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
                       aria-current={isActive ? "location" : undefined}
                       className={cn(
                         "relative inline-flex min-h-11 items-center rounded-pill px-2 py-2 md:px-3 text-[0.8rem] lg:text-sm font-semibold hover:bg-surface/75 hover:text-forest-900 whitespace-nowrap",
-                        isDarkBg ? "text-text-inverse" : "text-text-secondary",
-                        isActive && (isDarkBg ? "text-text-inverse" : "text-forest-900")
+                        (!hasScrolled && isDarkBg && pathname === "/") ? "text-text-inverse" : "text-text-secondary",
+                        isActive && ((!hasScrolled && isDarkBg && pathname === "/") ? "text-text-inverse" : "text-forest-900")
                       )}
                     >
                       {item.label}
@@ -258,7 +254,7 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
                         aria-hidden
                         className={cn(
                           "absolute inset-x-3 -bottom-0.5 h-[2px] origin-center rounded-t-full transition-all duration-300 ease-out",
-                          isDarkBg ? "bg-text-inverse" : "bg-forest-900",
+                          (!hasScrolled && isDarkBg && pathname === "/") ? "bg-text-inverse" : "bg-forest-900",
                           isActive
                             ? "scale-x-100 opacity-100"
                             : "scale-x-0 opacity-0"
@@ -313,7 +309,7 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
               onClick={() => setIsMobileMenuOpen(true)}
               className={cn(
                 "flex items-center justify-center rounded-full p-2 lg:hidden transition-colors min-h-[44px] min-w-[44px]",
-                isDarkBg ? "text-[#FDFBF7] hover:bg-white/10" : "text-forest-900 hover:bg-forest-900/5"
+                (!hasScrolled && isDarkBg && pathname === "/") ? "text-[#FDFBF7] hover:bg-white/10" : "text-forest-900 hover:bg-forest-900/5"
               )}
               aria-label="Buka menu"
               aria-controls="mobile-navigation-dialog"

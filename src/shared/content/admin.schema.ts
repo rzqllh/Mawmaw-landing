@@ -25,6 +25,12 @@ export const articleSchema = z.object({
 
 export type ArticleInput = z.infer<typeof articleSchema>;
 
+export const photoAttributionSchema = z.object({
+  source:z.literal("Unsplash"), photographer:z.string().trim().min(1).max(120),
+  sourceUrl:z.url().refine(value=>{const url=new URL(value);return url.protocol==="https:"&&url.hostname==="unsplash.com"&&!url.username&&!url.password&&!url.port&&url.pathname.startsWith("/photos/")}),
+  illustrative:z.literal(true),
+});
+
 export const projectSchema = z.object({
   title: z.string().trim().min(1, "Judul proyek wajib diisi").max(200, "Judul maksimal 200 karakter"),
   slug: z
@@ -34,8 +40,8 @@ export const projectSchema = z.object({
     .max(120, "Slug maksimal 120 karakter")
     .regex(slugRegex, "Format slug harus berupa huruf kecil, angka, dan tanda hubung (contoh: serenity-residence)"),
   category: z.string().trim().min(1, "Kategori wajib diisi").max(80),
-  location: z.string().trim().min(1, "Lokasi wajib diisi").max(120),
-  year: z.string().trim().min(1, "Tahun wajib diisi").max(20),
+  location: z.string().trim().max(120),
+  year: z.string().trim().max(20),
   excerpt: z.string().trim().min(1, "Ringkasan wajib diisi").max(500),
   description: z.string().trim().min(1, "Deskripsi lengkap wajib diisi"),
   coverSrc: imageUrl,
@@ -46,6 +52,7 @@ export const projectSchema = z.object({
   gallery: z.array(z.object({
     src: imageUrl, alt: z.string(), width: z.number().positive().optional(),
     height: z.number().positive().optional(), blur: z.string().optional(), blurDataURL: z.string().optional(),
+    attribution:photoAttributionSchema.optional(), portfolioConcept:z.literal(true).optional(),
   }).passthrough()).default([]),
   scope: z.array(z.string()).default([]),
 });

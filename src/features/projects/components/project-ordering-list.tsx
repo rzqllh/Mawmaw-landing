@@ -20,7 +20,7 @@ export function ProjectOrderingList({ items }: { items: ProjectOrderItem[] }) {
           </form>
         ) : undefined}
         statusBadge={<span className={`rounded-md border px-2 py-1 text-xs font-medium ${project.status==="DRAFT"?"border-forest-900/15 bg-forest-50 text-text-secondary":"border-green-200 bg-green-50 text-green-800"}`}>{project.status==="DRAFT"?"Draf":"Terbit"}</span>}
-        subtitle={<><span>{project.category}</span><span>{project.year || new Date(project.createdAt).getFullYear()}</span>{project.featured && <span className="text-gold-700">Unggulan</span>}</>}
+        subtitle={<><span>{project.category}</span>{project.year && <span>{project.year}</span>}{project.featured && <span className="text-gold-700">Unggulan</span>}</>}
         deleteAction={<DeleteConfirm itemTitle={project.title} action={deleteProject.bind(null,project.id)} />}
         reorderAction={reorderAction}
       />
