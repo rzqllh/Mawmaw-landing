@@ -11,6 +11,7 @@ import { navItems } from "@/data/public-content";
 import type { SiteSetting } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { ConfirmWhatsappLink } from "@/components/ui/confirm-whatsapp-link";
+import { useModalFocus } from "@/hooks/use-modal-focus";
 import { cn } from "@/lib/utils";
 import { resolveInPageHref } from "@/lib/navigation";
 
@@ -96,53 +97,14 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
     setIsMobileMenuOpen(false);
   }
 
-  // Prevent scroll when mobile menu is open
-  useEffect(() => {
-    if (isMobileMenuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [isMobileMenuOpen]);
+  useModalFocus(isMobileMenuOpen, mobileMenuRef, () => setIsMobileMenuOpen(false), mobileMenuCloseRef);
 
   useEffect(() => {
-    if (!isMobileMenuOpen) return;
-
-    mobileMenuCloseRef.current?.focus();
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        setIsMobileMenuOpen(false);
-        mobileMenuTriggerRef.current?.focus();
-        return;
-      }
-
-      if (event.key !== "Tab") return;
-
-      const focusableElements = mobileMenuRef.current?.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
-      );
-      if (!focusableElements?.length) return;
-
-      const firstElement = focusableElements[0];
-      const lastElement = focusableElements[focusableElements.length - 1];
-
-      if (event.shiftKey && document.activeElement === firstElement) {
-        event.preventDefault();
-        lastElement.focus();
-      } else if (!event.shiftKey && document.activeElement === lastElement) {
-        event.preventDefault();
-        firstElement.focus();
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isMobileMenuOpen]);
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const closeDesktop = () => { if (desktop.matches) setIsMobileMenuOpen(false); };
+    desktop.addEventListener("change", closeDesktop);
+    return () => desktop.removeEventListener("change", closeDesktop);
+  }, []);
 
   useEffect(() => {
     let frame = 0;
@@ -372,6 +334,7 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="mobile-navigation-title"
+            tabIndex={-1}
             variants={shouldReduceMotion ? undefined : menuOverlayVariants}
             initial="closed"
             animate="open"
@@ -406,10 +369,7 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
               </Link>
               <button
                 ref={mobileMenuCloseRef}
-                onClick={() => {
-                  setIsMobileMenuOpen(false);
-                  mobileMenuTriggerRef.current?.focus();
-                }}
+                onClick={() => setIsMobileMenuOpen(false)}
                 className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-[#FDFBF7] hover:bg-white/20 hover:border-gold-400/50 transition-all active:scale-95 shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-400"
                 aria-label="Tutup menu"
               >

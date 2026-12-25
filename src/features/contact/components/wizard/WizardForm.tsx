@@ -5,8 +5,7 @@ import { AnimatePresence } from "motion/react";
 import { toast } from "sonner";
 import { useWizardStore } from "../../stores/use-wizard-store";
 import { submitWizardContactForm } from "../../api/contact-actions";
-import type { WizardContactFormData as ContactFormData } from "@/shared/contact";
-import { createWizardWhatsappHref } from "@/shared/contact";
+import { createWizardWhatsappHref, wizardContactFormSchema } from "@/shared/contact";
 
 import { WizardProgress } from "./WizardProgress";
 import { WizardStep1Service } from "./WizardStep1Service";
@@ -19,12 +18,23 @@ import { WizardStep7Summary } from "./WizardStep7Summary";
 import type { SiteSetting } from "@prisma/client";
 
 export function WizardForm({ settings }: { settings: SiteSetting }) {
-  const { step, data, reset } = useWizardStore();
+  const { step, data, reset, setStep } = useWizardStore();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async () => {
+    const result = wizardContactFormSchema.safeParse(data);
+    if (!result.success) {
+      const fields = ["services", "spaceType", "stylePreference", "budgetRange", "timeline", "location"];
+      const issue = result.error.issues[0];
+      const field = String(issue.path[0]);
+      const index = field === "spaceSize" ? 1 : fields.indexOf(field);
+      setStep(index < 0 ? 7 : index + 1);
+      toast.error(issue.message);
+      return;
+    }
+
     setIsSubmitting(true);
-    const values = data as ContactFormData;
+    const values = result.data;
     const waUrl = createWizardWhatsappHref(values, settings.phone);
 
     window.open(waUrl, "_blank", "noopener,noreferrer");
@@ -33,16 +43,16 @@ export function WizardForm({ settings }: { settings: SiteSetting }) {
       const response = await submitWizardContactForm(values);
       
       if (response.success) {
-        toast.success("Detail proyek tersimpan. Percakapan WhatsApp sudah dibuka.");
+        toast.success("Detail proyek tersimpan.");
         reset();
       } else {
         toast.error(
           response.error ||
-            "WhatsApp sudah dibuka, tetapi detail proyek belum tersimpan."
+            "Detail proyek belum tersimpan. Coba lagi."
         );
       }
     } catch {
-      toast.error("WhatsApp sudah dibuka, tetapi detail proyek belum tersimpan.");
+      toast.error("Detail proyek belum tersimpan. Coba lagi.");
     } finally {
       setIsSubmitting(false);
     }

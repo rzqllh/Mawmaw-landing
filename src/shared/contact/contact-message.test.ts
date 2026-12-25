@@ -117,3 +117,13 @@ test("createWizardWhatsappHref includes the complete wizard recap", () => {
   assert.match(message, /100–200 m²/);
   assert.match(message, /Ayu Lestari/);
 });
+
+test("wizard rejects invalid mobile numbers and contradictory services", () => {
+  for (const phone of ["0812abc567890", "+621234567890", "081234567890123456"]) {
+    assert.equal(wizardContactFormSchema.safeParse({ ...wizardPayload, phone }).success, false, phone);
+  }
+  assert.equal(wizardContactFormSchema.safeParse({ ...wizardPayload, phone: "+62 812-3456-7890" }).success, true);
+  for (const services of [["keduanya", "interior-design"], ["custom-furniture", "custom-furniture"]]) {
+    assert.equal(wizardContactFormSchema.safeParse({ ...wizardPayload, services }).success, false);
+  }
+});

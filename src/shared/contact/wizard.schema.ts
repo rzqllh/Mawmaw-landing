@@ -2,7 +2,8 @@ import { z } from "zod";
 
 export const step1Schema = z.object({
   services: z.array(z.enum(["interior-design", "custom-furniture", "keduanya"]))
-    .min(1, "Pilih setidaknya satu layanan"),
+    .min(1, "Pilih setidaknya satu layanan")
+    .refine((services) => new Set(services).size === services.length && (!services.includes("keduanya") || services.length === 1), "Pilihan layanan tidak valid"),
 });
 
 export const step2Schema = z.object({
@@ -28,7 +29,7 @@ export const step6Schema = z.object({
 
 export const step7Schema = z.object({
   name: z.string().min(2, "Nama terlalu pendek").max(100),
-  phone: z.string().regex(/^(^\+62|62|^08)(?=.*[0-9]).{9,15}$/, "Format nomor handphone tidak valid"),
+  phone: z.string().refine((phone) => /^(?:\+?628|08)\d{7,12}$/.test(phone.trim().replace(/[ -]/g, "")), "Format nomor handphone tidak valid"),
   email: z.string().email("Format email tidak valid").optional().or(z.literal("")),
   notes: z.string().max(500, "Catatan terlalu panjang").optional(),
 });

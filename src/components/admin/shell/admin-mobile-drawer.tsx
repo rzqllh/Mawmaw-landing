@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { X } from "@phosphor-icons/react";
+import { useModalFocus } from "@/hooks/use-modal-focus";
 import { cn } from "@/lib/utils";
 
 interface AdminMobileDrawerProps {
@@ -13,32 +14,8 @@ interface AdminMobileDrawerProps {
 export function AdminMobileDrawer({ open, onClose, children }: AdminMobileDrawerProps) {
   const drawerRef = useRef<HTMLDivElement>(null);
 
-  // Handle Escape key
-  useEffect(() => {
-    if (!open) return;
-
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") {
-        onClose();
-      }
-    }
-
-    document.addEventListener("keydown", handleKeyDown);
-    // Prevent body scroll when drawer is open
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "";
-    };
-  }, [open, onClose]);
-
-  // Focus trap: focus the drawer when it opens
-  useEffect(() => {
-    if (open && drawerRef.current) {
-      drawerRef.current.focus();
-    }
-  }, [open]);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useModalFocus(open, drawerRef, onClose, closeRef);
 
   return (
     <>
@@ -56,7 +33,9 @@ export function AdminMobileDrawer({ open, onClose, children }: AdminMobileDrawer
       <div
         ref={drawerRef}
         role="dialog"
-        aria-modal="true"
+        aria-modal={open || undefined}
+        aria-hidden={!open}
+        inert={!open}
         aria-label="Menu navigasi"
         tabIndex={-1}
         className={cn(
@@ -68,9 +47,10 @@ export function AdminMobileDrawer({ open, onClose, children }: AdminMobileDrawer
         <div className="absolute top-4 right-4 z-10">
           <button
             type="button"
+            ref={closeRef}
             onClick={onClose}
             aria-label="Tutup menu"
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-forest-900/50 hover:text-forest-900 hover:bg-forest-900/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500/50"
+            className="flex h-11 w-11 items-center justify-center rounded-lg text-forest-900/50 hover:text-forest-900 hover:bg-forest-900/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500/50"
           >
             <X weight="bold" className="w-5 h-5" />
           </button>
