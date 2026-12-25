@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState,useSyncExternalStore } from "react";
+import {localPublishedAt} from "../published-at";
 import { Image as ImageIcon } from "@phosphor-icons/react";
 import { MarkdownEditor } from "@/components/editor/markdown-editor";
 import { AdminCard, AdminCardContent } from "@/components/admin/ui/admin-card";
@@ -62,20 +63,18 @@ export function ArticlePrimaryContent({ article = {} }: { article?: Partial<Arti
   );
 }
 
+const subscribeHydration=()=>()=>{};
+const clientHydrated=()=>true;
+const serverHydrated=()=>false;
+
 export function ArticleSidebarContent({ article = {} }: { article?: Partial<Article> }) {
   const [coverUrl, setCoverUrl] = useState(article.coverSrc || "");
   
-  // Format publishedAt for datetime-local input
-  let initialPublishedAt = "";
-  if (article.publishedAt) {
-    const d = new Date(article.publishedAt);
-    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-    initialPublishedAt = d.toISOString().slice(0, 16);
-  } else {
-    const d = new Date();
-    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-    initialPublishedAt = d.toISOString().slice(0, 16);
-  }
+  // Browser wall time is set only after hydration (server timezone may differ).
+  const hydrated=useSyncExternalStore(subscribeHydration,clientHydrated,serverHydrated);
+  const [initialInstant]=useState(()=>article.publishedAt?new Date(article.publishedAt):new Date());
+  const [editedPublishedAt,setPublishedAt]=useState<string|null>(null);
+  const publishedAt=editedPublishedAt??(hydrated?localPublishedAt(initialInstant):"");
 
   return (
     <>
@@ -95,7 +94,7 @@ export function ArticleSidebarContent({ article = {} }: { article?: Partial<Arti
 
           <div>
             <AdminLabel htmlFor="publishedAt" className="text-[11px]" required>Tanggal Terbit</AdminLabel>
-            <AdminInput type="datetime-local" id="publishedAt" name="publishedAt" defaultValue={initialPublishedAt} required />
+            <AdminInput type="datetime-local" id="publishedAt" name="publishedAt" value={publishedAt} onChange={event=>setPublishedAt(event.target.value)} required />
           </div>
 
           <div>

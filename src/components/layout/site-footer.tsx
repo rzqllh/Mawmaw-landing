@@ -1,4 +1,5 @@
 "use client";
+import {isWebUrl} from "@/shared/content/media-url";
 
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -45,9 +46,9 @@ export function SiteFooter({ settings }: { settings: SiteSetting }) {
   
   const socials = settings.socials as Record<string, string> | null;
   const socialLinks = [
-    { label: "Instagram", href: socials?.instagram || "", icon: "instagram" },
-    { label: "Pinterest", href: socials?.pinterest || "", icon: "pinterest" },
-    { label: "Behance", href: socials?.behance || "", icon: "behance" },
+    { label: "Instagram", href: typeof socials?.instagram==="string"&&isWebUrl(socials.instagram)?socials.instagram:"", icon: "instagram" },
+    { label: "Pinterest", href: typeof socials?.pinterest==="string"&&isWebUrl(socials.pinterest)?socials.pinterest:"", icon: "pinterest" },
+    { label: "Behance", href: typeof socials?.behance==="string"&&isWebUrl(socials.behance)?socials.behance:"", icon: "behance" },
   ];
 
   return (

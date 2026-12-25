@@ -1,5 +1,7 @@
 "use client";
 
+import {normalizePublishedAt} from "../published-at";
+
 import { useActionState } from "react";
 import type { Article } from "@prisma/client";
 import { previewArticle, updateArticle } from "../api/articles-actions";
@@ -20,6 +22,7 @@ export default function EditArticleForm({ article }: { article: Article }) {
   const [state, formAction, isPending] = useActionState(
     async (prevState: typeof initialState, formData: FormData) => {
       try {
+        normalizePublishedAt(formData);
         const result = await updateWithId(formData);
         if (result && !result.success) return {success:false,error:result.error || "Gagal menyimpan artikel"};
         router.push("/admin/articles");

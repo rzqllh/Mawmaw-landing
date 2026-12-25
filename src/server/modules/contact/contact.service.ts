@@ -4,15 +4,20 @@ type ContactDependencies = {
   limit?: () => Promise<boolean>;
   persist: (data: ContactSubmissionInput) => Promise<void>;
   notify: (data: ContactSubmissionInput) => Promise<void>;
-  logError: (event: "contact.persistence_failed" | "contact.notification_failed", error: unknown) => void;
+  logError: (event: "contact.persistence_failed" | "contact.notification_failed" | "contact.rate_limit_failed", error: unknown) => void;
 };
 
 export async function persistContactSubmission(
   data: ContactSubmissionInput,
   dependencies: ContactDependencies,
 ) {
-  if (dependencies.limit && !await dependencies.limit()) {
-    return { success: false, error: "Terlalu banyak permintaan. Silakan coba lagi nanti." };
+  try {
+    if (dependencies.limit && !await dependencies.limit()) {
+      return { success: false, error: "Terlalu banyak permintaan. Silakan coba lagi nanti." };
+    }
+  } catch (error) {
+    dependencies.logError("contact.rate_limit_failed",error);
+    return {success:false,error:"Layanan konsultasi sementara belum tersedia. Silakan coba lagi atau hubungi kami melalui WhatsApp."};
   }
 
   try {

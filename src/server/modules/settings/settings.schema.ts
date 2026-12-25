@@ -1,4 +1,5 @@
 import { z } from "zod";
+import {isSupportedImageUrl,isWebUrl} from "../../../shared/content/media-url.ts";
 export const settingsSchema = z.object({
   // SEO & General
   siteName: z.string().min(1, "Nama situs wajib diisi"),
@@ -13,7 +14,7 @@ export const settingsSchema = z.object({
   // Hero
   heroTitle: z.string().min(1, "Hero title wajib diisi"),
   heroDescription: z.string().min(1, "Hero deskripsi wajib diisi"),
-  heroImageSrc: z.string().url("URL gambar tidak valid"),
+  heroImageSrc: z.string().trim().refine(isSupportedImageUrl,"Sumber gambar tidak didukung."),
   heroImageAlt: z.string(),
   heroStatCardsJson: z.string(),
 
@@ -21,7 +22,7 @@ export const settingsSchema = z.object({
   aboutLabel: z.string(),
   aboutTitle: z.string().min(1, "About title wajib diisi"),
   aboutDescription: z.string().min(1, "About deskripsi wajib diisi"),
-  aboutImageSrc: z.string().url("URL gambar tidak valid"),
+  aboutImageSrc: z.string().trim().refine(isSupportedImageUrl,"Sumber gambar tidak didukung."),
   aboutImageAlt: z.string(),
   aboutBadgeTitle: z.string().optional().nullable(),
   aboutBadgeDesc: z.string().optional().nullable(),
@@ -48,7 +49,7 @@ export const settingsSchema = z.object({
 
 
 export const settingsJsonSchema = z.object({
-  socials: z.record(z.string(), z.string()),
+  socials: z.record(z.string(), z.string().trim().refine(isWebUrl,"URL media sosial tidak valid.")),
   heroStatCards: z.array(z.object({label:z.string(),value:z.string(),description:z.string().optional(),icon:z.string().optional()}).passthrough()),
   aboutValues: z.array(z.object({title:z.string(),description:z.string(),icon:z.string().optional()}).passthrough()),
 });

@@ -7,12 +7,12 @@ import { draftMode } from "next/headers";
 import { redirect } from "next/navigation";
 
 function parseArticleContent(formData: FormData): string[] {
-  const contentRaw = formData.get("content") as string;
-  if (contentRaw) {
+  const contentRaw = formData.get("content");
+  if (typeof contentRaw === "string" && contentRaw.trim()) {
     try {
       const parsed = JSON.parse(contentRaw);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed.map((item) => String(item));
+      if (Array.isArray(parsed) && parsed.length > 0 && parsed.every(item=>typeof item==="string")) {
+        return parsed;
       }
       return [contentRaw];
     } catch {
@@ -20,8 +20,8 @@ function parseArticleContent(formData: FormData): string[] {
     }
   }
 
-  const plainText = formData.get("contentText") as string;
-  if (plainText?.trim()) {
+  const plainText = formData.get("contentText");
+  if (typeof plainText === "string" && plainText.trim()) {
     return [plainText.trim()];
   }
 

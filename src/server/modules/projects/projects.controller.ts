@@ -1,46 +1,18 @@
 import { requireAuth } from "@/server/modules/auth";
 import { entityIdSchema, entitySlugSchema, formDataSchema } from "@/shared/content";
 import * as service from "./projects.service";
-import { projectSchema } from "@/shared/content";
+import { projectSchema, projectUpdateSchema } from "../../../shared/content/admin.schema";
+import {parseProjectForm} from "./project-input";
 import { revalidatePath } from "next/cache";
 import { draftMode } from "next/headers";
 import { redirect } from "next/navigation";
-
-function parseGallery(formData: FormData) {
-  const galleryRaw = formData.get("gallery") as string;
-  if (galleryRaw) {
-    try {
-      const parsed = JSON.parse(galleryRaw);
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  }
-  return [];
-}
 
 export async function createProject(formData: FormData) {
   await requireAuth();
   if (!formDataSchema.safeParse(formData).success) return { success:false,error:"Data form tidak valid." };
 
-  const gallery = parseGallery(formData);
-
-  const parsed = projectSchema.safeParse({
-    title: formData.get("title"),
-    slug: formData.get("slug"),
-    category: formData.get("category"),
-    location: formData.get("location"),
-    year: formData.get("year"),
-    excerpt: formData.get("excerpt"),
-    description: formData.get("description"),
-    coverSrc: formData.get("coverSrc"),
-    coverAlt: formData.get("coverAlt"),
-    coverBlur: (formData.get("coverBlur") as string) || null,
-    featured: formData.get("featured") === "on",
-    status: formData.get("status") === "PUBLISHED" ? "PUBLISHED" : "DRAFT",
-    gallery,
-    scope: [],
-  });
+  let parsed:ReturnType<typeof projectSchema.safeParse>;
+  try { parsed=parseProjectForm(formData,false); } catch { return {success:false,error:"Format galeri tidak valid."}; }
 
   if (!parsed.success) {
     const errorMsg = parsed.error.issues.map((i) => i.message).join(", ");
@@ -67,24 +39,8 @@ export async function updateProject(id: string, formData: FormData) {
   await requireAuth();
   if (!entityIdSchema.safeParse(id).success || !formDataSchema.safeParse(formData).success) return { success:false,error:"Data form tidak valid." };
 
-  const gallery = parseGallery(formData);
-
-  const parsed = projectSchema.safeParse({
-    title: formData.get("title"),
-    slug: formData.get("slug"),
-    category: formData.get("category"),
-    location: formData.get("location"),
-    year: formData.get("year"),
-    excerpt: formData.get("excerpt"),
-    description: formData.get("description"),
-    coverSrc: formData.get("coverSrc"),
-    coverAlt: formData.get("coverAlt"),
-    coverBlur: (formData.get("coverBlur") as string) || null,
-    featured: formData.get("featured") === "on",
-    status: formData.get("status") === "PUBLISHED" ? "PUBLISHED" : "DRAFT",
-    gallery,
-    scope: [],
-  });
+  let parsed:ReturnType<typeof projectUpdateSchema.safeParse>;
+  try { parsed=parseProjectForm(formData,true); } catch { return {success:false,error:"Format galeri tidak valid."}; }
 
   if (!parsed.success) {
     const errorMsg = parsed.error.issues.map((i) => i.message).join(", ");

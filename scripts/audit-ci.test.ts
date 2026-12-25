@@ -6,7 +6,7 @@ import {
   type AuditReport,
 } from "./audit-ci.ts";
 
-test("checkAuditReport passes for the known upstream Prisma deepmerge-ts advisory", () => {
+test("checkAuditReport no longer waives the former upstream Prisma advisory", () => {
   const sampleReport: AuditReport = {
     vulnerabilities: {
       "@prisma/config": {
@@ -52,7 +52,7 @@ test("checkAuditReport passes for the known upstream Prisma deepmerge-ts advisor
   };
 
   const unexpected = checkAuditReport(sampleReport);
-  assert.deepEqual(unexpected, []);
+  assert.equal(unexpected.length,3);
 });
 
 test("checkAuditReport flags unexpected vulnerable packages", () => {
@@ -129,4 +129,13 @@ test("parseAuditOutput accepts a complete clean audit report", () => {
     },
   };
   assert.deepEqual(parseAuditOutput(JSON.stringify(clean)), clean);
+});
+
+test("a critical escalation of an approved upstream advisory still fails",()=>{
+ const sample:AuditReport={vulnerabilities:{"deepmerge-ts":{name:"deepmerge-ts",severity:"critical",isDirect:false,via:[{url:"https://github.com/advisories/GHSA-ggr8-5vv4-36mx",severity:"critical"}],effects:[]}}};
+ assert.equal(checkAuditReport(sample).length,1);
+});
+
+test("audit counts cannot conceal reported high vulnerabilities",()=>{
+ assert.throws(()=>parseAuditOutput(JSON.stringify({vulnerabilities:{},metadata:{vulnerabilities:{info:0,low:0,moderate:0,high:1,critical:0,total:1}}})),/inconsistent vulnerability counts/);
 });

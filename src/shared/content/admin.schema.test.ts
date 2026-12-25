@@ -13,7 +13,7 @@ test("articleSchema accepts valid article payload", () => {
     slug: "ruang-tamu-hangat",
     category: "Inspirasi",
     excerpt: "Panduan menata ruang tamu dengan nuansa Japandi.",
-    coverSrc: "https://example.com/cover.jpg",
+    coverSrc: "https://images.unsplash.com/cover.jpg",
     coverAlt: "Ruang tamu bernuansa kayu",
     featured: true,
     status: "PUBLISHED",
@@ -29,7 +29,7 @@ test("articleSchema rejects invalid slug with spaces or uppercase", () => {
     slug: "Ruang Tamu Hangat!",
     category: "Inspirasi",
     excerpt: "Panduan menata ruang tamu.",
-    coverSrc: "https://example.com/cover.jpg",
+    coverSrc: "https://images.unsplash.com/cover.jpg",
     coverAlt: "Alt text",
     featured: false,
     status: "DRAFT",
@@ -48,7 +48,7 @@ test("projectSchema accepts valid project payload", () => {
     year: "2026",
     excerpt: "Hunian modern bernuansa Japandi.",
     description: "Deskripsi lengkap proyek.",
-    coverSrc: "https://example.com/cover.jpg",
+    coverSrc: "https://images.unsplash.com/cover.jpg",
     coverAlt: "Tampak depan ruang utama",
     featured: true,
     status: "PUBLISHED",
@@ -74,4 +74,13 @@ test("serviceSchema validates slug format and required fields", () => {
     icon: "",
   });
   assert.equal(invalid.success, false);
+});
+
+test("public image fields reject sources not supported by the Next image policy",()=>{
+ const input={title:"T",slug:"fixture",category:"A",excerpt:"E",coverAlt:"Alt",content:["text"]};
+ assert.equal(articleSchema.safeParse({...input,coverSrc:"https://images.unsplash.com/photo.jpg"}).success,true);
+ assert.equal(articleSchema.safeParse({...input,coverSrc:"/brand/mawmaw-icon.png"}).success,true);
+ for(const coverSrc of ["https://unconfigured.example/image.jpg","http://images.unsplash.com/image.jpg","//images.unsplash.com/image.jpg","javascript:alert(1)","https://images.unsplash.com.evil.test/a.jpg"]){
+   assert.equal(articleSchema.safeParse({...input,coverSrc}).success,false,coverSrc);
+ }
 });

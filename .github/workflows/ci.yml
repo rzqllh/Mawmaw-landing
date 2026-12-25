@@ -40,9 +40,6 @@ jobs:
       - name: Unit & Integration Tests
         run: npm test
 
-      - name: CI Audit Gate
-        run: npm run audit:ci
-
       - name: Production Build
         run: npm run build
         env:
@@ -52,3 +49,9 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: "https://mock.supabase.co"
           NEXT_PUBLIC_SUPABASE_ANON_KEY: "mock-anon-key"
           SUPABASE_SERVICE_ROLE_KEY: "mock-service-role-key"
+
+      - name: Report production critical advisories
+        run: npm audit --omit=dev --package-lock-only --audit-level=critical
+
+      - name: CI Audit Gate
+        run: npm run audit:ci

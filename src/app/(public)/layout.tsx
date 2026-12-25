@@ -2,6 +2,7 @@ import { getSiteSettings } from "@/features/settings";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { siteConfig } from "@/data/public-content";
+import {isWebUrl} from "@/shared/content/media-url";
 import { serializeJsonLd } from "@/lib/seo";
 import { draftMode } from "next/headers";
 import { Info } from "@phosphor-icons/react/dist/ssr";
@@ -14,11 +15,8 @@ export default async function PublicLayout({
   const settings = await getSiteSettings();
   const isDraftMode = (await draftMode()).isEnabled;
   const socialUrls = Object.values(
-    settings.socials as Record<string, unknown>
-  ).filter(
-    (value): value is string =>
-      typeof value === "string" && /^https?:\/\//.test(value)
-  );
+    settings.socials&&typeof settings.socials==="object"&&!Array.isArray(settings.socials)?settings.socials:{}
+  ).filter((value):value is string=>typeof value==="string"&&isWebUrl(value));
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "ProfessionalService",

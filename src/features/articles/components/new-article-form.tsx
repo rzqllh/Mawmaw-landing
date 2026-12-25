@@ -1,5 +1,7 @@
 "use client";
 
+import {normalizePublishedAt} from "../published-at";
+
 import { createArticle } from "../api/articles-actions";
 import { ArticlePrimaryContent, ArticleSidebarContent } from "./article-form";
 
@@ -22,6 +24,7 @@ export default function NewArticlePage() {
   const [state, formAction, isPending] = useActionState(
     async (prevState: ActionState, formData: FormData) => {
       try {
+        normalizePublishedAt(formData);
         const result = await createArticle(formData);
         if (result && !result.success) return {success:false,error:result.error || "Gagal membuat artikel"};
         router.push("/admin/articles");

@@ -1,4 +1,6 @@
 import { z } from "zod";
+import {isSupportedImageUrl} from "./media-url.ts";
+const imageUrl = z.string().trim().min(1,"URL gambar wajib diisi").refine(isSupportedImageUrl,"Sumber gambar tidak didukung.");
 
 export const slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -12,7 +14,7 @@ export const articleSchema = z.object({
     .regex(slugRegex, "Format slug harus berupa huruf kecil, angka, dan tanda hubung (contoh: ruang-tamu-modern)"),
   category: z.string().trim().min(1, "Kategori wajib diisi").max(80),
   excerpt: z.string().trim().min(1, "Ringkasan wajib diisi").max(500),
-  coverSrc: z.string().trim().min(1, "URL cover gambar wajib diisi"),
+  coverSrc: imageUrl,
   coverAlt: z.string().trim().min(1, "Deskripsi gambar cover (alt) wajib diisi").max(200),
   coverBlur: z.string().trim().optional().nullable(),
   featured: z.boolean().default(false),
@@ -36,19 +38,21 @@ export const projectSchema = z.object({
   year: z.string().trim().min(1, "Tahun wajib diisi").max(20),
   excerpt: z.string().trim().min(1, "Ringkasan wajib diisi").max(500),
   description: z.string().trim().min(1, "Deskripsi lengkap wajib diisi"),
-  coverSrc: z.string().trim().min(1, "URL cover gambar wajib diisi"),
+  coverSrc: imageUrl,
   coverAlt: z.string().trim().min(1, "Deskripsi gambar cover (alt) wajib diisi").max(200),
   coverBlur: z.string().trim().optional().nullable(),
   featured: z.boolean().default(false),
   status: z.enum(["DRAFT", "PUBLISHED"]).default("DRAFT"),
   gallery: z.array(z.object({
-    src: z.string().trim().min(1), alt: z.string(), width: z.number().positive().optional(),
+    src: imageUrl, alt: z.string(), width: z.number().positive().optional(),
     height: z.number().positive().optional(), blur: z.string().optional(), blurDataURL: z.string().optional(),
   }).passthrough()).default([]),
   scope: z.array(z.string()).default([]),
 });
 
 export type ProjectInput = z.infer<typeof projectSchema>;
+export const projectUpdateSchema=projectSchema.omit({scope:true});
+export type ProjectUpdateInput=z.infer<typeof projectUpdateSchema>;
 
 export const serviceSchema = z.object({
   title: z.string().trim().min(1, "Judul layanan wajib diisi").max(120, "Judul maksimal 120 karakter"),
@@ -60,7 +64,7 @@ export const serviceSchema = z.object({
     .regex(slugRegex, "Format slug harus berupa huruf kecil, angka, dan tanda hubung (contoh: desain-interior)"),
   description: z.string().trim().min(1, "Deskripsi layanan wajib diisi"),
   icon: z.string().trim().min(1, "Icon layanan wajib diisi").max(60),
-  imageSrc: z.string().trim().optional().nullable(),
+  imageSrc: z.union([imageUrl,z.literal("")]).optional().nullable(),
   imageAlt: z.string().trim().optional().nullable(),
   sortOrder: z.number().int().default(0),
 });

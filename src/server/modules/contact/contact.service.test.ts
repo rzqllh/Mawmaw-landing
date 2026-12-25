@@ -42,3 +42,16 @@ test("notification failure does not undo a successful storage outcome", async ()
   assert.deepEqual(result, { success: true });
   assert.deepEqual(calls, ["limit", "persist", "notify", "contact.notification_failed"]);
 });
+
+test("rate-limit outage fails closed without persistence or misleading success", async () => {
+  const calls: string[] = [];
+  const result = await persistContactSubmission(input, {
+    limit: async () => { calls.push("limit"); throw new Error("redis unavailable"); },
+    persist: async () => { calls.push("persist"); },
+    notify: async () => { calls.push("notify"); },
+    logError: event => { calls.push(event); },
+  });
+  assert.equal(result.success, false);
+  assert.match(result.error!, /sementara/);
+  assert.deepEqual(calls, ["limit", "contact.rate_limit_failed"]);
+});
