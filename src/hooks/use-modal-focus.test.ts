@@ -4,7 +4,7 @@ import { activateModalFocus } from "./use-modal-focus.ts";
 
 test("nested dialogs contain focus, dismiss only the top layer, and restore scroll and focus", () => {
   const listeners = new Map<string, Set<(event: object) => void>>();
-  let active: ElementMock;
+  let active: ElementMock | undefined;
   class ElementMock {
     tabIndex = 0;
     isConnected = true;
