@@ -24,13 +24,22 @@ export function WizardForm({ settings }: { settings: SiteSetting }) {
   const [completed, setCompleted] = useState<{whatsappHref: string | null} | null>(null);
   const [submissionError, setSubmissionError] = useState("");
   const pending = useRef(false);
-  const previousStep = useRef(step);
+  const previousView = useRef(step);
   const stepRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (previousStep.current !== step || completed) {
-      stepRef.current?.querySelector<HTMLElement>("h2")?.focus();
-      previousStep.current = step;
+    const view = completed ? 8 : step;
+    if (previousView.current !== view) {
+      const heading = stepRef.current?.querySelector<HTMLElement>("h2");
+      if (heading) {
+        heading.focus({preventScroll:true});
+        const top = document.querySelector("[data-site-header]")?.getBoundingClientRect().bottom ?? 0;
+        const rect = heading.getBoundingClientRect();
+        if (rect.top < top + 12 || rect.bottom > window.innerHeight - 12) {
+          window.scrollTo({top:Math.max(0,window.scrollY + rect.top - top - 16),behavior:"instant"});
+        }
+      }
+      previousView.current = view;
     }
   }, [step, completed]);
 
