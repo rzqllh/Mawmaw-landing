@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { motion } from "motion/react";
 import {
   CircleNotch,
   PaperPlaneRight,
@@ -84,12 +83,7 @@ export function WizardStep7Summary({
     "w-full rounded-lg border border-white/20 bg-white/[0.07] px-4 py-3 font-sans text-white outline-none transition-colors placeholder:text-white/55 focus:border-gold-300 focus:ring-2 focus:ring-gold-300/30";
 
   return (
-    <motion.div
-      initial={{ y: 8 }}
-      animate={{ y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
-      transition={{ duration: 0.2, ease: "easeOut" }}
-      className="space-y-5 sm:space-y-6"
+    <div className="editorial-enter space-y-5 sm:space-y-6"
     >
       <div>
         <h2 tabIndex={-1} className="mb-1 font-serif text-xl sm:text-2xl md:text-3xl font-normal text-white">
@@ -249,6 +243,6 @@ export function WizardStep7Summary({
           </button>
         </div>
       </form>
-    </motion.div>
+    </div>
   );
 }

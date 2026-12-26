@@ -20,17 +20,17 @@ const headerEase = [0.16, 1, 0.3, 1] as const;
 const menuOverlayVariants = {
   closed: {
     opacity: 0,
-    y: -16,
-    transition: { duration: 0.25, ease: headerEase },
+    y: -8,
+    transition: { duration: 0.14, ease: headerEase },
   },
   open: {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.35,
+      duration: 0.2,
       ease: headerEase,
-      staggerChildren: 0.07,
-      delayChildren: 0.08,
+      staggerChildren: 0.012,
+      delayChildren: 0,
     },
   },
 };
@@ -38,15 +38,13 @@ const menuOverlayVariants = {
 const menuItemVariants = {
   closed: {
     opacity: 0,
-    y: 24,
-    filter: "blur(6px)",
+    y: 6,
     transition: { duration: 0.2, ease: headerEase },
   },
   open: {
     opacity: 1,
     y: 0,
-    filter: "blur(0px)",
-    transition: { duration: 0.45, ease: headerEase },
+    transition: { duration: 0.18, ease: headerEase },
   },
 };
 
@@ -71,7 +69,7 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
 
   const headerTransition = shouldReduceMotion
     ? { duration: 0 }
-    : { duration: 0.4, ease: headerEase };
+    : { duration: 0.22, ease: headerEase };
 
   const resolvedNav = useMemo(
     () =>
@@ -187,7 +185,7 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
             href="/"
             aria-label={`${settings.siteName} beranda`}
             onClick={handleBrandClick}
-            className="flex min-w-0 shrink-0 items-center gap-2.5 sm:gap-3 rounded-pill pr-2 transition duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-500"
+            className="flex min-w-0 shrink-0 items-center gap-2.5 sm:gap-3 rounded-pill pr-2 transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-500"
           >
             <span className="relative flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 overflow-hidden rounded-pill bg-forest-700/90 border border-white/20">
               <Image
@@ -238,7 +236,7 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
                       <span
                         aria-hidden
                         className={cn(
-                          "absolute inset-x-3 -bottom-0.5 h-[2px] origin-center rounded-t-full transition-all duration-300 ease-out",
+                          "absolute inset-x-3 -bottom-0.5 h-[2px] origin-center rounded-t-full transition-all duration-200 ease-out",
                           "bg-forest-900",
                           isActive
                             ? "scale-x-100 opacity-100"
@@ -263,13 +261,13 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
                 initial={
                   shouldReduceMotion
                     ? { opacity: 0 }
-                    : { opacity: 0, x: 16, filter: "blur(4px)" }
+                    : { opacity: 0, x: 8 }
                 }
-                animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+                animate={{ opacity: 1, x: 0 }}
                 exit={
                   shouldReduceMotion
                     ? { opacity: 0 }
-                    : { opacity: 0, x: 16, filter: "blur(4px)" }
+                    : { opacity: 0, x: 8 }
                 }
                 transition={headerTransition}
               >
@@ -306,9 +304,8 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
         </motion.div>
       </div>
 
-      {/* FULLSCREEN LUXURY EDITORIAL MOBILE MENU OVERLAY */}
-      <AnimatePresence>
-        {isMobileMenuOpen && (
+      {/* Mobile navigation opens from the header; close unlocks navigation immediately. */}
+      {isMobileMenuOpen && (
           <motion.div
             ref={mobileMenuRef}
             id="mobile-navigation-dialog"
@@ -319,7 +316,6 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
             variants={shouldReduceMotion ? undefined : menuOverlayVariants}
             initial="closed"
             animate="open"
-            exit="closed"
             className="fixed inset-0 z-50 flex flex-col justify-between overflow-y-auto overflow-x-hidden bg-[#0A1610]/98 backdrop-blur-3xl px-6 sm:px-8 pt-[calc(env(safe-area-inset-top,0px)+1.25rem)] pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] text-[#FDFBF7] lg:hidden"
           >
             <h2 id="mobile-navigation-title" className="sr-only">Menu navigasi</h2>
@@ -366,7 +362,7 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
                         </span>
                         <span
                           className={cn(
-                            "font-serif text-3xl sm:text-4xl font-normal tracking-tight transition-all duration-300 group-hover:translate-x-1.5 group-hover:text-gold-300",
+                            "font-serif text-3xl sm:text-4xl font-normal tracking-tight transition-all duration-200 group-hover:translate-x-1.5 group-hover:text-gold-300",
                             isActive ? "text-[#FDFBF7] font-medium" : "text-[#E2DCD5]/80"
                           )}
                         >
@@ -374,7 +370,7 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
                         </span>
                       </div>
                       <ArrowRight
-                        className="h-4 w-4 text-white/30 transition-all duration-300 group-hover:text-gold-300 group-hover:translate-x-1"
+                        className="h-4 w-4 text-white/30 transition-all duration-200 group-hover:text-gold-300 group-hover:translate-x-1"
                         weight="bold"
                       />
                     </Link>
@@ -401,7 +397,7 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
                 href={`https://wa.me/${settings.phone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(
                   "Halo Mawmaw Interior, saya ingin konsultasi desain interior."
                 )}`}
-                className="group inline-flex w-full items-center justify-center rounded-full bg-[#13251B] hover:bg-[#1A3326] border border-white/20 hover:border-gold-400/50 text-white shadow-xl backdrop-blur-md transition-all duration-300 min-h-[50px] px-6 py-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-400 active:scale-[0.98]"
+                className="group inline-flex w-full items-center justify-center rounded-full bg-[#13251B] hover:bg-[#1A3326] border border-white/20 hover:border-gold-400/50 text-white shadow-xl backdrop-blur-md transition-all duration-200 min-h-[50px] px-6 py-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-400 active:scale-[0.98]"
               >
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 group-hover:bg-gold-500/20 text-gold-300 transition-colors mr-3">
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" weight="bold" />
@@ -413,7 +409,7 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
             </motion.div>
           </motion.div>
         )}
-      </AnimatePresence>
+
     </header>
   );
 }

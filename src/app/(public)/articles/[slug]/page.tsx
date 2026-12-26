@@ -95,7 +95,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
             <p className="text-sm font-semibold uppercase text-gold-700">
               {article.category} · {formatDate(article.publishedAt)}
             </p>
-            <ViewTransition name={`article-title-${article.slug}`}>
+            <ViewTransition name={`article-title-${article.slug}`} default="none" share="editorial-morph">
               <h1 className="mt-5 font-serif text-[clamp(3rem,7vw,7rem)] leading-[0.9] text-forest-900 text-balance">
                 {article.title}
               </h1>
@@ -105,7 +105,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
             </p>
           </div>
           <div className="relative mt-10 aspect-[16/9] overflow-hidden rounded-2xl bg-background-muted shadow-soft">
-            <ViewTransition name={`article-cover-${article.slug}`}>
+            <ViewTransition name={`article-cover-${article.slug}`} default="none" share="editorial-morph">
               <BlurImage
                 src={article.coverImage.src}
                 alt={article.coverImage.alt}

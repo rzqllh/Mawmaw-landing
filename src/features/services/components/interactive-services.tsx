@@ -28,10 +28,10 @@ export function InteractiveServices({ services, settings }: { services: Service[
             alt={visibleService.image.alt || visibleService.title}
             fill
             sizes="(min-width:1024px) 50vw, 100vw"
-            className="object-cover"
+            className="object-cover editorial-image-enter"
           />
         ) : visibleService ? (
-          <div className="absolute inset-0 flex items-center justify-center text-forest-700">
+          <div key={visibleService.id} className="editorial-image-enter absolute inset-0 flex items-center justify-center text-forest-700">
             <IconGlyph name={visibleService.icon} aria-hidden className="size-16" weight="regular" />
           </div>
         ) : null}
@@ -58,13 +58,15 @@ export function InteractiveServices({ services, settings }: { services: Service[
                     <CaretDown aria-hidden="true" className={`size-4 shrink-0 text-forest-700 transition-transform duration-200 ${active ? "rotate-180" : ""}`} />
                   </button>
                 </h3>
-                <div id={panelId} role="region" aria-labelledby={buttonId} hidden={!active}>
-                  {active && service.image ? (
+                <div id={panelId} role="region" aria-labelledby={buttonId} aria-hidden={!active} inert={!active} className="service-disclosure" data-expanded={active}>
+                  <div className="min-h-0 overflow-hidden">
+                  {service.image ? (
                     <div className="relative mb-3 aspect-[4/3] overflow-hidden rounded-md bg-forest-100 lg:hidden">
                       <Image src={service.image.src} alt={service.image.alt || service.title} fill sizes="100vw" className="object-cover" />
                     </div>
                   ) : null}
                   <p className="pb-5 text-sm leading-relaxed text-text-secondary sm:text-base">{service.description || settings.servicesDesc}</p>
+                  </div>
                 </div>
               </li>
             );

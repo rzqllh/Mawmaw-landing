@@ -107,7 +107,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
               <p className="text-sm font-semibold uppercase text-gold-700">
               {[project.category,project.coverImage.portfolioConcept?"Konsep desain":null,project.year].filter(Boolean).join(" · ")}
             </p>
-            <ViewTransition name={`project-title-${project.slug}`}>
+            <ViewTransition name={`project-title-${project.slug}`} default="none" share="editorial-morph">
               <h1 className="mt-5 font-serif text-[clamp(3rem,7vw,7rem)] leading-[0.9] text-forest-900 text-balance">
                 {project.title}
               </h1>
@@ -127,7 +127,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
             </div>}
           </div>
           <div className="relative mt-10 aspect-[16/9] overflow-hidden rounded-2xl bg-background-muted shadow-soft">
-            <ViewTransition name={`project-cover-${project.slug}`}>
+            <ViewTransition name={`project-cover-${project.slug}`} default="none" share="editorial-morph">
               <BlurImage
                 src={project.coverImage.src}
                 alt={project.coverImage.alt}

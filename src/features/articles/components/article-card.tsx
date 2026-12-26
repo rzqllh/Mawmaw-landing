@@ -41,7 +41,7 @@ export function ArticleCard({
             !isFeatured && !isCompact && "aspect-[16/10]"
           )}
         >
-          <ViewTransition name={`article-cover-${article.slug}`}>
+          <ViewTransition name={`article-cover-${article.slug}`} default="none" share="editorial-morph">
             <BlurImage
               src={article.coverImage.src}
               alt={article.coverImage.alt}
@@ -69,7 +69,7 @@ export function ArticleCard({
           <p className="card-eyebrow">
             {article.category} · {formatDate(article.publishedAt)}
           </p>
-          <ViewTransition name={`article-title-${article.slug}`}>
+          <ViewTransition name={`article-title-${article.slug}`} default="none" share="editorial-morph">
             <h3
               className={cn(
                 "mt-4 font-serif leading-[1.02] text-forest-900 text-balance",

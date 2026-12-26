@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 
 import { cn } from "@/lib/utils";
 
@@ -14,15 +14,13 @@ type RevealProps = {
 const ease = [0.22, 1, 0.36, 1] as const;
 
 export function Reveal({ children, className, delay = 0 }: RevealProps) {
-  const shouldReduceMotion = useReducedMotion();
-
   return (
     <motion.div
-      className={cn(className)}
-      initial={shouldReduceMotion ? false : { y: 8 }}
-      whileInView={shouldReduceMotion ? undefined : { y: 0 }}
+      className={cn("editorial-reveal", className)}
+      initial={{ y: 6 }}
+      whileInView={{ y: 0 }}
       viewport={{ once: true, margin: "-10% 0px" }}
-      transition={{ duration: 0.35, ease, delay }}
+      transition={{ duration: 0.22, ease, delay: Math.min(delay, 0.06) }}
     >
       {children}
     </motion.div>

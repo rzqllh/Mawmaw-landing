@@ -35,7 +35,7 @@ export function ProjectCard({
           href={`/projects/${project.slug}`}
           className="relative block h-full min-h-[inherit]"
         >
-          <ViewTransition name={`project-cover-${project.slug}`}>
+          <ViewTransition name={`project-cover-${project.slug}`} default="none" share="editorial-morph">
             <BlurImage
               src={project.coverImage.src}
               alt={project.coverImage.alt}
@@ -89,7 +89,7 @@ export function ProjectCard({
     <article className={cn("glass-surface group overflow-hidden rounded-[var(--radius-card)] card-lift", className)}>
       <Link href={`/projects/${project.slug}`} className="block">
         <div className={cn("relative overflow-hidden bg-background-muted", variant === "compact" ? "aspect-video" : "aspect-[4/3]")}>
-          <ViewTransition name={`project-cover-${project.slug}`}>
+          <ViewTransition name={`project-cover-${project.slug}`} default="none" share="editorial-morph">
             <BlurImage
               src={project.coverImage.src}
               alt={project.coverImage.alt}
@@ -113,7 +113,7 @@ export function ProjectCard({
           </div>}
           {project.coverImage.portfolioConcept&&<p className="mb-2 text-xs font-semibold text-gold-700">Konsep desain</p>}
           <h3 className={cn("font-semibold text-forest-900", variant === "compact" ? "text-lg" : "text-xl")}>
-            <ViewTransition name={`project-title-${project.slug}`}>
+            <ViewTransition name={`project-title-${project.slug}`} default="none" share="editorial-morph">
               {project.title}
             </ViewTransition>
           </h3>

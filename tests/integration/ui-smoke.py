@@ -50,7 +50,7 @@ with sync_playwright() as p:
         assert response and response.ok, f"home failed: {response.status if response else 'no response'}"
         for title in ["Desain interior fixture", "Proyek fixture", "Artikel fixture"]:
             page.get_by_text(title, exact=True).filter(visible=True).first.wait_for(timeout=60000)
-        page.screenshot(path=str(out / f"{variant}-{width}-home.png"))
+        page.screenshot(path=str(out / f"{variant}-{width}-home.png"), caret="initial")
         layout = metrics(page)
         if variant == "candidate":
             # Exercise the actual navigation control, not synthetic scrolling.
@@ -79,17 +79,17 @@ with sync_playwright() as p:
                 record(f"anchor-{width}-{section}",contrast=contrast,
                        headingTop=page.locator("#"+section+" h2").first.bounding_box()["y"],
                        headerBottom=page.locator("[data-site-header]").bounding_box()["y"]+page.locator("[data-site-header]").bounding_box()["height"])
-                page.screenshot(path=str(out / f"{variant}-{width}-{'services' if section=='layanan' else 'contact'}.png"))
+                page.screenshot(path=str(out / f"{variant}-{width}-{'services' if section=='layanan' else 'contact'}.png"), caret="initial")
             for claim in ("Respon awal dalam 1x24 jam","Konsultasi awal tanpa biaya","Data Anda aman bersama kami"):
                 assert page.get_by_text(claim,exact=True).count()==0
             page.locator("#tentang").scroll_into_view_if_needed()
             assert page.get_by_role("heading", name="Aisyah", exact=True).is_visible()
-            page.screenshot(path=str(out / f"{variant}-{width}-profile.png"))
+            page.screenshot(path=str(out / f"{variant}-{width}-profile.png"), caret="initial")
         else:
             page.locator("#layanan").scroll_into_view_if_needed()
-            page.screenshot(path=str(out / f"{variant}-{width}-services.png"))
+            page.screenshot(path=str(out / f"{variant}-{width}-services.png"), caret="initial")
             page.locator("#kontak").scroll_into_view_if_needed()
-            page.screenshot(path=str(out / f"{variant}-{width}-contact.png"))
+            page.screenshot(path=str(out / f"{variant}-{width}-contact.png"), caret="initial")
         mode = "Panduan proyek" if variant == "candidate" else "Mode Interaktif"
         layout["modeHeight"] = page.get_by_role("button", name=mode, exact=True).bounding_box()["height"]
         if variant == "candidate":
@@ -106,6 +106,55 @@ with sync_playwright() as p:
         ctx.close()
 
     if variant == "candidate":
+        # Normal and reduced motion must preserve immediate navigation and keyboard focus.
+        for reduced in ("no-preference", "reduce"):
+            motion_ctx = browser.new_context(viewport={"width":390,"height":844}, reduced_motion=reduced)
+            protect_external(motion_ctx)
+            motion_page = motion_ctx.new_page()
+            motion_errors = []
+            motion_page.on("pageerror", lambda error: motion_errors.append(str(error)))
+            motion_page.goto(origin, wait_until="domcontentloaded", timeout=120000)
+            motion_page.get_by_text("Desain interior fixture", exact=True).first.wait_for(timeout=60000)
+            menu = motion_page.get_by_role("button", name="Buka menu")
+            menu.click()
+            motion_page.get_by_role("dialog", name="Menu navigasi").wait_for()
+            motion_page.screenshot(path=str(out / f"candidate-motion-{reduced}-menu.png"), caret="initial")
+            motion_page.keyboard.press("Escape")
+            motion_page.get_by_role("dialog", name="Menu navigasi").wait_for(state="detached")
+            assert menu.evaluate("(el) => document.activeElement === el")
+            assert motion_page.evaluate("document.body.style.overflow") != "hidden"
+            second = motion_page.get_by_role("button", name="Furnitur custom fixture")
+            second.click()
+            panel = motion_page.locator("#" + second.get_attribute("aria-controls"))
+            assert panel.get_attribute("aria-hidden") == "false"
+            assert panel.get_attribute("inert") is None
+            second.click()
+            assert panel.get_attribute("aria-hidden") == "true"
+            assert panel.get_attribute("inert") is not None
+            second.click()
+            panel.wait_for(state="visible")
+            motion_page.screenshot(path=str(out / f"candidate-motion-{reduced}-services.png"), caret="initial")
+            duration = panel.evaluate("(el) => getComputedStyle(el).transitionDuration")
+            if reduced == "reduce":
+                assert all(float(value.strip().removesuffix("s")) <= 0.00002 for value in duration.split(",")), duration
+            else:
+                assert duration.startswith("0.22s"), duration
+            motion_page.goto(origin + "/projects/ui-fixture-project", wait_until="domcontentloaded", timeout=120000)
+            gallery = motion_page.get_by_role("button", name="Buka gambar dalam tampilan penuh").first
+            gallery.click()
+            dialog = motion_page.get_by_role("dialog", name="Galeri gambar")
+            dialog.wait_for()
+            dialog.get_by_role("button", name="Gambar berikutnya").click()
+            dialog.get_by_role("button", name="Gambar 2: Media fixture kedua").wait_for()
+            assert dialog.get_by_role("button", name="Gambar 2: Media fixture kedua").get_attribute("aria-current") == "true"
+            motion_page.screenshot(path=str(out / f"candidate-motion-{reduced}-gallery.png"), caret="initial")
+            motion_page.keyboard.press("Escape")
+            dialog.wait_for(state="detached")
+            motion_page.wait_for_function("(el) => document.activeElement === el", arg=gallery.element_handle())
+            assert motion_page.evaluate("document.body.style.overflow") != "hidden"
+            assert not motion_errors, motion_errors
+            record(f"motion-{reduced}", serviceDuration=duration, menuFocus=True, galleryFocus=True, errors=motion_errors)
+            motion_ctx.close()
         ctx = browser.new_context(viewport={"width":390,"height":844}, reduced_motion="reduce")
         protect_external(ctx)
         page = ctx.new_page()
@@ -133,7 +182,7 @@ with sync_playwright() as p:
         page.get_by_role("heading",name="Detail proyek tersimpan").wait_for(timeout=30000)
         assert len(ctx.pages) == 1, "External tab opened automatically"
         assert page.get_by_role("link",name="Lanjut ke WhatsApp").is_visible()
-        page.screenshot(path=str(out/"candidate-wizard-success.png"))
+        page.screenshot(path=str(out/"candidate-wizard-success.png"), caret="initial")
         record("fixture-wizard", saved=True, automaticWhatsApp=False, explicitLink=True)
 
         page.get_by_role("button",name="Form langsung",exact=True).click()
@@ -150,7 +199,7 @@ with sync_playwright() as p:
             assert response and response.ok, route
             page.get_by_text(title, exact=True).filter(visible=True).first.wait_for(timeout=30000)
             assert metrics(page)["pageWidth"] <= 391, route
-            page.screenshot(path=str(out / ("candidate-" + route.strip("/").replace("/","-") + ".png")))
+            page.screenshot(path=str(out / ("candidate-" + route.strip("/").replace("/","-") + ".png")), caret="initial")
             record(route, http=response.status)
         for slug in ["modern-industrial-office","modern-scandinavian-kitchen-set","natural-industrial-bedroom","space-center","klinik-kelapa-dua","rumah-jagakarsa"]:
             response = page.goto(origin+"/projects/"+slug, wait_until="domcontentloaded")
@@ -163,7 +212,7 @@ with sync_playwright() as p:
             page.wait_for_function("(img)=>img.complete && img.naturalWidth>0",arg=cover.element_handle())
             assert page.get_by_text("Konsep desain", exact=False).first.is_visible()
             assert page.locator("a[href^='https://unsplash.com/photos/']").count() == 1
-            page.screenshot(path=str(out / f"{variant}-portfolio-{slug}.png"))
+            page.screenshot(path=str(out / f"{variant}-portfolio-{slug}.png"), caret="initial")
         record("portfolio-reference", concepts=6, visibleCredits=True)
         page.goto(origin+"/projects/ui-fixture-not-present", wait_until="domcontentloaded")
         page.get_by_role("heading",name="Ruang ini belum tersedia.").wait_for(timeout=30000)

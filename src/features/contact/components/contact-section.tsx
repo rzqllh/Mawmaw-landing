@@ -152,7 +152,7 @@ export function ContactSection({ settings }: { settings: SiteSetting }) {
               <form hidden={mode !== "form"}
                 noValidate
                 onSubmit={handleSubmit(onSubmit, onInvalid)}
-                className="glass-dark contact-form-card"
+                className="glass-dark contact-form-card editorial-enter"
               >
               <div className="grid gap-5 md:grid-cols-2">
                 <Field

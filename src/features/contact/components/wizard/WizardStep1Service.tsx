@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "motion/react";
 import { useWizardStore } from "../../stores/use-wizard-store";
 import { HouseLine, Armchair, Plus } from "@phosphor-icons/react";
 
@@ -33,12 +32,7 @@ export function WizardStep1Service() {
   const isValid = selected.length > 0;
 
   return (
-    <motion.div
-      initial={{ y: 8 }}
-      animate={{ y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
-      transition={{ duration: 0.4, ease: "easeOut" }}
-      className="space-y-5 sm:space-y-6"
+    <div className="editorial-enter space-y-5 sm:space-y-6"
     >
       <div>
         <h2 tabIndex={-1} id="wizard-step-1-title" className="mb-1 font-serif text-xl sm:text-2xl md:text-3xl font-normal text-white">
@@ -86,6 +80,6 @@ export function WizardStep1Service() {
           Lanjut
         </button>
       </div>
-    </motion.div>
+    </div>
   );
 }

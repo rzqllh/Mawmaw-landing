@@ -53,7 +53,7 @@
   /* Interaction Tokens */
   --duration-press: 100ms;
   --duration-hover: 180ms;
-  --duration-transition: 300ms;
+  --duration-transition: 220ms;
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --scale-img-hover: 1.035;
 
@@ -859,17 +859,15 @@ button.field-dark[data-state="open"] {
 :root {
   --duration-exit: 150ms;
   --duration-enter: 210ms;
-  --duration-move: 400ms;
+  --duration-move: 240ms;
 }
 
 @keyframes fade {
   from {
-    filter: blur(3px);
     opacity: 0;
   }
 
   to {
-    filter: blur(0);
     opacity: 1;
   }
 }
@@ -900,7 +898,7 @@ button.field-dark[data-state="open"] {
 }
 
 ::view-transition-new(.fade-in) {
-  animation: var(--duration-enter) ease-out var(--duration-exit) both fade;
+  animation: var(--duration-enter) ease-out both fade;
 }
 
 /* Slide (Vertical) */
@@ -912,8 +910,16 @@ button.field-dark[data-state="open"] {
 
 ::view-transition-new(.slide-up) {
   animation:
-    var(--duration-enter) ease-in var(--duration-exit) both fade,
-    var(--duration-move) ease-in both slide-y;
+    var(--duration-enter) ease-out both fade,
+    var(--duration-move) ease-out both slide-y;
+}
+
+/* Only the matched cover/title should morph; unrelated route updates stay immediate. */
+::view-transition-group(.editorial-morph),
+::view-transition-old(.editorial-morph),
+::view-transition-new(.editorial-morph) {
+  animation-duration: var(--duration-move);
+  animation-timing-function: cubic-bezier(.22,1,.36,1);
 }
 
 /* Reduced Motion Fallback */
@@ -944,4 +950,45 @@ button.field-dark[data-state="open"] {
 }
 #home-hero, #kontak, footer, .glass-dark, .lightbox-backdrop {
   --focus-ring: #edd96a;
+}
+
+
+/* Short editorial motion; contents remain legible and actionable from the first frame. */
+@keyframes editorial-enter {
+  from { transform: translateY(6px); }
+  to { transform: none; }
+}
+
+@keyframes editorial-image-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.editorial-enter { animation: editorial-enter 220ms cubic-bezier(.22,1,.36,1) both; }
+.editorial-image-enter { animation: editorial-image-in 220ms ease-out both; }
+
+.service-disclosure {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 220ms cubic-bezier(.22,1,.36,1), visibility 0s linear 220ms;
+}
+
+.service-disclosure[data-expanded="true"] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.wizard-progress-fill {
+  transform: scaleX(0);
+  transition: transform 180ms cubic-bezier(.22,1,.36,1);
+}
+
+.wizard-progress-fill[data-filled="true"] { transform: scaleX(1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .editorial-reveal { transform: none !important; }
+  .editorial-enter, .editorial-image-enter { animation: none; }
+  .service-disclosure, .wizard-progress-fill { transition: none; }
 }

@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "motion/react";
 import { useWizardStore } from "../../stores/use-wizard-store";
 
 export function WizardProgress() {
@@ -26,15 +25,8 @@ export function WizardProgress() {
 
         return (
           <div key={stepNum} className="flex-1 h-1 sm:h-1.5 rounded-full bg-white/15 overflow-hidden relative">
-            {(isActive || isCompleted) && (
-              <motion.div
-                layoutId={`progress-${stepNum}`}
-                className="absolute inset-0 rounded-full bg-gold-500"
-                initial={{ width: 0 }}
-                animate={{ width: "100%" }}
-                transition={{ duration: 0.2, ease: "easeInOut" }}
-              />
-            )}
+            <div className="wizard-progress-fill absolute inset-0 origin-left rounded-full bg-gold-500"
+              data-filled={isActive || isCompleted} />
           </div>
         );
       })}

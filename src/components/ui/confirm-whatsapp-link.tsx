@@ -9,7 +9,7 @@ import {
   type MouseEvent,
 } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { WhatsappLogo } from "@phosphor-icons/react";
 
 import { useModalFocus } from "@/hooks/use-modal-focus";
@@ -40,6 +40,7 @@ export function ConfirmWhatsappLink({
   const dialogRef = useRef<HTMLDivElement>(null);
 
   const [isMounted, setIsMounted] = useState(false);
+  const reduceMotion = useReducedMotion();
   const [isOpen, setIsOpen] = useState(false);
 
   const resolvedTarget = target ?? "_blank";
@@ -67,8 +68,7 @@ export function ConfirmWhatsappLink({
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
+      transition={{ duration: reduceMotion ? 0 : 0.16 }}
       className="fixed inset-0 z-[1000] flex min-h-dvh items-center justify-center p-4"
     >
       <button
@@ -82,8 +82,7 @@ export function ConfirmWhatsappLink({
       <motion.div
         initial={{ y: 16, scale: 0.96, opacity: 0 }}
         animate={{ y: 0, scale: 1, opacity: 1 }}
-        exit={{ y: 12, scale: 0.96, opacity: 0 }}
-        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: reduceMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -131,12 +130,6 @@ export function ConfirmWhatsappLink({
     </motion.div>
   ) : null;
 
-  const modal = (
-    <AnimatePresence>
-      {modalContent}
-    </AnimatePresence>
-  );
-
   return (
     <>
       <a
@@ -147,7 +140,7 @@ export function ConfirmWhatsappLink({
         {...props}
       />
 
-      {isMounted && modal ? createPortal(modal, document.body) : null}
+      {isMounted && modalContent ? createPortal(modalContent, document.body) : null}
     </>
   );
 }

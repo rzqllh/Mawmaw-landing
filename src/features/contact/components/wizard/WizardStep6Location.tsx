@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "motion/react";
 import { useWizardStore } from "../../stores/use-wizard-store";
 
 const locations = [
@@ -17,12 +16,7 @@ export function WizardStep6Location() {
   const isValid = !!data.location;
 
   return (
-    <motion.div
-      initial={{ y: 8 }}
-      animate={{ y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
-      transition={{ duration: 0.4, ease: "easeOut" }}
-      className="space-y-5 sm:space-y-6"
+    <div className="editorial-enter space-y-5 sm:space-y-6"
     >
       <div>
         <h2 tabIndex={-1} id="wizard-step-6-title" className="mb-1 font-serif text-xl sm:text-2xl md:text-3xl font-normal text-white">Lokasi proyek</h2>
@@ -67,6 +61,6 @@ export function WizardStep6Location() {
           Lanjut
         </button>
       </div>
-    </motion.div>
+    </div>
   );
 }

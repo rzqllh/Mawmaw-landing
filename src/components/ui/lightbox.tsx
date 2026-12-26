@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion, useIsPresent } from "motion/react";
 import { X, CaretLeft, CaretRight, Download, MagnifyingGlassPlus, MagnifyingGlassMinus } from "@phosphor-icons/react";
 import type { ImageAsset } from "@/data/public-content";
 import { BlurImage } from "./blur-image";
@@ -16,6 +16,8 @@ type LightboxProps = {
 };
 
 export function Lightbox({ images, initialIndex, onClose }: LightboxProps) {
+  const reduceMotion = useReducedMotion();
+  const isPresent = useIsPresent();
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [direction, setDirection] = useState(0);
   const [zoomLevel, setZoomLevel] = useState<1 | 2>(1);
@@ -51,13 +53,13 @@ export function Lightbox({ images, initialIndex, onClose }: LightboxProps) {
 
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  useModalFocus(Boolean(currentImage), dialogRef, onClose, closeRef);
+  useModalFocus(Boolean(currentImage) && isPresent, dialogRef, onClose, closeRef);
 
   // Framer motion variants
   const variants = {
     enter: (direction: number) => {
       return {
-        x: direction > 0 ? 1000 : -1000,
+        x: reduceMotion ? 0 : direction > 0 ? 20 : -20,
         opacity: 0
       };
     },
@@ -69,7 +71,7 @@ export function Lightbox({ images, initialIndex, onClose }: LightboxProps) {
     exit: (direction: number) => {
       return {
         zIndex: 0,
-        x: direction < 0 ? 1000 : -1000,
+        x: reduceMotion ? 0 : direction < 0 ? 20 : -20,
         opacity: 0
       };
     }
@@ -87,7 +89,10 @@ export function Lightbox({ images, initialIndex, onClose }: LightboxProps) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.3 }}
+      transition={{ duration: reduceMotion ? 0 : 0.16 }}
+      inert={!isPresent}
+      aria-hidden={!isPresent || undefined}
+      style={{ pointerEvents: isPresent ? undefined : "none" }}
       className="lightbox-backdrop fixed inset-0 z-50 flex flex-col"
       role="dialog"
       aria-modal="true"
@@ -155,8 +160,8 @@ export function Lightbox({ images, initialIndex, onClose }: LightboxProps) {
             animate="center"
             exit="exit"
             transition={{
-              x: { type: "spring", stiffness: 300, damping: 30 },
-              opacity: { duration: 0.2 }
+              x: { duration: reduceMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] },
+              opacity: { duration: reduceMotion ? 0 : 0.18 }
             }}
             className="absolute inset-0 flex items-center justify-center p-4 md:p-12"
           >
@@ -172,7 +177,7 @@ export function Lightbox({ images, initialIndex, onClose }: LightboxProps) {
                       bottom: bounds.height / 2 
                     }
               }
-              dragElastic={zoomLevel === 1 ? 1 : 0.1}
+              dragElastic={zoomLevel === 1 ? 0.25 : 0.1}
               onDragEnd={(e, { offset, velocity }) => {
                 if (zoomLevel === 2) return;
                 const swipeX = swipePower(offset.x, velocity.x);
@@ -192,7 +197,7 @@ export function Lightbox({ images, initialIndex, onClose }: LightboxProps) {
                 scale: zoomLevel, 
                 ...(zoomLevel === 1 ? { x: 0, y: 0 } : {}) 
               }}
-              transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              transition={{ duration: reduceMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
               className={cn(
                 "relative w-full h-full max-w-7xl max-h-[85vh]",
                 zoomLevel === 2 ? "cursor-grab active:cursor-grabbing" : ""
@@ -264,7 +269,7 @@ export function Lightbox({ images, initialIndex, onClose }: LightboxProps) {
                 setZoomLevel(1);
               }}
               className={cn(
-                "relative h-14 w-20 shrink-0 overflow-hidden rounded-md transition-all duration-300",
+                "relative h-14 w-20 shrink-0 overflow-hidden rounded-md transition-[opacity,transform] duration-200",
                 currentIndex === idx 
                   ? "ring-2 ring-gold-500 opacity-100 scale-105" 
                   : "opacity-40 hover:opacity-100"
