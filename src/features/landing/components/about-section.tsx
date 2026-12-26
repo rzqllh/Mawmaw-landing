@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { isIllustrativeImage } from "@/shared/content/media-url";
 import { Reveal } from "@/components/motion/reveal";
 import { IconGlyph, IconName } from "@/lib/icons";
 import { designerProfile } from "@/data/portfolio-reference";
@@ -24,7 +25,7 @@ export async function AboutSection() {
               className="object-cover saturate-[0.9] contrast-[1.05]"
             />
             <div className="absolute inset-0 rounded-2xl ring-1 ring-inset ring-black/10 pointer-events-none" />
-            {(settings.aboutImageSrc.includes("unsplash.com/") || settings.aboutImageSrc.startsWith("/images/portfolio/")) && <span className="absolute bottom-4 left-4 rounded-md bg-forest-950/90 px-2.5 py-1 text-xs text-white">Foto ilustrasi</span>}
+            {(isIllustrativeImage({src:settings.aboutImageSrc})) && <span className="absolute bottom-4 left-4 rounded-md bg-forest-950/90 px-2.5 py-1 text-xs text-white">Foto ilustrasi</span>}
           </Reveal>
 
           <div className="flex h-auto w-full flex-col justify-center pb-4 pr-2 lg:w-[55%] lg:pb-0">

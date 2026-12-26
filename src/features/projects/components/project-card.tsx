@@ -3,6 +3,7 @@ import { ViewTransition } from "react";
 import { ArrowRight, MapPin } from "@phosphor-icons/react/dist/ssr";
 
 import type { Project } from "@/data/public-content";
+import { isIllustrativeImage } from "@/shared/content/media-url";
 import { Badge } from "@/components/ui/badge";
 import { BlurImage } from "@/components/ui/blur-image";
 import { cn } from "@/lib/utils";
@@ -54,7 +55,7 @@ export function ProjectCard({
           <div className="media-vignette absolute inset-0" />
           <div className="absolute inset-x-4 top-4 flex flex-wrap items-start gap-2">
             <Badge variant="overlay">{project.category}</Badge>
-            {(project.coverImage.portfolioConcept || project.coverImage.attribution) && <span className="rounded-md bg-forest-950/90 px-2.5 py-1.5 text-xs font-medium text-white">{project.coverImage.portfolioConcept ? "Konsep desain" : ""}{project.coverImage.portfolioConcept && project.coverImage.attribution ? " · " : ""}{project.coverImage.attribution ? "Foto ilustrasi" : ""}</span>}
+            {(project.coverImage.portfolioConcept || isIllustrativeImage(project.coverImage)) && <span className="rounded-md bg-forest-950/90 px-2.5 py-1.5 text-xs font-medium text-white">{project.coverImage.portfolioConcept ? "Konsep desain" : ""}{project.coverImage.portfolioConcept && isIllustrativeImage(project.coverImage) ? " · " : ""}{isIllustrativeImage(project.coverImage) ? "Foto ilustrasi" : ""}</span>}
           </div>
           <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-5">
             <div className="max-w-xl text-text-inverse">
@@ -104,7 +105,7 @@ export function ProjectCard({
           <Badge className="absolute left-4 top-4 bg-surface/82 text-forest-900 ring-0 backdrop-blur-md hover:bg-surface/82 hover:text-forest-900">
             {project.category}
           </Badge>
-          {project.coverImage.attribution&&<span className="absolute right-4 top-4 rounded-md bg-forest-950/90 px-2.5 py-1.5 text-xs font-medium text-white">Foto ilustrasi</span>}
+          {isIllustrativeImage(project.coverImage)&&<span className="absolute right-4 top-4 rounded-md bg-forest-950/90 px-2.5 py-1.5 text-xs font-medium text-white">Foto ilustrasi</span>}
         </div>
         <div className={cn("p-5", variant === "compact" ? "md:p-5" : "md:p-6")}>
           {project.location&&<div className="mb-3 flex items-center gap-2 text-xs font-medium text-text-muted">

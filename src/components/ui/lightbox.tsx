@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import Image from "next/image";
+import { isIllustrativeImage } from "@/shared/content/media-url";
 import { AnimatePresence, motion, useReducedMotion, useIsPresent } from "motion/react";
 import { X, CaretLeft, CaretRight, Download, MagnifyingGlassPlus, MagnifyingGlassMinus } from "@phosphor-icons/react";
 import type { ImageAsset } from "@/data/public-content";
@@ -247,10 +248,11 @@ export function Lightbox({ images, initialIndex, onClose }: LightboxProps) {
       </div>
 
       {/* Caption */}
-      {currentImage.alt && (
+      {(currentImage.alt || isIllustrativeImage(currentImage)) && (
         <div className="absolute bottom-24 inset-x-0 z-20 flex justify-center pointer-events-none px-4">
           <div className="bg-black/60 backdrop-blur-md text-white px-6 py-3 rounded-full text-sm max-w-2xl text-center drop-shadow-md border border-white/10">
-            {currentImage.alt}
+            {currentImage.alt && <p>{currentImage.alt}</p>}
+            {isIllustrativeImage(currentImage) && <p className="text-xs text-white/90">Foto ilustrasi{currentImage.attribution ? <> · <a className="pointer-events-auto underline underline-offset-2" href={currentImage.attribution.sourceUrl} target="_blank" rel="noreferrer">{currentImage.attribution.photographer} di Unsplash</a></> : " · Kredit fotografer belum tercatat"}</p>}
           </div>
         </div>
       )}

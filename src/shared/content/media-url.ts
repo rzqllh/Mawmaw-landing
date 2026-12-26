@@ -22,3 +22,17 @@ export function isWebUrl(value:string):boolean {
     return ["http:","https:"].includes(url.protocol)&&Boolean(url.hostname)&&!url.username&&!url.password;
   }catch{return false;}
 }
+
+// These six bundled photos are the credited illustration assets imported with the concept portfolio.
+const PORTFOLIO_ILLUSTRATIONS = new Set(["office","kitchen","bedroom","space","clinic","living"].map(name => `/images/portfolio/${name}.webp`));
+
+export function isIllustrativeImage(image: {src:string;attribution?:{illustrative?:boolean}}): boolean {
+  if (image.attribution?.illustrative === true) return true;
+  try {
+    const url = new URL(image.src, "https://mawmaw.internal");
+    if (url.origin === "https://mawmaw.internal") return PORTFOLIO_ILLUSTRATIONS.has(url.pathname);
+    return url.protocol === "https:" && url.hostname === "images.unsplash.com" && !url.username && !url.password && !url.port;
+  } catch {
+    return false;
+  }
+}

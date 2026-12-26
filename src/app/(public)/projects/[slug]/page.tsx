@@ -10,6 +10,7 @@ import {
   MapPin,
 } from "@phosphor-icons/react/dist/ssr";
 
+import { isIllustrativeImage } from "@/shared/content/media-url";
 import { MarkdownContent } from "@/components/ui/markdown-content";
 import { Button } from "@/components/ui/button";
 import { BlurImage } from "@/components/ui/blur-image";
@@ -130,7 +131,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
               />
             </ViewTransition>
           </div>
-          {project.coverImage.attribution&&<p className="mt-3 text-sm text-text-secondary">Foto ilustrasi, bukan dokumentasi proyek. Foto oleh <a className="underline underline-offset-4" href={project.coverImage.attribution.sourceUrl} target="_blank" rel="noreferrer">{project.coverImage.attribution.photographer} di Unsplash</a>.</p>}
+          {isIllustrativeImage(project.coverImage)&&<p className="mt-3 text-sm text-text-secondary">Foto ilustrasi, bukan dokumentasi proyek.{project.coverImage.attribution ? <> Foto oleh <a className="underline underline-offset-4" href={project.coverImage.attribution.sourceUrl} target="_blank" rel="noreferrer">{project.coverImage.attribution.photographer} di Unsplash</a>.</> : " Kredit fotografer belum tercatat."}</p>}
         </header>
 
         <section className="section-container grid gap-10 py-16 md:py-24 lg:grid-cols-[0.72fr_1fr]">
@@ -148,7 +149,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
           </div>
         </section>
 
-        {project.gallery.some(image=>image.src!==project.coverImage.src||!image.attribution)&&<section className="section-container pb-16 md:pb-24">
+        {project.gallery.some(image=>image.src!==project.coverImage.src||!isIllustrativeImage(image))&&<section className="section-container pb-16 md:pb-24">
             <div className="mb-8 max-w-2xl">
               <p className="text-sm font-semibold uppercase text-gold-700">
                 Galeri
@@ -159,7 +160,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
             </div>
             <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3">
               {project.gallery && project.gallery.length > 0 ? (
-                project.gallery.map((image, idx) => image.src===project.coverImage.src&&image.attribution?null:(
+                project.gallery.map((image, idx) => image.src===project.coverImage.src&&isIllustrativeImage(image)?null:(
                   <figure key={`${image.src}-${idx}`}>
                     <LightboxTrigger
                     images={project.gallery}
@@ -175,9 +176,9 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
                       className="object-cover img-zoom"
                       containerClassName="absolute inset-0"
                     />
-                    {image.attribution && <span aria-hidden="true" className="absolute left-3 top-3 rounded-md bg-forest-950/90 px-2 py-1 text-xs text-white">Foto ilustrasi</span>}
+                    {isIllustrativeImage(image) && <span aria-hidden="true" className="absolute left-3 top-3 rounded-md bg-forest-950/90 px-2 py-1 text-xs text-white">Foto ilustrasi</span>}
                     </LightboxTrigger>
-                    {image.attribution && <figcaption className="mt-2 text-xs leading-relaxed text-text-secondary">Foto ilustrasi oleh <a className="underline underline-offset-2" href={image.attribution.sourceUrl} target="_blank" rel="noreferrer">{image.attribution.photographer}</a> di Unsplash.</figcaption>}
+                    {isIllustrativeImage(image) && <figcaption className="mt-2 text-xs leading-relaxed text-text-secondary">Foto ilustrasi{image.attribution ? <> oleh <a className="underline underline-offset-2" href={image.attribution.sourceUrl} target="_blank" rel="noreferrer">{image.attribution.photographer}</a> di Unsplash.</> : ". Kredit fotografer belum tercatat."}</figcaption>}
                   </figure>
                 ))
               ) : null}

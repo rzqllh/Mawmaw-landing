@@ -5,6 +5,7 @@ import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
 import { ArrowRight, CaretLeft } from "@phosphor-icons/react/dist/ssr";
 
+import { isIllustrativeImage } from "@/shared/content/media-url";
 import { MarkdownContent } from "@/components/ui/markdown-content";
 import { Button } from "@/components/ui/button";
 import { BlurImage } from "@/components/ui/blur-image";
@@ -115,6 +116,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
               />
             </ViewTransition>
           </div>
+          {isIllustrativeImage(article.coverImage) && <p className="mt-3 text-sm text-text-secondary">Foto ilustrasi. {article.coverImage.attribution ? <>Foto oleh <a className="underline underline-offset-4" href={article.coverImage.attribution.sourceUrl} target="_blank" rel="noreferrer">{article.coverImage.attribution.photographer} di Unsplash</a>.</> : "Kredit fotografer belum tercatat."}</p>}
         </header>
 
         <section className="section-container py-16 md:py-24">

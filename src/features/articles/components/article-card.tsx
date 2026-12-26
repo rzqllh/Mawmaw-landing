@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ViewTransition } from "react";
+import { isIllustrativeImage } from "@/shared/content/media-url";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 
 import type { Article } from "@/data/public-content";
@@ -57,6 +58,7 @@ export function ArticleCard({
               containerClassName="absolute inset-0"
             />
           </ViewTransition>
+          {isIllustrativeImage(article.coverImage) && <span className="absolute right-4 top-4 rounded-md bg-forest-950/90 px-2.5 py-1 text-xs text-white">Foto ilustrasi</span>}
         </div>
         <div
           className={cn(

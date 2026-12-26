@@ -182,6 +182,13 @@ with sync_playwright() as p:
             active_thumbnail = dialog.get_by_role("button", name="Gambar 2: Media fixture kedua")
             motion_page.wait_for_function("(el) => el.getAttribute('aria-current') === 'true'", arg=active_thumbnail.element_handle())
             motion_page.screenshot(path=str(out / f"candidate-motion-{reduced}-gallery.png"), caret="initial")
+            dialog.get_by_role("button", name="Gambar berikutnya").click()
+            dialog.get_by_text("Foto ilustrasi · Kredit fotografer belum tercatat",exact=True).wait_for(state="visible")
+            dialog.get_by_role("button", name="Gambar berikutnya").click()
+            credit = dialog.get_by_role("link",name="Pyx Photography di Unsplash")
+            credit.wait_for(state="visible")
+            assert credit.get_attribute("href") == "https://unsplash.com/photos/a-conference-room-with-a-table-and-chairs-M3rcCL17_1w"
+            motion_page.screenshot(path=str(out / f"candidate-motion-{reduced}-gallery-credit.png"), caret="initial")
             motion_page.keyboard.press("Escape")
             dialog.wait_for(state="detached")
             motion_page.wait_for_function("(el) => document.activeElement === el", arg=gallery.element_handle())

@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowDown } from "@phosphor-icons/react/dist/ssr";
 
+import { isIllustrativeImage } from "@/shared/content/media-url";
 import { createStudioWhatsappHref } from "@/lib/whatsapp";
 import { ConfirmWhatsappLink } from "@/components/ui/confirm-whatsapp-link";
 import type { SiteSetting } from "@/shared/db-types";
@@ -120,7 +121,7 @@ export function HeroSection({ settings }: { settings: SiteSetting }) {
         </div>
 
         <div className="flex items-end justify-between gap-3 pt-5">
-          {heroImage.includes("unsplash.com/") || heroImage.startsWith("/images/portfolio/") ? <span className="rounded-md bg-forest-950/90 px-2.5 py-1 text-xs text-white">Foto ilustrasi</span> : <span /> }
+          {isIllustrativeImage({src:heroImage}) ? <span className="rounded-md bg-forest-950/90 px-2.5 py-1 text-xs text-white">Foto ilustrasi</span> : <span /> }
           <Link href="#tentang" aria-label="Gulir ke tentang kami"
             className="flex h-11 w-11 items-center justify-center rounded-full border border-white/30 text-text-inverse hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-300">
             <ArrowDown aria-hidden="true" className="h-5 w-5" />
