@@ -100,7 +100,8 @@ with sync_playwright() as p:
             second.click()
             assert second.get_attribute("aria-expanded") == "true"
             region = page.locator("#" + second.get_attribute("aria-controls"))
-            assert region.is_visible() and "Deskripsi panjang" in region.inner_text()
+            region.wait_for(state="visible", timeout=1000)
+            assert region.get_attribute("aria-hidden") == "false" and "Deskripsi panjang" in region.inner_text()
             assert not error_messages, error_messages
         record(f"viewport-{width}", **layout, errors=error_messages)
         ctx.close()
@@ -121,7 +122,7 @@ with sync_playwright() as p:
             motion_page.screenshot(path=str(out / f"candidate-motion-{reduced}-menu.png"), caret="initial")
             motion_page.keyboard.press("Escape")
             motion_page.get_by_role("dialog", name="Menu navigasi").wait_for(state="detached")
-            assert menu.evaluate("(el) => document.activeElement === el")
+            motion_page.wait_for_function("(el) => document.activeElement === el", arg=menu.element_handle())
             assert motion_page.evaluate("document.body.style.overflow") != "hidden"
             second = motion_page.get_by_role("button", name="Furnitur custom fixture")
             second.click()
@@ -146,7 +147,8 @@ with sync_playwright() as p:
             dialog.wait_for()
             dialog.get_by_role("button", name="Gambar berikutnya").click()
             dialog.get_by_role("button", name="Gambar 2: Media fixture kedua").wait_for()
-            assert dialog.get_by_role("button", name="Gambar 2: Media fixture kedua").get_attribute("aria-current") == "true"
+            active_thumbnail = dialog.get_by_role("button", name="Gambar 2: Media fixture kedua")
+            motion_page.wait_for_function("(el) => el.getAttribute('aria-current') === 'true'", arg=active_thumbnail.element_handle())
             motion_page.screenshot(path=str(out / f"candidate-motion-{reduced}-gallery.png"), caret="initial")
             motion_page.keyboard.press("Escape")
             dialog.wait_for(state="detached")
