@@ -97,11 +97,41 @@ with sync_playwright() as p:
             assert layout["modeHeight"] >= 44
             assert layout["headerMenu"] == (width < 1024)
             second = page.get_by_role("button", name="Furnitur custom fixture")
-            second.click()
-            assert second.get_attribute("aria-expanded") == "true"
             region = page.locator("#" + second.get_attribute("aria-controls"))
-            region.wait_for(state="visible", timeout=1000)
-            assert region.get_attribute("aria-hidden") == "false" and "Deskripsi panjang" in region.inner_text()
+
+            def disclosure_state():
+                return region.evaluate("""el => ({
+                    expanded: document.getElementById(el.getAttribute('aria-labelledby')).getAttribute('aria-expanded'),
+                    ariaHidden: el.getAttribute('aria-hidden'), inert: el.inert,
+                    visibility: getComputedStyle(el).visibility,
+                    duration: getComputedStyle(el).transitionDuration,
+                    height: el.getBoundingClientRect().height,
+                    description: el.innerText.slice(0, 200)
+                })""")
+
+            ctx.tracing.start(screenshots=True, snapshots=True, sources=False)
+            try:
+                before = disclosure_state()
+                assert before["expanded"] == "false" and before["ariaHidden"] == "true" and before["inert"], before
+                second.click()
+                immediate = disclosure_state()
+                record(f"disclosure-immediate-{width}", **immediate)
+                page.wait_for_function("""el => {
+                    const button = document.getElementById(el.getAttribute('aria-labelledby'));
+                    return button?.getAttribute('aria-expanded') === 'true' &&
+                        el.getAttribute('aria-hidden') === 'false' && !el.inert &&
+                        el.getBoundingClientRect().height > 0 &&
+                        getComputedStyle(el).visibility === 'visible' &&
+                        el.innerText.includes('Deskripsi panjang untuk menguji tata letak responsif.');
+                }""", arg=region.element_handle(), timeout=1000)
+                record(f"disclosure-settled-{width}", **disclosure_state())
+            except Exception:
+                record(f"disclosure-failed-{width}", **disclosure_state())
+                page.screenshot(path=str(out / f"candidate-{width}-disclosure-failed.png"), caret="initial")
+                ctx.tracing.stop(path=str(out / f"candidate-{width}-disclosure-trace.zip"))
+                raise
+            else:
+                ctx.tracing.stop()
             assert not error_messages, error_messages
         record(f"viewport-{width}", **layout, errors=error_messages)
         ctx.close()
@@ -127,8 +157,10 @@ with sync_playwright() as p:
             second = motion_page.get_by_role("button", name="Furnitur custom fixture")
             second.click()
             panel = motion_page.locator("#" + second.get_attribute("aria-controls"))
-            assert panel.get_attribute("aria-hidden") == "false"
-            assert panel.get_attribute("inert") is None
+            motion_page.wait_for_function("""el => el.getAttribute('aria-hidden') === 'false' &&
+                !el.inert && el.getBoundingClientRect().height > 0 &&
+                getComputedStyle(el).visibility === 'visible'""",
+                arg=panel.element_handle(), timeout=1000)
             second.click()
             assert panel.get_attribute("aria-hidden") == "true"
             assert panel.get_attribute("inert") is not None
