@@ -19,3 +19,10 @@ test("a repository failure is unavailable, not an empty or missing result", asyn
   assert.deepEqual(await readCatalogSection(async () => { throw new CatalogUnavailableError(); }), { status: "unavailable" });
   await assert.rejects(readCatalogSection(async () => { throw raw; }), raw);
 });
+
+test("optional related content degrades without disguising primary errors", async () => {
+  const { readRelatedCatalog } = await import("./catalog-read.ts");
+  assert.deepEqual(await readRelatedCatalog(async()=>[1]),[1]);
+  assert.deepEqual(await readRelatedCatalog(async()=>{throw new CatalogUnavailableError()}),[]);
+  await assert.rejects(readRelatedCatalog(async()=>{throw new TypeError("programming error")}),TypeError);
+});

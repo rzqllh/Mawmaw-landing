@@ -53,17 +53,18 @@ export function WizardStep3Style() {
               type="button"
               onClick={() => updateData({ stylePreference: style.id })}
               aria-pressed={isSelected}
-              className={`group relative aspect-[4/3] rounded-2xl overflow-hidden border-2 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300 focus-visible:ring-offset-2 focus-visible:ring-offset-forest-950 ${
+              className={`group relative aspect-[4/3] rounded-2xl overflow-hidden border-2 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300 focus-visible:ring-offset-2 focus-visible:ring-offset-forest-950 ${
                 isSelected ? "border-gold-500" : "border-transparent"
               } ${style.id === "kontemporer" ? "col-span-2 aspect-[21/9]" : ""}`}
             >
               <Image 
                 src={style.src} 
-                alt={style.label} 
+                alt=""
+                sizes="(max-width:640px) 46vw, 320px"
                 fill 
-                className={`object-cover transition-transform duration-700 ${isSelected ? "scale-105" : "group-hover:scale-105"}`}
+                className={`object-cover transition-transform duration-[220ms] motion-reduce:transform-none ${isSelected ? "scale-105" : "group-hover:scale-105"}`}
               />
-              <div className={`absolute inset-0 transition-colors duration-300 ${isSelected ? "bg-black/60" : "bg-black/60 group-hover:bg-black/50"}`} />
+              <div className={`absolute inset-0 transition-colors duration-200 ${isSelected ? "bg-black/60" : "bg-black/60 group-hover:bg-black/50"}`} />
               <div className="absolute inset-0 flex items-center justify-center">
                 <span className="font-sans font-medium text-white text-lg tracking-wide drop-shadow-md">
                   {style.label}
@@ -72,7 +73,9 @@ export function WizardStep3Style() {
             </button>
           );
         })}
+        <button type="button" aria-pressed={data.stylePreference === "gaya-belum-tahu"} onClick={() => updateData({stylePreference:"gaya-belum-tahu"})} className={`col-span-2 min-h-11 rounded-lg border px-4 py-3 text-sm focus-visible:outline-2 focus-visible:outline-gold-300 ${data.stylePreference === "gaya-belum-tahu" ? "border-gold-300 bg-gold-500/10 text-gold-200" : "border-white/20 text-white/85"}`}>Belum menentukan gaya</button>
       </div>
+      <p className="text-xs text-white/75">Foto referensi gaya, bukan dokumentasi proyek.</p>
 
       <div className="flex justify-between pt-4">
         <button

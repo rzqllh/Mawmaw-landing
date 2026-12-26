@@ -7,6 +7,7 @@ const budgetRanges = [
   { id: "100-300jt", label: "Rp100–300 juta" },
   { id: "300-500jt", label: "Rp300–500 juta" },
   { id: ">500jt", label: "Di atas Rp500 juta" },
+  { id: "anggaran-belum-tahu", label: "Belum menentukan anggaran" },
 ] as const;
 
 export function WizardStep4Budget() {

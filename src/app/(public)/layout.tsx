@@ -1,3 +1,4 @@
+import { getServicesSectionData } from "@/features/services";
 import { getSiteSettings } from "@/features/settings";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -12,7 +13,8 @@ export default async function PublicLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const settings = await getSiteSettings();
+  const [settings, serviceResult] = await Promise.all([getSiteSettings(),getServicesSectionData()]);
+  const footerServices = serviceResult.status === "ready" ? serviceResult.data.map(({id,title})=>({id,title})) : [];
   const isDraftMode = (await draftMode()).isEnabled;
   const socialUrls = Object.values(
     settings.socials&&typeof settings.socials==="object"&&!Array.isArray(settings.socials)?settings.socials:{}
@@ -56,7 +58,7 @@ export default async function PublicLayout({
         </a>
         <SiteHeader settings={settings} />
         <main id="main-content" className="flex-1">{children}</main>
-        <SiteFooter settings={settings} />
+        <SiteFooter settings={settings} services={footerServices} />
       </div>
     </>
   );

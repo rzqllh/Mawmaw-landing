@@ -49,7 +49,7 @@ export function WizardStep7Summary({
     {
       step: 6,
       label: "Lokasi",
-      value: getWizardLabel(data.location || ""),
+      value: data.location === "lainnya" ? data.locationDetail || "Area lain" : getWizardLabel(data.location || ""),
     },
   ];
 

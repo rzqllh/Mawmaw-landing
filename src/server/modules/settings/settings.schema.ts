@@ -1,11 +1,12 @@
 import { z } from "zod";
 import {isSupportedImageUrl,isWebUrl} from "../../../shared/content/media-url.ts";
+import {normalizeStudioPhone} from "../../../lib/whatsapp.ts";
 export const settingsSchema = z.object({
   // SEO & General
   siteName: z.string().min(1, "Nama situs wajib diisi"),
   siteDescription: z.string().min(1, "Deskripsi wajib diisi"),
   email: z.string().email("Format email tidak valid"),
-  phone: z.string(),
+  phone: z.string().trim().refine(value => value === "" || normalizeStudioPhone(value) !== null, "Masukkan nomor kontak yang valid atau kosongkan."),
   address: z.string(),
 
   // JSONs (we accept strings from the form and parse them, or just objects if we handle it cleanly)

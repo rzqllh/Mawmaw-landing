@@ -1,8 +1,9 @@
-import { ProjectCard, getProjects } from "@/features/projects";
+import { ProjectCard, getProjectsSection } from "@/features/projects";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 
+import { CatalogUnavailable } from "@/components/feedback/catalog-unavailable";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { PageHero } from "@/components/layout/page-hero";
 import { Reveal } from "@/components/motion/reveal";
@@ -20,7 +21,8 @@ type ProjectsPageProps = {
 };
 
 export default async function ProjectsPage({ searchParams }: ProjectsPageProps) {
-  const projects = await getProjects();
+  const result = await getProjectsSection();
+  const projects = result.status === "ready" ? result.data : [];
   const categories = ["Semua", ...new Set(projects.map((project) => project.category))];
   const requestedCategory = (await searchParams).category;
   const activeCategory = categories.includes(requestedCategory ?? "")
@@ -35,7 +37,7 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
       <PageHero
         label="Portfolio"
         title="Ruang yang dirancang dengan cerita dan fungsi."
-        description="Setiap proyek memiliki ritme, kebutuhan, dan karakter berbeda. Portfolio ini disusun agar Anda dapat melihat bagaimana Mawmaw Interior menerjemahkan rasa nyaman ke dalam ruang nyata."
+        description="Lihat pendekatan tata ruang, material, dan fungsi melalui konsep desain serta proyek yang dipublikasikan. Foto ilustrasi ditandai."
       >
         {categories.length > 1 ? (
           <div className="flex flex-wrap gap-2" aria-label="Kategori proyek">
@@ -58,7 +60,7 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
       </PageHero>
 
       <section className="section-container section-y">
-        {visibleProjects.length ? (
+        {result.status === "unavailable" ? <CatalogUnavailable label="Proyek" /> : visibleProjects.length ? (
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {visibleProjects.map((project, index) => (
               <Reveal key={project.id} delay={index * 0.035}>

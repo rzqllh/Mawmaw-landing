@@ -1,12 +1,13 @@
 "use client";
 
 import { useWizardStore } from "../../stores/use-wizard-store";
-import { HouseLine, Armchair, Plus } from "@phosphor-icons/react";
+import { HouseLine, Armchair, Cube, ChatCircle } from "@phosphor-icons/react";
 
 const servicesList = [
   { id: "interior-design", title: "Desain Interior", icon: HouseLine, description: "Perencanaan ruang dan konsep desain menyeluruh" },
-  { id: "custom-furniture", title: "Furnitur Custom", icon: Armchair, description: "Furnitur yang dibuat sesuai ukuran dan kebutuhan ruang" },
-  { id: "keduanya", title: "Keduanya", icon: Plus, description: "Desain interior dan furnitur dalam satu proses" },
+  { id: "custom-furniture", title: "Furnitur Custom", icon: Armchair, description: "Konsep furnitur sesuai fungsi dan ukuran ruang" },
+  { id: "visualization-3d", title: "Gambar Kerja & Visualisasi 3D", icon: Cube, description: "Gambar kerja 2D dan visualisasi sebelum pelaksanaan" },
+  { id: "belum-yakin", title: "Layanan lain / belum yakin", icon: ChatCircle, description: "Ceritakan kebutuhan di catatan sebelum dikirim" },
 ] as const;
 
 export function WizardStep1Service() {
@@ -15,12 +16,12 @@ export function WizardStep1Service() {
   type ServiceId = (typeof servicesList)[number]["id"];
 
   const toggleService = (id: ServiceId) => {
-    if (id === "keduanya") {
-      updateData({ services: ["keduanya"] });
+    if (id === "belum-yakin") {
+      updateData({ services: selected.includes(id) ? [] : [id] });
       return;
     }
 
-    let newSelected = [...selected].filter(s => s !== "keduanya");
+    let newSelected = [...selected].filter(s => s !== "keduanya" && s !== "belum-yakin");
     if (newSelected.includes(id)) {
       newSelected = newSelected.filter((s) => s !== id);
     } else {
@@ -58,7 +59,7 @@ export function WizardStep1Service() {
                 isSelected
                   ? "border-gold-300 bg-gold-500/10 text-gold-200"
                   : "border-white/20 bg-white/[0.06] text-white hover:border-white/40"
-              } ${service.id === "keduanya" ? "md:col-span-2" : ""}`}
+              }`}
             >
               <Icon weight="duotone" className="w-6 h-6 sm:w-7 sm:h-7 mb-2 sm:mb-3 opacity-85 text-gold-300" />
               <h3 className="font-sans font-medium text-base sm:text-lg mb-0.5">{service.title}</h3>

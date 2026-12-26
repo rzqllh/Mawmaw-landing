@@ -1,5 +1,6 @@
 import { photoAttributionSchema } from "../../../shared/content/admin.schema.ts";
 import { listProjectRows, readProjectRow, listArticleRows, readArticleRow, listServiceRows, readSettingsRow } from "./catalog.repository";
+import { normalizeAboutValues, normalizeArticleContent, normalizeGallery } from "./catalog-compat";
 import { readCatalog } from "./catalog-read";
 import type { IconName } from "@/lib/icons";
 import {
@@ -12,7 +13,6 @@ import {
   type Project,
   type Article,
   type Service,
-  type ImageAsset,
 } from "@/data/public-content";
 import type { Project as PrismaProject, Article as PrismaArticle, Service as PrismaService, SiteSetting } from "@/shared/db-types";
 
@@ -21,10 +21,10 @@ export function getDefaultSiteSettings(): SiteSetting {
     id: "global",
     siteName: siteConfig.name,
     siteDescription: siteConfig.description,
-    email: siteConfig.email,
-    phone: siteConfig.phone ?? "",
+    email: "",
+    phone: "",
     address: siteConfig.address ?? "",
-    socials: siteConfig.socials,
+    socials: {},
     heroTitle: heroContent.title,
     heroDescription: heroContent.description,
     heroImageSrc: heroContent.image.src,
@@ -60,7 +60,7 @@ export function getDefaultSiteSettings(): SiteSetting {
 
 // DTO Mappers
 function toProjectDTO(row: PrismaProject): Project {
-  const gallery = row.gallery as ImageAsset[];
+  const gallery = normalizeGallery(row.gallery);
   const cover = Array.isArray(gallery) ? gallery.find(image=>image.src===row.coverSrc) : undefined;
   const credit = photoAttributionSchema.safeParse(cover?.attribution);
   return {
@@ -75,7 +75,7 @@ function toArticleDTO(row: PrismaArticle): Article {
   return {
     ...row,
     coverImage: { src: row.coverSrc, alt: row.coverAlt, width: 1600, height: 1200, blurDataURL: row.coverBlur || undefined },
-    content: row.content as string[],
+    content: normalizeArticleContent(row.content),
     publishedAt: row.publishedAt.toISOString(),
   };
 }
@@ -91,7 +91,7 @@ function toServiceDTO(row: PrismaService): Service {
 
 export async function projects(draft: boolean, featured = false) {
   return readCatalog(async () => {
-    const rows = await listProjectRows(featured ? {featured:true,...(draft ? {} : {status:"PUBLISHED"})} : draft ? undefined : {status:"PUBLISHED"});
+    const rows = await listProjectRows(featured ? {featured:true,...(draft ? {} : {status:"PUBLISHED"})} : draft ? undefined : {status:"PUBLISHED"}, featured ? 3 : undefined);
     return rows.map(toProjectDTO);
   });
 }
@@ -102,8 +102,8 @@ export async function project(slug: string, draft: boolean) {
     return toProjectDTO(row);
   });
 }
-export async function articles(draft: boolean) {
-  return readCatalog(async () => (await listArticleRows(draft ? undefined : {status:"PUBLISHED"})).map(toArticleDTO));
+export async function articles(draft: boolean, take?:number) {
+  return readCatalog(async () => (await listArticleRows(draft ? undefined : {status:"PUBLISHED"},take)).map(toArticleDTO));
 }
 export async function article(slug: string, draft: boolean) {
   return readCatalog(async () => {
@@ -116,5 +116,20 @@ export async function services() {
   return readCatalog(async () => (await listServiceRows()).map(toServiceDTO));
 }
 export async function settings() {
-  return readCatalog(async () => await readSettingsRow() ?? getDefaultSiteSettings());
+  return readCatalog(async () => {
+    const row = await readSettingsRow();
+    return row ? {...row, aboutValues:normalizeAboutValues(row.aboutValues)} : getDefaultSiteSettings();
+  });
+}
+
+export async function relatedProjects(slug:string,category:string,draft:boolean) {
+  return readCatalog(async ()=> {
+    const status = draft ? {} : {status:"PUBLISHED" as const};
+    const matches = (await listProjectRows({...status,category},4)).filter(row=>row.slug!==slug);
+    const rows = matches.length ? matches : (await listProjectRows(status,4)).filter(row=>row.slug!==slug);
+    return rows.slice(0,3).map(toProjectDTO);
+  });
+}
+export async function relatedArticles(slug:string,category:string,draft:boolean) {
+  return readCatalog(async ()=> (await listArticleRows({...(draft?{}:{status:"PUBLISHED" as const}),category},4)).filter(row=>row.slug!==slug).slice(0,3).map(toArticleDTO));
 }

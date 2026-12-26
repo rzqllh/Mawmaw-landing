@@ -25,9 +25,9 @@ export function ProjectCard({
       <article
         className={cn(
           "group overflow-hidden rounded-[var(--radius-card)] bg-forest-900 shadow-card ring-1 ring-white/30 card-lift",
-          variant === "showcase" && "min-h-[24rem] md:min-h-[31rem]",
-          variant === "portrait" && "min-h-[24rem] md:min-h-[31rem]",
-          variant === "wide" && "min-h-[22rem] md:min-h-[25rem]",
+          variant === "showcase" && "min-h-[18rem] sm:min-h-[24rem] md:min-h-[31rem]",
+          variant === "portrait" && "min-h-[18rem] sm:min-h-[24rem] md:min-h-[31rem]",
+          variant === "wide" && "min-h-[18rem] sm:min-h-[22rem] md:min-h-[25rem]",
           className
         )}
       >
@@ -52,10 +52,10 @@ export function ProjectCard({
             />
           </ViewTransition>
           <div className="media-vignette absolute inset-0" />
-          <Badge variant="overlay" className="absolute left-5 top-5">
-            {project.category}
-          </Badge>
-          {project.coverImage.attribution&&<span className="absolute right-4 top-4 rounded-md bg-forest-950/90 px-2.5 py-1.5 text-xs font-medium text-white">Foto ilustrasi</span>}
+          <div className="absolute inset-x-4 top-4 flex flex-wrap items-start gap-2">
+            <Badge variant="overlay">{project.category}</Badge>
+            {(project.coverImage.portfolioConcept || project.coverImage.attribution) && <span className="rounded-md bg-forest-950/90 px-2.5 py-1.5 text-xs font-medium text-white">{project.coverImage.portfolioConcept ? "Konsep desain" : ""}{project.coverImage.portfolioConcept && project.coverImage.attribution ? " · " : ""}{project.coverImage.attribution ? "Foto ilustrasi" : ""}</span>}
+          </div>
           <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-5">
             <div className="max-w-xl text-text-inverse">
               {(project.location||project.year)&&<p className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-text-inverse/70">
@@ -64,14 +64,14 @@ export function ProjectCard({
               </p>}
               <h3
                 className={cn(
-                  "font-serif leading-none text-balance",
-                  variant === "portrait" ? "text-4xl" : "text-5xl md:text-6xl"
+                  "font-serif leading-tight text-balance break-words line-clamp-3",
+                  variant === "portrait" ? "text-2xl sm:text-4xl" : "text-[clamp(1.65rem,4vw,3.75rem)]"
                 )}
               >
                 {project.title}
               </h3>
               {variant !== "portrait" ? (
-                <p className="mt-4 max-w-xl text-sm leading-7 text-text-inverse/78">
+                <p className="mt-3 max-w-xl text-sm leading-6 text-text-inverse/85 line-clamp-2">
                   {project.excerpt}
                 </p>
               ) : null}

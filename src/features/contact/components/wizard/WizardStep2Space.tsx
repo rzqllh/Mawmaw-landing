@@ -6,6 +6,9 @@ const spaceTypes = [
   { id: "rumah", label: "Rumah" },
   { id: "apartemen", label: "Apartemen" },
   { id: "kantor", label: "Kantor" },
+  { id: "kafe-retail", label: "Kafe / Retail" },
+  { id: "fasilitas-publik", label: "Fasilitas publik" },
+  { id: "properti-lain", label: "Properti lain" },
 ] as const;
 
 const spaceSizes = [
@@ -13,6 +16,7 @@ const spaceSizes = [
   { id: "50-100", label: "50–100 m²" },
   { id: "100-200", label: "100–200 m²" },
   { id: ">200", label: "Di atas 200 m²" },
+  { id: "area-belum-tahu", label: "Belum tahu luas" },
 ] as const;
 
 export function WizardStep2Space() {

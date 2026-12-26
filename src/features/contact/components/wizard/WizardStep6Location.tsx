@@ -8,12 +8,13 @@ const locations = [
   { id: "depok", label: "Depok" },
   { id: "tangerang", label: "Tangerang" },
   { id: "bekasi", label: "Bekasi" },
+  { id: "lainnya", label: "Area lain" },
 ] as const;
 
 export function WizardStep6Location() {
   const { data, updateData, nextStep, prevStep } = useWizardStore();
 
-  const isValid = !!data.location;
+  const isValid = !!data.location && (data.location !== "lainnya" || !!data.locationDetail?.trim());
 
   return (
     <div className="editorial-enter space-y-5 sm:space-y-6"
@@ -30,7 +31,7 @@ export function WizardStep6Location() {
             <button
               key={loc.id}
               type="button"
-              onClick={() => updateData({ location: loc.id })}
+              onClick={() => updateData({ location: loc.id, ...(loc.id !== "lainnya" ? {locationDetail: ""} : {}) })}
               aria-pressed={isSelected}
               className={`min-h-11 rounded-lg border px-4 py-4 font-sans text-base transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300 focus-visible:ring-offset-2 focus-visible:ring-offset-forest-950 ${
                 isSelected
@@ -44,6 +45,13 @@ export function WizardStep6Location() {
         })}
       </div>
 
+      {data.location === "lainnya" && (
+        <div className="space-y-2">
+          <label htmlFor="wizard-location-detail" className="block text-sm text-white">Kota atau area proyek</label>
+          <input id="wizard-location-detail" autoComplete="address-level2" maxLength={100} value={data.locationDetail || ""} onChange={e => updateData({locationDetail:e.target.value})} className="min-h-11 w-full rounded-lg border border-white/20 bg-white/10 px-4 text-white focus-visible:outline-2 focus-visible:outline-gold-300" />
+          <p className="text-xs text-white/75">Tim akan meninjau lokasi dan lingkup layanan saat konsultasi.</p>
+        </div>
+      )}
       <div className="flex justify-between pt-4">
         <button
           type="button"

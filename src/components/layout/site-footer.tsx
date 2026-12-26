@@ -1,4 +1,5 @@
 "use client";
+import { normalizeStudioPhone } from "@/lib/whatsapp";
 import {isWebUrl} from "@/shared/content/media-url";
 
 import Image from "next/image";
@@ -13,7 +14,6 @@ import { cn } from "@/lib/utils";
 
 import {
   navItems,
-  services,
 } from "@/data/public-content";
 import { IconGlyph } from "@/lib/icons";
 import type { SiteSetting } from "@/shared/db-types";
@@ -22,13 +22,6 @@ function normalizeHref(href: string) {
   if (href.startsWith("/")) return href;
   if (href.startsWith("#")) return `/${href}`;
   return `/${href}`;
-}
-
-function normalizeTelHref(phone?: string) {
-  if (!phone) return "#kontak";
-
-  const normalized = phone.replace(/[^\d+]/g, "");
-  return normalized ? `tel:${normalized}` : "#kontak";
 }
 
 function externalLinkProps(href?: string) {
@@ -40,9 +33,11 @@ function externalLinkProps(href?: string) {
   };
 }
 
-export function SiteFooter({ settings }: { settings: SiteSetting }) {
+export function SiteFooter({ settings, services }: { settings: SiteSetting; services: {id:string;title:string}[] }) {
   const pathname = usePathname();
   const isLanding = pathname === "/";
+  const contactPhone = normalizeStudioPhone(settings.phone);
+  const contactEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(settings.email) ? settings.email : null;
   
   const socials = settings.socials as Record<string, string> | null;
   const socialLinks = [
@@ -165,16 +160,16 @@ export function SiteFooter({ settings }: { settings: SiteSetting }) {
             </FooterColumn>
 
             <FooterColumn title="Hubungi Kami">
-              <Link
-                href={`mailto:${settings.email}`}
+              {contactEmail && <Link
+                href={`mailto:${contactEmail}`}
                 className="break-words text-sm leading-6 text-text-inverse/80 transition hover:text-gold-300"
               >
-                {settings.email}
-              </Link>
+                {contactEmail}
+              </Link>}
 
-              {settings.phone ? (
+              {contactPhone ? (
                 <Link
-                  href={normalizeTelHref(settings.phone)}
+                  href={`tel:+${contactPhone}`}
                   className="mt-1 flex items-center gap-2 hover:text-gold-300"
                 >
                   <Phone aria-hidden="true" className="h-4 w-4" />
@@ -182,6 +177,7 @@ export function SiteFooter({ settings }: { settings: SiteSetting }) {
                 </Link>
               ) : null}
 
+              {!contactPhone && !contactEmail && <Link href="/#kontak" className="text-sm underline underline-offset-4 text-text-inverse/85">Layanan konsultasi</Link>}
               <p className="text-sm leading-7 text-text-inverse/80">
                 {settings.address}
               </p>

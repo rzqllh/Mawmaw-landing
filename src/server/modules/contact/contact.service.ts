@@ -17,7 +17,7 @@ export async function persistContactSubmission(
     }
   } catch (error) {
     dependencies.logError("contact.rate_limit_failed",error);
-    return {success:false,error:"Layanan konsultasi sementara belum tersedia. Silakan coba lagi atau hubungi kami melalui WhatsApp."};
+    return {success:false,error:"Layanan konsultasi sementara belum tersedia. Silakan coba lagi nanti."};
   }
 
   try {
@@ -26,7 +26,7 @@ export async function persistContactSubmission(
     dependencies.logError("contact.persistence_failed", error);
     return {
       success: false,
-      error: "Permintaan belum tersimpan. Silakan coba lagi atau hubungi kami lewat WhatsApp.",
+      error: "Permintaan belum tersimpan. Silakan coba lagi nanti.",
     };
   }
 

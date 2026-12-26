@@ -109,8 +109,8 @@ export function Lightbox({ images, initialIndex, onClose }: LightboxProps) {
       
       {/* Top Bar */}
       <div className="absolute top-0 inset-x-0 z-20 flex items-center justify-between p-4 md:p-6 bg-gradient-to-b from-black/50 to-transparent">
-        <div className="text-white/80 font-medium tracking-widest text-sm drop-shadow-md">
-          {currentIndex + 1} / {images.length}
+        <div className="text-white/80 font-medium tracking-widest text-sm drop-shadow-md" aria-live="polite" aria-atomic="true">
+          {currentIndex + 1} / {images.length}<span className="sr-only">, {currentImage.alt || "Gambar galeri"}</span>
         </div>
         <div className="flex items-center gap-4">
           <button

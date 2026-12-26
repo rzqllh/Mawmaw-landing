@@ -10,6 +10,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { navItems } from "@/data/public-content";
 import type { SiteSetting } from "@/shared/db-types";
 import { Button } from "@/components/ui/button";
+import { createStudioWhatsappHref } from "@/lib/whatsapp";
 import { ConfirmWhatsappLink } from "@/components/ui/confirm-whatsapp-link";
 import { useModalFocus } from "@/hooks/use-modal-focus";
 import { cn } from "@/lib/utils";
@@ -50,6 +51,8 @@ const menuItemVariants = {
 
 export function SiteHeader({ settings }: { settings: SiteSetting }) {
   const pathname = usePathname();
+  const whatsappHref = createStudioWhatsappHref(settings.phone,"Halo Mawmaw Interior, saya ingin konsultasi desain interior.");
+  const ContactLink = whatsappHref ? ConfirmWhatsappLink : Link;
   const shouldReduceMotion = useReducedMotion();
   const [isPastHero, setIsPastHero] = useState(false);
   const [activeSectionHref, setActiveSectionHref] = useState<string | null>(
@@ -272,14 +275,14 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
                 transition={headerTransition}
               >
                 <Button asChild size="sm" variant="primary" radius="md" className="transition-all">
-                  <ConfirmWhatsappLink href={`https://wa.me/${settings.phone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent("Halo Mawmaw Interior, saya ingin konsultasi desain interior.")}`} className="group">
+                  <ContactLink href={whatsappHref || "/#kontak"} className="group">
                     <WhatsappLogo
                       aria-hidden
                       className="h-4 w-4"
                       weight="bold"
                     />
-                    WhatsApp
-                  </ConfirmWhatsappLink>
+                    {whatsappHref ? "WhatsApp" : "Konsultasi"}
+                  </ContactLink>
                 </Button>
               </motion.div>
             ) : null}
@@ -389,14 +392,13 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
                   STUDIO DESAIN INTERIOR
                 </span>
                 <span className="text-xs text-[#D1C9BE] leading-relaxed">
-                  {settings.address || "Jakarta, Indonesia"} • {settings.email}
+                  {[settings.address || "Jakarta, Indonesia", settings.email].filter(Boolean).join(" • ")}
                 </span>
               </div>
 
-              <ConfirmWhatsappLink
-                href={`https://wa.me/${settings.phone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(
-                  "Halo Mawmaw Interior, saya ingin konsultasi desain interior."
-                )}`}
+              <ContactLink
+                href={whatsappHref || "/#kontak"}
+                onClick={whatsappHref ? undefined : (event) => handleSectionClick(event, "/#kontak")}
                 className="group inline-flex w-full items-center justify-center rounded-full bg-[#13251B] hover:bg-[#1A3326] border border-white/20 hover:border-gold-400/50 text-white shadow-xl backdrop-blur-md transition-all duration-200 min-h-[50px] px-6 py-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-400 active:scale-[0.98]"
               >
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 group-hover:bg-gold-500/20 text-gold-300 transition-colors mr-3">
@@ -405,7 +407,7 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
                 <span className="text-sm font-semibold tracking-wide text-[#FDFBF7]">
                   Ceritakan Proyek Anda
                 </span>
-              </ConfirmWhatsappLink>
+              </ContactLink>
             </motion.div>
           </motion.div>
         )}

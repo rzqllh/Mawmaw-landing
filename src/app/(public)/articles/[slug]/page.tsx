@@ -1,4 +1,4 @@
-import { ArticleCard, ReadingProgressBar, ArticleShare, getArticleBySlug, getArticles, getPublishedArticles } from "@/features/articles";
+import { ArticleCard, ReadingProgressBar, ArticleShare, getArticleBySlug, getRelatedArticles, getPublishedArticles } from "@/features/articles";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ViewTransition } from "react";
@@ -75,10 +75,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
     notFound();
   }
 
-  const allArticles = await getArticles();
-  const relatedArticles = allArticles
-    .filter((item) => item.slug !== article.slug && item.category === article.category)
-    .slice(0, 3);
+  const relatedArticles = await getRelatedArticles(article.slug,article.category);
 
   return (
     <>
@@ -122,7 +119,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
 
         <section className="section-container py-16 md:py-24">
           <div className="mx-auto max-w-3xl">
-            <MarkdownContent content={article.content} title={article.title} variant="article" />
+            {article.content.length ? <MarkdownContent content={article.content} title={article.title} variant="article" /> : <p role="status" className="text-text-secondary">Isi artikel belum tersedia.</p>}
             <div className="mt-16 border-t border-forest-900/10 pt-8">
               <ArticleShare title={article.title} />
             </div>
@@ -138,7 +135,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                 Bacaan Terkait
               </p>
               <h2 className="mt-4 font-serif text-4xl leading-none text-forest-900 md:text-6xl">
-                Wawasan lain untuk ruang Anda.
+                {relatedArticles.length ? "Wawasan lain untuk ruang Anda." : "Diskusikan kebutuhan ruang Anda."}
               </h2>
             </div>
             <Button asChild variant="secondary">

@@ -4,10 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowDown } from "@phosphor-icons/react/dist/ssr";
 
+import { createStudioWhatsappHref } from "@/lib/whatsapp";
 import { ConfirmWhatsappLink } from "@/components/ui/confirm-whatsapp-link";
 import type { SiteSetting } from "@/shared/db-types";
 
 export function HeroSection({ settings }: { settings: SiteSetting }) {
+  const whatsappHref = createStudioWhatsappHref(settings.phone,"Halo Mawmaw Interior, saya ingin konsultasi desain interior.");
+  const ContactLink = whatsappHref ? ConfirmWhatsappLink : Link;
   const heroImage =
     settings.heroImageSrc ||
     "https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&w=2400&q=85";
@@ -89,10 +92,8 @@ export function HeroSection({ settings }: { settings: SiteSetting }) {
               className="mt-7 sm:mt-9 flex flex-wrap items-center gap-4 sm:gap-6"
             >
               {/* Primary action */}
-              <ConfirmWhatsappLink
-                href={`https://wa.me/${settings.phone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(
-                  "Halo Mawmaw Interior, saya ingin konsultasi desain interior."
-                )}`}
+              <ContactLink
+                href={whatsappHref || "/#kontak"}
                 className="group inline-flex max-w-max items-center rounded-full bg-[#13251B]/95 hover:bg-[#1A3326] border border-white/20 hover:border-gold-400/50 text-white shadow-xl backdrop-blur-md transition-[transform,background-color,border-color] duration-200 min-h-[48px] pl-1.5 pr-5 py-1.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-400 active:scale-[0.98]"
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 group-hover:bg-gold-500/20 text-gold-300 transition-colors">
@@ -103,9 +104,9 @@ export function HeroSection({ settings }: { settings: SiteSetting }) {
                 </span>
                 <span className="mx-3 h-4 w-px bg-white/20" />
                 <span className="text-sm font-semibold tracking-wide text-[#FDFBF7]">
-                  Konsultasi via WhatsApp
+                  {whatsappHref ? "Konsultasi via WhatsApp" : "Ceritakan kebutuhan ruang"}
                 </span>
-              </ConfirmWhatsappLink>
+              </ContactLink>
 
               {/* Secondary action */}
               <Link
@@ -118,7 +119,8 @@ export function HeroSection({ settings }: { settings: SiteSetting }) {
           </div>
         </div>
 
-        <div className="flex justify-end pt-5">
+        <div className="flex items-end justify-between gap-3 pt-5">
+          {heroImage.includes("unsplash.com/") || heroImage.startsWith("/images/portfolio/") ? <span className="rounded-md bg-forest-950/90 px-2.5 py-1 text-xs text-white">Foto ilustrasi</span> : <span /> }
           <Link href="#tentang" aria-label="Gulir ke tentang kami"
             className="flex h-11 w-11 items-center justify-center rounded-full border border-white/30 text-text-inverse hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-300">
             <ArrowDown aria-hidden="true" className="h-5 w-5" />

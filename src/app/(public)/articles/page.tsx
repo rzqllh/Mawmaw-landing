@@ -1,7 +1,8 @@
-import { ArticleCard, getArticles } from "@/features/articles";
+import { ArticleCard, getArticlesSection } from "@/features/articles";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { CatalogUnavailable } from "@/components/feedback/catalog-unavailable";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { PageHero } from "@/components/layout/page-hero";
 import { Reveal } from "@/components/motion/reveal";
@@ -20,7 +21,8 @@ type ArticlesPageProps = {
 };
 
 export default async function ArticlesPage({ searchParams }: ArticlesPageProps) {
-  const articles = await getArticles();
+  const result = await getArticlesSection();
+  const articles = result.status === "ready" ? result.data : [];
   const categories = ["Semua", ...new Set(articles.map((article) => article.category))];
   const requestedCategory = (await searchParams).category;
   const activeCategory = categories.includes(requestedCategory ?? "")
@@ -60,7 +62,7 @@ export default async function ArticlesPage({ searchParams }: ArticlesPageProps) 
       </PageHero>
 
       <section className="section-container section-y">
-        {visibleArticles.length ? (
+        {result.status === "unavailable" ? <CatalogUnavailable label="Artikel" /> : visibleArticles.length ? (
           <div className="grid gap-8">
             {featuredArticle ? (
               <Reveal>

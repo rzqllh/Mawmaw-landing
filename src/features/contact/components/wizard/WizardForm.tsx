@@ -15,6 +15,7 @@ import { WizardStep4Budget } from "./WizardStep4Budget";
 import { WizardStep5Timeline } from "./WizardStep5Timeline";
 import { WizardStep6Location } from "./WizardStep6Location";
 import { WizardStep7Summary } from "./WizardStep7Summary";
+import { normalizeStudioPhone } from "@/lib/whatsapp";
 import type { SiteSetting } from "@/shared/db-types";
 
 export function WizardForm({ settings }: { settings: SiteSetting }) {
@@ -40,7 +41,7 @@ export function WizardForm({ settings }: { settings: SiteSetting }) {
       const fields = ["services", "spaceType", "stylePreference", "budgetRange", "timeline", "location"];
       const issue = result.error.issues[0];
       const field = String(issue.path[0]);
-      const index = field === "spaceSize" ? 1 : fields.indexOf(field);
+      const index = field === "spaceSize" ? 1 : field === "locationDetail" ? 5 : fields.indexOf(field);
       setStep(index < 0 ? 7 : index + 1);
       toast.error(issue.message);
       return;
@@ -55,8 +56,9 @@ export function WizardForm({ settings }: { settings: SiteSetting }) {
         setSubmissionError(response.error || "Detail proyek belum tersimpan. Coba lagi.");
         return;
       }
-      const whatsappHref = settings.phone.replace(/\D/g, "").length >= 8
-        ? createWizardWhatsappHref(result.data, settings.phone)
+      const phone = normalizeStudioPhone(settings.phone);
+      const whatsappHref = phone
+        ? createWizardWhatsappHref(result.data, phone)
         : null;
       setCompleted({ whatsappHref });
       reset();

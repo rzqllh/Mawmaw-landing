@@ -1,22 +1,22 @@
 import { z } from "zod";
 
 export const step1Schema = z.object({
-  services: z.array(z.enum(["interior-design", "custom-furniture", "keduanya"]))
+  services: z.array(z.enum(["interior-design", "custom-furniture", "visualization-3d", "keduanya", "belum-yakin"]))
     .min(1, "Pilih setidaknya satu layanan")
-    .refine((services) => new Set(services).size === services.length && (!services.includes("keduanya") || services.length === 1), "Pilihan layanan tidak valid"),
+    .refine((services) => new Set(services).size === services.length && (!(services.includes("keduanya") || services.includes("belum-yakin")) || services.length === 1), "Pilihan layanan tidak valid"),
 });
 
 export const step2Schema = z.object({
-  spaceType: z.enum(["rumah", "apartemen", "kantor"], { message: "Pilih tipe ruangan" }),
-  spaceSize: z.enum(["<50", "50-100", "100-200", ">200"], { message: "Pilih estimasi luas ruangan" }),
+  spaceType: z.enum(["rumah", "apartemen", "kantor", "kafe-retail", "fasilitas-publik", "properti-lain"], { message: "Pilih tipe ruangan" }),
+  spaceSize: z.enum(["<50", "50-100", "100-200", ">200", "area-belum-tahu"], { message: "Pilih estimasi luas ruangan" }),
 });
 
 export const step3Schema = z.object({
-  stylePreference: z.enum(["modern", "japandi", "klasik", "industrial", "kontemporer"], { message: "Pilih style preferensi" }),
+  stylePreference: z.enum(["modern", "japandi", "klasik", "industrial", "kontemporer", "gaya-belum-tahu"], { message: "Pilih style preferensi" }),
 });
 
 export const step4Schema = z.object({
-  budgetRange: z.enum(["<100jt", "100-300jt", "300-500jt", ">500jt"], { message: "Pilih estimasi budget" }),
+  budgetRange: z.enum(["<100jt", "100-300jt", "300-500jt", ">500jt", "anggaran-belum-tahu"], { message: "Pilih estimasi budget" }),
 });
 
 export const step5Schema = z.object({
@@ -24,7 +24,8 @@ export const step5Schema = z.object({
 });
 
 export const step6Schema = z.object({
-  location: z.enum(["jakarta", "bogor", "depok", "tangerang", "bekasi"], { message: "Pilih lokasi proyek" }),
+  location: z.enum(["jakarta", "bogor", "depok", "tangerang", "bekasi", "lainnya"], { message: "Pilih lokasi proyek" }),
+  locationDetail: z.string().trim().max(100).optional(),
 });
 
 export const step7Schema = z.object({
@@ -42,6 +43,6 @@ export const contactFormSchema = z.object({
   ...step5Schema.shape,
   ...step6Schema.shape,
   ...step7Schema.shape,
-});
+}).refine(value => value.location !== "lainnya" || Boolean(value.locationDetail?.trim()), {path:["locationDetail"],message:"Masukkan kota atau area proyek."});
 
 export type ContactFormData = z.infer<typeof contactFormSchema>;

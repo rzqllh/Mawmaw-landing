@@ -127,3 +127,23 @@ test("wizard rejects invalid mobile numbers and contradictory services", () => {
     assert.equal(wizardContactFormSchema.safeParse({ ...wizardPayload, services }).success, false);
   }
 });
+
+test("portfolio service and commercial/public facility choices reach persistence without schema changes", () => {
+  const expanded = {
+    ...wizardPayload,
+    services: ["visualization-3d"],
+    spaceType: "fasilitas-publik",
+    location: "lainnya",
+    locationDetail: "Bandung",
+  };
+  const result = wizardContactFormSchema.safeParse(expanded);
+  assert.equal(result.success, true);
+  if (!result.success) return;
+  const submission = toWizardContactSubmission(result.data);
+  assert.equal(submission.location, "Bandung");
+  assert.equal(submission.projectType, "visualization-3d");
+  assert.match(submission.estimatedArea ?? "", /fasilitas-publik/);
+  assert.match(decodeURIComponent(createWizardWhatsappHref(result.data, "+62 812-3456-7890").split("text=")[1]), /Bandung/);
+  assert.equal(wizardContactFormSchema.safeParse({...expanded,locationDetail:""}).success, false);
+  assert.equal(wizardContactFormSchema.safeParse({...expanded,services:["belum-yakin","visualization-3d"]}).success, false);
+});

@@ -25,7 +25,7 @@ export function LightboxTrigger({ images, initialIndex = 0, children, className 
       <div 
         role="button"
         tabIndex={0}
-        aria-label="Buka gambar dalam tampilan penuh"
+        aria-label={`Buka gambar dalam tampilan penuh: ${images[initialIndex]?.alt || "Gambar " + (initialIndex+1)} (${initialIndex+1}/${images.length})`}
         className={cn("group relative cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 focus-visible:ring-offset-2", className)}
         onClick={open}
         onKeyDown={(e) => {

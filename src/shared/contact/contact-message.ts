@@ -18,6 +18,7 @@ export type WizardContactPayload = {
   budgetRange: string;
   timeline: string;
   location: string;
+  locationDetail?: string;
   name: string;
   phone: string;
   email?: string;
@@ -45,9 +46,18 @@ const wizardLabels: Record<string, string> = {
   "interior-design": "Interior Design",
   "custom-furniture": "Custom Furniture",
   keduanya: "Interior Design & Custom Furniture",
+  "visualization-3d": "Gambar Kerja & Visualisasi 3D",
+  "belum-yakin": "Perlu berdiskusi",
   rumah: "Rumah",
   apartemen: "Apartemen",
   kantor: "Kantor",
+  "kafe-retail": "Kafe / Retail",
+  "fasilitas-publik": "Fasilitas publik",
+  "properti-lain": "Properti lain",
+  "area-belum-tahu": "Belum tahu luas",
+  "gaya-belum-tahu": "Belum menentukan gaya",
+  "anggaran-belum-tahu": "Belum menentukan anggaran",
+  lainnya: "Area lain",
   "<50": "<50 m²",
   "50-100": "50–100 m²",
   "100-200": "100–200 m²",
@@ -97,9 +107,9 @@ export function toWizardContactSubmission(
     name: values.name,
     email: values.email ?? "",
     projectType: values.services.join(", "),
-    location: values.location,
+    location: values.location === "lainnya" ? values.locationDetail?.trim() || "Area lain" : values.location,
     style: values.stylePreference,
-    estimatedArea: `${values.spaceType} - ${values.spaceSize} m²`,
+    estimatedArea: values.spaceSize === "area-belum-tahu" ? `${values.spaceType} - belum tahu luas` : `${values.spaceType} - ${values.spaceSize} m²`,
     message: [
       `Phone: ${values.phone}`,
       `Budget: ${values.budgetRange}`,
@@ -125,7 +135,7 @@ export function createWizardWhatsappHref(
     `Gaya: ${getWizardLabel(values.stylePreference)}`,
     `Budget: ${getWizardLabel(values.budgetRange)}`,
     `Timeline: ${getWizardLabel(values.timeline)}`,
-    `Lokasi: ${getWizardLabel(values.location)}`,
+    `Lokasi: ${(values.location === "lainnya" ? values.locationDetail || "Area lain" : getWizardLabel(values.location))}`,
     "",
     `Nama: ${values.name}`,
     `No. WhatsApp: ${values.phone}`,

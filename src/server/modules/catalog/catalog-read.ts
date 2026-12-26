@@ -22,3 +22,8 @@ export async function readCatalogSection<T>(read: () => Promise<T>): Promise<{st
     throw error;
   }
 }
+
+export async function readRelatedCatalog<T>(read: () => Promise<T[]>): Promise<T[]> {
+  const result = await readCatalogSection(read);
+  return result.status === "ready" ? result.data : [];
+}

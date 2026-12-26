@@ -5,7 +5,7 @@ export { ServicePrimaryContent, ServiceSidebarContent } from "./components/servi
 export { default as EditServiceForm } from "./components/edit-service-form";
 export { ServiceActions } from "./components/service-actions";
 export { createService, updateService, deleteService, getServices, getService } from "./api/services-actions";
-export { getPublicServices } from "./api/services-queries";
+export { getPublicServices, getServicesSectionData } from "./api/services-queries";
 export { default as NewServiceForm } from "./components/new-service-form";
 
 export { ServiceOrderingList } from "./components/service-ordering-list";

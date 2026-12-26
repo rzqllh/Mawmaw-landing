@@ -1,7 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { draftMode } from "next/headers";
 import * as service from "./catalog.service";
-import { CatalogUnavailableError } from "./catalog-read";
+import { CatalogUnavailableError, readRelatedCatalog } from "./catalog-read";
 import { entitySlugSchema } from "@/shared/content";
 
 export const getPublishedProjects = unstable_cache(() => service.projects(false),["catalog-v2","projects","published"],{tags:["projects"],revalidate:3600});
@@ -36,4 +36,17 @@ export async function getSiteSettings() {
     if (error instanceof CatalogUnavailableError) return service.getDefaultSiteSettings();
     throw error;
   }
+}
+
+export async function getRecentArticles() {
+  const draft = (await draftMode()).isEnabled;
+  return unstable_cache(()=>service.articles(draft,3),["catalog-v2","articles-recent",draft?"draft":"published"],{tags:["articles"],revalidate:3600})();
+}
+export async function getRelatedProjects(slug:string,category:string) {
+  const draft=(await draftMode()).isEnabled;
+  return readRelatedCatalog(()=>unstable_cache(()=>service.relatedProjects(slug,category,draft),["catalog-v2","projects-related",slug,category,draft?"draft":"published"],{tags:["projects"],revalidate:3600})());
+}
+export async function getRelatedArticles(slug:string,category:string) {
+  const draft=(await draftMode()).isEnabled;
+  return readRelatedCatalog(()=>unstable_cache(()=>service.relatedArticles(slug,category,draft),["catalog-v2","articles-related",slug,category,draft?"draft":"published"],{tags:["articles"],revalidate:3600})());
 }
