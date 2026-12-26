@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/layout/page-hero";
 import { Reveal } from "@/components/motion/reveal";
+import { getSiteSettings } from "@/features/settings";
 import { siteConfig } from "@/data/public-content";
 
 export const metadata: Metadata = {
@@ -10,13 +11,15 @@ export const metadata: Metadata = {
     "Kebijakan privasi Mawmaw Interior mengenai pengumpulan, penggunaan, dan perlindungan data konsultasi proyek Anda.",
 };
 
-export default function PrivacyPolicyPage() {
+export default async function PrivacyPolicyPage() {
+  const settings = await getSiteSettings();
+  const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(settings.email) ? settings.email : null;
   return (
     <>
       <PageHero
         label="Informasi Legal"
         title="Kebijakan Privasi"
-        description="Komitmen kami untuk melindungi privasi dan data pribadi klien serta pengunjung Mawmaw Interior."
+        description="Cara informasi konsultasi digunakan dan bagaimana Anda dapat menghubungi kami mengenai data Anda."
       />
 
       <section className="section-container section-y max-w-4xl">
@@ -41,9 +44,9 @@ export default function PrivacyPolicyPage() {
                 Kami mengumpulkan informasi yang Anda berikan secara sukarela melalui formulir kontak langsung maupun panduan konsultasi interaktif (Mode Wizard), meliputi:
               </p>
               <ul className="list-disc pl-6 space-y-2">
-                <li><strong>Data Identitas & Kontak:</strong> Nama lengkap dan alamat email.</li>
+                <li><strong>Data Identitas & Kontak:</strong> Nama lengkap, alamat email (jika digunakan), serta nomor WhatsApp pada panduan konsultasi.</li>
                 <li><strong>Detail Proyek:</strong> Tipe proyek (misal: hunian, apartemen, kafe, kantor), lokasi atau kota pelaksanaan, ruang lingkup yang dibutuhkan, estimasi linimasa, preferensi gaya atau anggaran, dan pesan deskripsi proyek.</li>
-                <li><strong>Data Teknis:</strong> Informasi browser standar, log akses server dasar, dan alamat IP yang digunakan semata-mata untuk keperluan keamanan sistem dan pencegahan spam (rate limiting).</li>
+                <li><strong>Data Teknis:</strong> Informasi browser, log akses, dan alamat IP dapat diproses untuk keamanan sistem dan pencegahan spam.</li>
               </ul>
             </div>
           </Reveal>
@@ -55,13 +58,13 @@ export default function PrivacyPolicyPage() {
               </h2>
               <p>Informasi yang Anda sampaikan digunakan secara eksklusif untuk:</p>
               <ul className="list-disc pl-6 space-y-2">
-                <li>Menghubungi Anda kembali dalam kurun waktu 1x24 jam kerja terkait permohonan konsultasi desain interior.</li>
+                <li>Menghubungi Anda terkait permohonan konsultasi desain interior.</li>
                 <li>Mempersiapkan analisis awal kebutuhan, estimasi ruang lingkup, dan rekomendasi pendekatan desain yang relevan.</li>
                 <li>Melakukan komunikasi koordinasi selama proyek berlangsung apabila Anda memutuskan untuk bekerjasama.</li>
                 <li>Menjaga keamanan operasional website dari aktivitas mencurigakan atau pengiriman formulir otomatis (spam).</li>
               </ul>
               <p className="font-medium text-forest-900">
-                Kami tidak pernah menjual, menyewakan, memperdagangkan, atau membagikan data pribadi Anda kepada pihak ketiga mana pun untuk tujuan pemasaran.
+                Untuk pertanyaan tentang penggunaan atau pengelolaan informasi konsultasi Anda, hubungi studio melalui kontak di bawah.
               </p>
             </div>
           </Reveal>
@@ -72,7 +75,7 @@ export default function PrivacyPolicyPage() {
                 4. Penyimpanan & Keamanan Informasi
               </h2>
               <p>
-                Data konsultasi Anda disimpan di infrastruktur basis data cloud yang terenkripsi dan terlindungi dengan Row Level Security (RLS) serta kontrol akses ketat. Akses ke data inbox dibatasi hanya untuk tim manajemen dan perancang Mawmaw Interior yang berwenang.
+                Detail yang dikirim disimpan untuk menindaklanjuti konsultasi. Pemberitahuan dapat diproses melalui layanan email. Jika Anda memilih melanjutkan melalui WhatsApp, informasi yang Anda kirim di sana juga tunduk pada kebijakan layanan tersebut. Untuk informasi mengenai masa penyimpanan dan pengelolaan data, hubungi studio.
               </p>
             </div>
           </Reveal>
@@ -83,24 +86,18 @@ export default function PrivacyPolicyPage() {
                 5. Hak Anda
               </h2>
               <p>
-                Sebagai pemilik data, Anda berhak untuk meminta salinan, pembaruan, koreksi, atau penghapusan permanen atas riwayat data kontak dan formulir Anda dari sistem kami sewaktu-waktu.
+                Anda dapat mengajukan permohonan salinan, pembaruan, koreksi, atau penghapusan data konsultasi Anda.
               </p>
               <p>
-                Untuk mengajukan permohonan tersebut atau menanyakan perihal privasi, Anda dapat menghubungi kami langsung melalui email{" "}
-                <Link
-                  href={`mailto:${siteConfig.email}`}
-                  className="font-bold text-forest-900 underline hover:text-gold-700 transition-colors"
-                >
-                  {siteConfig.email}
-                </Link>{" "}
-                atau pesan WhatsApp resmi studio kami.
+                Untuk mengajukan permohonan tersebut atau menanyakan privasi, gunakan{" "}{email ? <>email{" "}<Link href={`mailto:${email}`} className="font-bold text-forest-900 underline underline-offset-4">{email}</Link></> : <Link href="/#kontak" className="font-bold text-forest-900 underline underline-offset-4">formulir konsultasi</Link>}.
+
               </p>
             </div>
           </Reveal>
 
           <Reveal delay={0.25}>
             <div className="border-t border-forest-900/10 pt-8 text-xs text-forest-900/50">
-              <p>Terakhir diperbarui: Februari 2026</p>
+              <p>Informasi penggunaan data konsultasi</p>
             </div>
           </Reveal>
         </div>

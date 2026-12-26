@@ -76,6 +76,6 @@ ContactStatus: NEW | READ | RESPONDED
 ## Ownership rules
 
 - `db.project` is the only project source for admin and public UI.
-- Do not add a second persistence client; import `db` from `src/lib/db.ts`.
+- Do not add a second persistence client; import `db` from `src/server/db/index.ts`.
 - Schema changes require a migration strategy. No migration directory is currently tracked.
 - Do not publish sample portfolio, customer names, testimonials, or metrics through seed.

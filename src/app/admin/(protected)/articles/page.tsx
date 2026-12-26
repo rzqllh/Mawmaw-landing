@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { listAdminArticles, deleteArticle, previewArticle } from "@/features/articles";
 import Link from "next/link";
 import { Plus, Article as ArticleIcon } from "@phosphor-icons/react/dist/ssr";
 import { Button } from "@/components/ui/button";
@@ -6,27 +6,13 @@ import { formatDate } from "@/lib/utils";
 import { AdminPageHeader } from "@/components/admin/ui/admin-page-header";
 import { DataGrid, DataGridItem } from "@/components/admin/ui/data-grid";
 import { DeleteConfirm } from "@/components/admin/ui/delete-confirm";
-import { deleteArticle, previewArticle } from "@/app/actions/articles";
 
 export const metadata = {
   title: "Kelola Artikel - Admin",
 };
 
 export default async function AdminArticlesPage() {
-  const articles = await db.article.findMany({
-    orderBy: { publishedAt: "desc" },
-    select: {
-      id: true,
-      title: true,
-      category: true,
-      featured: true,
-      publishedAt: true,
-      slug: true,
-      excerpt: true,
-      coverSrc: true,
-      status: true,
-    },
-  });
+  const articles = await listAdminArticles();
 
   return (
     <div className="space-y-8 animate-in fade-in duration-700 max-w-4xl">
@@ -45,7 +31,7 @@ export default async function AdminArticlesPage() {
 
       {articles.length === 0 ? (
         <div className="py-20 text-center border border-dashed border-forest-900/15 rounded-2xl bg-forest-900/[0.02]">
-          <div className="flex flex-col items-center justify-center text-forest-900/40">
+          <div className="flex flex-col items-center justify-center text-text-muted">
             <ArticleIcon weight="duotone" className="w-12 h-12 mb-4 opacity-40" />
             <p className="text-base font-semibold text-forest-900/70">Belum ada artikel.</p>
             <p className="text-sm mt-1">Mulai tulis artikel editorial pertama Anda.</p>
@@ -69,7 +55,7 @@ export default async function AdminArticlesPage() {
                 <form action={previewArticle.bind(null, article.slug)}>
                   <button
                     type="submit"
-                    className="flex items-center gap-2 rounded-lg px-4 py-2 text-[13px] font-bold text-gold-700 transition-colors hover:bg-gold-500/10 hover:text-gold-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500/50"
+                    className="flex items-center gap-2 rounded-lg px-4 py-2 text-[13px] font-bold text-gold-700 transition-colors hover:bg-gold-500/10 hover:text-gold-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-700"
                   >
                     Preview
                   </button>

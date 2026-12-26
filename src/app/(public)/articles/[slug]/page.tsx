@@ -1,17 +1,15 @@
+import { ArticleCard, ReadingProgressBar, ArticleShare, getArticleBySlug, getRelatedArticles, getPublishedArticles } from "@/features/articles";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
 import { ArrowRight, CaretLeft } from "@phosphor-icons/react/dist/ssr";
 
-import { ArticleCard } from "@/components/cards/article-card";
+import { isIllustrativeImage } from "@/shared/content/media-url";
 import { MarkdownContent } from "@/components/ui/markdown-content";
 import { Button } from "@/components/ui/button";
-import { ReadingProgressBar } from "@/components/ui/reading-progress-bar";
-import { ArticleShare } from "@/components/ui/article-share";
 import { BlurImage } from "@/components/ui/blur-image";
 import { formatDate } from "@/lib/utils";
-import { getArticleBySlug, getArticles, getPublishedArticles } from "@/lib/queries";
 
 type ArticlePageProps = {
   params: Promise<{
@@ -78,15 +76,12 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
     notFound();
   }
 
-  const allArticles = await getArticles();
-  const relatedArticles = allArticles
-    .filter((item) => item.slug !== article.slug && item.category === article.category)
-    .slice(0, 3);
+  const relatedArticles = await getRelatedArticles(article.slug,article.category);
 
   return (
     <>
       <ReadingProgressBar />
-      <article>
+      <article id="article-reading-content">
         <header className="section-container pt-32 md:pt-40">
           <Button asChild variant="ghost" size="sm" className="mb-8">
             <Link href="/articles">
@@ -98,7 +93,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
             <p className="text-sm font-semibold uppercase text-gold-700">
               {article.category} · {formatDate(article.publishedAt)}
             </p>
-            <ViewTransition name={`article-title-${article.slug}`}>
+            <ViewTransition name={`article-title-${article.slug}`} default="none" share="editorial-morph">
               <h1 className="mt-5 font-serif text-[clamp(3rem,7vw,7rem)] leading-[0.9] text-forest-900 text-balance">
                 {article.title}
               </h1>
@@ -108,7 +103,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
             </p>
           </div>
           <div className="relative mt-10 aspect-[16/9] overflow-hidden rounded-2xl bg-background-muted shadow-soft">
-            <ViewTransition name={`article-cover-${article.slug}`}>
+            <ViewTransition name={`article-cover-${article.slug}`} default="none" share="editorial-morph">
               <BlurImage
                 src={article.coverImage.src}
                 alt={article.coverImage.alt}
@@ -121,11 +116,12 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
               />
             </ViewTransition>
           </div>
+          {isIllustrativeImage(article.coverImage) && <p className="mt-3 text-sm text-text-secondary">Foto ilustrasi. {article.coverImage.attribution ? <>Foto oleh <a className="underline underline-offset-4" href={article.coverImage.attribution.sourceUrl} target="_blank" rel="noreferrer">{article.coverImage.attribution.photographer} di Unsplash</a>.</> : "Kredit fotografer belum tercatat."}</p>}
         </header>
 
         <section className="section-container py-16 md:py-24">
           <div className="mx-auto max-w-3xl">
-            <MarkdownContent content={article.content} title={article.title} variant="article" />
+            {article.content.length ? <MarkdownContent content={article.content} title={article.title} variant="article" /> : <p role="status" className="text-text-secondary">Isi artikel belum tersedia.</p>}
             <div className="mt-16 border-t border-forest-900/10 pt-8">
               <ArticleShare title={article.title} />
             </div>
@@ -141,7 +137,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                 Bacaan Terkait
               </p>
               <h2 className="mt-4 font-serif text-4xl leading-none text-forest-900 md:text-6xl">
-                Wawasan lain untuk ruang Anda.
+                {relatedArticles.length ? "Wawasan lain untuk ruang Anda." : "Diskusikan kebutuhan ruang Anda."}
               </h2>
             </div>
             <Button asChild variant="secondary">

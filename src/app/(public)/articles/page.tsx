@@ -1,14 +1,14 @@
+import { ArticleCard, getArticlesSection } from "@/features/articles";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { ArticleCard } from "@/components/cards/article-card";
-import { EmptyState } from "@/components/layout/empty-state";
+import { CatalogUnavailable } from "@/components/feedback/catalog-unavailable";
+import { EmptyState } from "@/components/feedback/empty-state";
 import { PageHero } from "@/components/layout/page-hero";
 import { Reveal } from "@/components/motion/reveal";
 import {
   articlesSection,
 } from "@/data/public-content";
-import { getArticles } from "@/lib/queries";
 
 export const metadata: Metadata = {
   title: "Artikel Interior",
@@ -21,7 +21,8 @@ type ArticlesPageProps = {
 };
 
 export default async function ArticlesPage({ searchParams }: ArticlesPageProps) {
-  const articles = await getArticles();
+  const result = await getArticlesSection();
+  const articles = result.status === "ready" ? result.data : [];
   const categories = ["Semua", ...new Set(articles.map((article) => article.category))];
   const requestedCategory = (await searchParams).category;
   const activeCategory = categories.includes(requestedCategory ?? "")
@@ -47,7 +48,7 @@ export default async function ArticlesPage({ searchParams }: ArticlesPageProps) 
                 key={category}
                 href={category === "Semua" ? "/articles" : `/articles?category=${encodeURIComponent(category)}`}
                 aria-current={category === activeCategory ? "page" : undefined}
-                className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 ${
+                className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-700 ${
                   category === activeCategory
                     ? "border-forest-900 bg-[#112019] text-[#FAF8F1] shadow-sm"
                     : "border-forest-900/15 bg-forest-50/80 text-forest-800 hover:border-forest-500 hover:bg-forest-100"
@@ -61,7 +62,7 @@ export default async function ArticlesPage({ searchParams }: ArticlesPageProps) 
       </PageHero>
 
       <section className="section-container section-y">
-        {visibleArticles.length ? (
+        {result.status === "unavailable" ? <CatalogUnavailable label="Artikel" /> : visibleArticles.length ? (
           <div className="grid gap-8">
             {featuredArticle ? (
               <Reveal>

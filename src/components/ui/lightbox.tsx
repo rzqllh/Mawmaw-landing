@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion } from "motion/react";
+import { isIllustrativeImage } from "@/shared/content/media-url";
+import { AnimatePresence, motion, useReducedMotion, useIsPresent } from "motion/react";
 import { X, CaretLeft, CaretRight, Download, MagnifyingGlassPlus, MagnifyingGlassMinus } from "@phosphor-icons/react";
 import type { ImageAsset } from "@/data/public-content";
 import { BlurImage } from "./blur-image";
+import { useModalFocus } from "@/hooks/use-modal-focus";
 import { cn } from "@/lib/utils";
 
 type LightboxProps = {
@@ -15,6 +17,8 @@ type LightboxProps = {
 };
 
 export function Lightbox({ images, initialIndex, onClose }: LightboxProps) {
+  const reduceMotion = useReducedMotion();
+  const isPresent = useIsPresent();
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [direction, setDirection] = useState(0);
   const [zoomLevel, setZoomLevel] = useState<1 | 2>(1);
@@ -48,31 +52,15 @@ export function Lightbox({ images, initialIndex, onClose }: LightboxProps) {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // Keyboard navigation
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "ArrowRight") handleNext();
-      if (e.key === "ArrowLeft") handlePrev();
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-    // Lock body and html scroll
-    document.documentElement.style.overflow = "hidden";
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.documentElement.style.overflow = "";
-      document.body.style.overflow = "";
-    };
-  }, [handleNext, handlePrev, onClose]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useModalFocus(Boolean(currentImage) && isPresent, dialogRef, onClose, closeRef);
 
   // Framer motion variants
   const variants = {
     enter: (direction: number) => {
       return {
-        x: direction > 0 ? 1000 : -1000,
+        x: reduceMotion ? 0 : direction > 0 ? 20 : -20,
         opacity: 0
       };
     },
@@ -84,7 +72,7 @@ export function Lightbox({ images, initialIndex, onClose }: LightboxProps) {
     exit: (direction: number) => {
       return {
         zIndex: 0,
-        x: direction < 0 ? 1000 : -1000,
+        x: reduceMotion ? 0 : direction < 0 ? 20 : -20,
         opacity: 0
       };
     }
@@ -102,26 +90,35 @@ export function Lightbox({ images, initialIndex, onClose }: LightboxProps) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.3 }}
+      transition={{ duration: reduceMotion ? 0 : 0.16 }}
+      inert={!isPresent}
+      aria-hidden={!isPresent || undefined}
+      style={{ pointerEvents: isPresent ? undefined : "none" }}
       className="lightbox-backdrop fixed inset-0 z-50 flex flex-col"
       role="dialog"
       aria-modal="true"
-      aria-label="Image gallery"
+      aria-label="Galeri gambar"
+      tabIndex={-1}
+      ref={dialogRef}
+      onKeyDown={(event) => {
+        if (event.key === "ArrowRight") { event.preventDefault(); handleNext(); }
+        if (event.key === "ArrowLeft") { event.preventDefault(); handlePrev(); }
+      }}
     >
       {/* Absolute Backdrop - Black with heavy blur */}
       <div className="absolute inset-0 bg-black/85 backdrop-blur-3xl" />
       
       {/* Top Bar */}
       <div className="absolute top-0 inset-x-0 z-20 flex items-center justify-between p-4 md:p-6 bg-gradient-to-b from-black/50 to-transparent">
-        <div className="text-white/80 font-medium tracking-widest text-sm drop-shadow-md">
-          {currentIndex + 1} / {images.length}
+        <div className="text-white/80 font-medium tracking-widest text-sm drop-shadow-md" aria-live="polite" aria-atomic="true">
+          {currentIndex + 1} / {images.length}<span className="sr-only">, {currentImage.alt || "Gambar galeri"}</span>
         </div>
         <div className="flex items-center gap-4">
           <button
             onClick={toggleZoom}
-            className="lightbox-control flex h-10 w-10 items-center justify-center rounded-full text-white"
-            aria-label={zoomLevel === 1 ? "Zoom in" : "Zoom out"}
-            title={zoomLevel === 1 ? "Zoom in" : "Zoom out"}
+            className="lightbox-control flex h-11 w-11 items-center justify-center rounded-full text-white"
+            aria-label={zoomLevel === 1 ? "Perbesar" : "Perkecil"}
+            title={zoomLevel === 1 ? "Perbesar" : "Perkecil"}
           >
             {zoomLevel === 1 ? <MagnifyingGlassPlus className="h-5 w-5" /> : <MagnifyingGlassMinus className="h-5 w-5" />}
           </button>
@@ -131,18 +128,19 @@ export function Lightbox({ images, initialIndex, onClose }: LightboxProps) {
             download
             target="_blank"
             rel="noopener noreferrer"
-            className="lightbox-control flex h-10 w-10 items-center justify-center rounded-full !text-white"
-            aria-label="Download image"
-            title="Download image"
+            className="lightbox-control flex h-11 w-11 items-center justify-center rounded-full !text-white"
+            aria-label="Buka gambar"
+            title="Buka gambar"
           >
             <Download className="h-5 w-5" />
           </a>
 
           <button
+            ref={closeRef}
             onClick={onClose}
-            className="lightbox-control flex h-10 w-10 items-center justify-center rounded-full text-white"
-            aria-label="Close gallery"
-            title="Close"
+            className="lightbox-control flex h-11 w-11 items-center justify-center rounded-full text-white"
+            aria-label="Tutup galeri"
+            title="Tutup"
           >
             <X className="h-5 w-5" />
           </button>
@@ -163,8 +161,8 @@ export function Lightbox({ images, initialIndex, onClose }: LightboxProps) {
             animate="center"
             exit="exit"
             transition={{
-              x: { type: "spring", stiffness: 300, damping: 30 },
-              opacity: { duration: 0.2 }
+              x: { duration: reduceMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] },
+              opacity: { duration: reduceMotion ? 0 : 0.18 }
             }}
             className="absolute inset-0 flex items-center justify-center p-4 md:p-12"
           >
@@ -180,7 +178,7 @@ export function Lightbox({ images, initialIndex, onClose }: LightboxProps) {
                       bottom: bounds.height / 2 
                     }
               }
-              dragElastic={zoomLevel === 1 ? 1 : 0.1}
+              dragElastic={zoomLevel === 1 ? 0.25 : 0.1}
               onDragEnd={(e, { offset, velocity }) => {
                 if (zoomLevel === 2) return;
                 const swipeX = swipePower(offset.x, velocity.x);
@@ -200,7 +198,7 @@ export function Lightbox({ images, initialIndex, onClose }: LightboxProps) {
                 scale: zoomLevel, 
                 ...(zoomLevel === 1 ? { x: 0, y: 0 } : {}) 
               }}
-              transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              transition={{ duration: reduceMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
               className={cn(
                 "relative w-full h-full max-w-7xl max-h-[85vh]",
                 zoomLevel === 2 ? "cursor-grab active:cursor-grabbing" : ""
@@ -231,7 +229,7 @@ export function Lightbox({ images, initialIndex, onClose }: LightboxProps) {
                 e.stopPropagation();
                 handlePrev();
               }}
-              aria-label="Previous image"
+              aria-label="Gambar sebelumnya"
             >
               <CaretLeft className="h-6 w-6" />
             </button>
@@ -241,7 +239,7 @@ export function Lightbox({ images, initialIndex, onClose }: LightboxProps) {
                 e.stopPropagation();
                 handleNext();
               }}
-              aria-label="Next image"
+              aria-label="Gambar berikutnya"
             >
               <CaretRight className="h-6 w-6" />
             </button>
@@ -250,10 +248,11 @@ export function Lightbox({ images, initialIndex, onClose }: LightboxProps) {
       </div>
 
       {/* Caption */}
-      {currentImage.alt && (
+      {(currentImage.alt || isIllustrativeImage(currentImage)) && (
         <div className="absolute bottom-24 inset-x-0 z-20 flex justify-center pointer-events-none px-4">
           <div className="bg-black/60 backdrop-blur-md text-white px-6 py-3 rounded-full text-sm max-w-2xl text-center drop-shadow-md border border-white/10">
-            {currentImage.alt}
+            {currentImage.alt && <p>{currentImage.alt}</p>}
+            {isIllustrativeImage(currentImage) && <p className="text-xs text-white/90">Foto ilustrasi{currentImage.attribution ? <> · <a className="pointer-events-auto underline underline-offset-2" href={currentImage.attribution.sourceUrl} target="_blank" rel="noreferrer">{currentImage.attribution.photographer} di Unsplash</a></> : " · Kredit fotografer belum tercatat"}</p>}
           </div>
         </div>
       )}
@@ -264,13 +263,15 @@ export function Lightbox({ images, initialIndex, onClose }: LightboxProps) {
           {images.map((img, idx) => (
             <button
               key={idx}
+              aria-label={`Gambar ${idx + 1}: ${img.alt}`}
+              aria-current={currentIndex === idx ? "true" : undefined}
               onClick={() => {
                 setDirection(idx > currentIndex ? 1 : -1);
                 setCurrentIndex(idx);
                 setZoomLevel(1);
               }}
               className={cn(
-                "relative h-14 w-20 shrink-0 overflow-hidden rounded-md transition-all duration-300",
+                "relative h-14 w-20 shrink-0 overflow-hidden rounded-md transition-[opacity,transform] duration-200",
                 currentIndex === idx 
                   ? "ring-2 ring-gold-500 opacity-100 scale-105" 
                   : "opacity-40 hover:opacity-100"
@@ -278,7 +279,7 @@ export function Lightbox({ images, initialIndex, onClose }: LightboxProps) {
             >
               <Image
                 src={img.src}
-                alt={`Thumbnail ${idx + 1}`}
+                alt=""
                 fill
                 sizes="80px"
                 className="object-cover"

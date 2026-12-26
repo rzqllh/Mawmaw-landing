@@ -8,9 +8,11 @@ import { WhatsappLogo, List, X, ArrowRight } from "@phosphor-icons/react/dist/ss
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import { navItems } from "@/data/public-content";
-import { SiteSetting } from "@prisma/client";
+import type { SiteSetting } from "@/shared/db-types";
 import { Button } from "@/components/ui/button";
+import { createStudioWhatsappHref } from "@/lib/whatsapp";
 import { ConfirmWhatsappLink } from "@/components/ui/confirm-whatsapp-link";
+import { useModalFocus } from "@/hooks/use-modal-focus";
 import { cn } from "@/lib/utils";
 import { resolveInPageHref } from "@/lib/navigation";
 
@@ -19,17 +21,17 @@ const headerEase = [0.16, 1, 0.3, 1] as const;
 const menuOverlayVariants = {
   closed: {
     opacity: 0,
-    y: -16,
-    transition: { duration: 0.25, ease: headerEase },
+    y: -8,
+    transition: { duration: 0.14, ease: headerEase },
   },
   open: {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.35,
+      duration: 0.2,
       ease: headerEase,
-      staggerChildren: 0.07,
-      delayChildren: 0.08,
+      staggerChildren: 0.012,
+      delayChildren: 0,
     },
   },
 };
@@ -37,22 +39,21 @@ const menuOverlayVariants = {
 const menuItemVariants = {
   closed: {
     opacity: 0,
-    y: 24,
-    filter: "blur(6px)",
+    y: 6,
     transition: { duration: 0.2, ease: headerEase },
   },
   open: {
     opacity: 1,
     y: 0,
-    filter: "blur(0px)",
-    transition: { duration: 0.45, ease: headerEase },
+    transition: { duration: 0.18, ease: headerEase },
   },
 };
 
 export function SiteHeader({ settings }: { settings: SiteSetting }) {
   const pathname = usePathname();
+  const whatsappHref = createStudioWhatsappHref(settings.phone,"Halo Mawmaw Interior, saya ingin konsultasi desain interior.");
+  const ContactLink = whatsappHref ? ConfirmWhatsappLink : Link;
   const shouldReduceMotion = useReducedMotion();
-  const [hasScrolled, setHasScrolled] = useState(false);
   const [isPastHero, setIsPastHero] = useState(false);
   const [activeSectionHref, setActiveSectionHref] = useState<string | null>(
     null
@@ -61,7 +62,6 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
   const mobileMenuTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const mobileMenuCloseRef = useRef<HTMLButtonElement>(null);
-  const showLiquidHeader = true;
   const showHeaderActions = pathname !== "/" || isPastHero;
   const activeNavHref = pathname.startsWith("/projects")
     ? "#proyek"
@@ -69,11 +69,10 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
       ? "#artikel"
       : activeSectionHref;
       
-  const [isDarkBg, setIsDarkBg] = useState(pathname === "/");
 
   const headerTransition = shouldReduceMotion
     ? { duration: 0 }
-    : { duration: 0.4, ease: headerEase };
+    : { duration: 0.22, ease: headerEase };
 
   const resolvedNav = useMemo(
     () =>
@@ -96,53 +95,33 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
     setIsMobileMenuOpen(false);
   }
 
-  // Prevent scroll when mobile menu is open
-  useEffect(() => {
-    if (isMobileMenuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [isMobileMenuOpen]);
-
-  useEffect(() => {
-    if (!isMobileMenuOpen) return;
-
-    mobileMenuCloseRef.current?.focus();
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        setIsMobileMenuOpen(false);
-        mobileMenuTriggerRef.current?.focus();
-        return;
+  function handleSectionClick(event: MouseEvent<HTMLAnchorElement>, href: string) {
+    setIsMobileMenuOpen(false);
+    if (pathname !== "/" || !href.startsWith("/#") || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const section = document.getElementById(href.slice(2));
+    if (!section) return;
+    event.preventDefault();
+    if (window.location.hash !== href.slice(1)) window.history.pushState(null, "", href);
+    // Let the mobile dialog release its scroll lock before navigating.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      section.scrollIntoView({ block: "start", behavior: shouldReduceMotion ? "instant" : "smooth" });
+      const heading = section.querySelector<HTMLElement>("h2");
+      if (heading) {
+        heading.setAttribute("tabindex", "-1");
+        heading.focus({ preventScroll: true });
       }
+    }));
+  }
 
-      if (event.key !== "Tab") return;
+  useModalFocus(isMobileMenuOpen, mobileMenuRef, () => setIsMobileMenuOpen(false), mobileMenuCloseRef);
 
-      const focusableElements = mobileMenuRef.current?.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
-      );
-      if (!focusableElements?.length) return;
-
-      const firstElement = focusableElements[0];
-      const lastElement = focusableElements[focusableElements.length - 1];
-
-      if (event.shiftKey && document.activeElement === firstElement) {
-        event.preventDefault();
-        lastElement.focus();
-      } else if (!event.shiftKey && document.activeElement === lastElement) {
-        event.preventDefault();
-        firstElement.focus();
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isMobileMenuOpen]);
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const closeDesktop = () => { if (desktop.matches) setIsMobileMenuOpen(false); };
+    desktop.addEventListener("change", closeDesktop);
+    return () => desktop.removeEventListener("change", closeDesktop);
+  }, []);
 
   useEffect(() => {
     let frame = 0;
@@ -153,36 +132,7 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
 
     const updateHeaderActions = () => {
       frame = 0;
-      const scrollY = window.scrollY;
-      setHasScrolled(scrollY > 4);
-
-      const headerTargetY = 48; // Middle of header height
       const hero = document.getElementById("home-hero");
-      const contact = document.getElementById("kontak");
-      const footer = document.querySelector("footer");
-
-      let overDark = false;
-      if (hero) {
-        const heroRect = hero.getBoundingClientRect();
-        if (heroRect.bottom > headerTargetY) {
-          overDark = true;
-        }
-      }
-
-      if (contact) {
-        const contactRect = contact.getBoundingClientRect();
-        // Dari awal kontak sampai ke footer di bawahnya adalah area gelap
-        if (contactRect.top <= headerTargetY) {
-          overDark = true;
-        }
-      } else if (footer) {
-        const footerRect = footer.getBoundingClientRect();
-        if (footerRect.top <= headerTargetY) {
-          overDark = true;
-        }
-      }
-
-      setIsDarkBg(overDark);
       setIsPastHero(hero ? hero.getBoundingClientRect().bottom <= 80 : true);
 
       if (pathname === "/") {
@@ -222,20 +172,14 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
   }, [pathname]);
 
   return (
-    <header className="fixed inset-x-0 top-3 z-40 px-3 md:top-5">
+    <header className="fixed inset-x-0 top-[calc(env(safe-area-inset-top,0px)+0.75rem)] z-40 px-3 lg:top-[calc(env(safe-area-inset-top,0px)+1.25rem)]">
       <div className="section-container px-0">
         <motion.div
           layout
-          data-header-state={showLiquidHeader ? "glass" : "hero"}
+          data-header-state="solid" data-site-header
           className={cn(
-            "mx-auto flex min-h-12 md:min-h-16 max-w-6xl items-center justify-between gap-2 rounded-pill px-3 py-1.5 md:py-2 transition-all duration-300 ease-out md:px-4",
-            isDarkBg
-              ? hasScrolled
-                ? "bg-black/40 border border-white/15 backdrop-blur-2xl text-[#FDFBF7] shadow-glass"
-                : "bg-transparent border border-transparent text-[#FDFBF7]"
-              : hasScrolled
-                ? "bg-surface/85 border border-black/5 backdrop-blur-2xl shadow-glass text-forest-900"
-                : "bg-surface/60 border border-transparent backdrop-blur-sm text-forest-900"
+            "mx-auto flex min-h-12 md:min-h-16 max-w-6xl items-center justify-between gap-2 rounded-pill px-3 py-1.5 md:py-2 transition-[box-shadow] duration-200 ease-out md:px-4",
+            "bg-surface border border-black/10 shadow-card text-forest-900"
           )}
           transition={headerTransition}
         >
@@ -244,7 +188,7 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
             href="/"
             aria-label={`${settings.siteName} beranda`}
             onClick={handleBrandClick}
-            className="flex min-w-0 shrink-0 items-center gap-2.5 sm:gap-3 rounded-pill pr-2 transition duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-500"
+            className="flex min-w-0 shrink-0 items-center gap-2.5 sm:gap-3 rounded-pill pr-2 transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-500"
           >
             <span className="relative flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 overflow-hidden rounded-pill bg-forest-700/90 border border-white/20">
               <Image
@@ -265,7 +209,7 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
             layout
             aria-label="Navigasi utama"
             className={cn(
-              "hidden flex-1 min-w-0 md:flex items-center px-4",
+              "hidden flex-1 min-w-0 lg:flex items-center px-4",
               showHeaderActions ? "justify-center" : "justify-end"
             )}
             transition={headerTransition}
@@ -284,19 +228,19 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
                   <li key={item.href}>
                     <Link
                       href={item.href}
+                      onClick={(event) => handleSectionClick(event, item.href)}
                       aria-current={isActive ? "location" : undefined}
                       className={cn(
-                        "relative rounded-pill px-2 py-2 md:px-3 text-[0.8rem] lg:text-sm font-semibold transition-colors hover:bg-surface/75 hover:text-forest-900 whitespace-nowrap",
-                        isDarkBg ? "text-text-inverse/70" : "text-text-secondary",
-                        isActive && (isDarkBg ? "text-text-inverse" : "text-forest-900")
+                        "relative inline-flex min-h-11 items-center rounded-pill px-2 py-2 md:px-3 text-[0.8rem] lg:text-sm font-semibold hover:bg-surface/75 hover:text-forest-900 whitespace-nowrap",
+                        isActive ? "text-forest-900" : "text-text-secondary"
                       )}
                     >
                       {item.label}
                       <span
                         aria-hidden
                         className={cn(
-                          "absolute inset-x-3 -bottom-0.5 h-[2px] origin-center rounded-t-full transition-all duration-300 ease-out",
-                          isDarkBg ? "bg-text-inverse" : "bg-forest-900",
+                          "absolute inset-x-3 -bottom-0.5 h-[2px] origin-center rounded-t-full transition-all duration-200 ease-out",
+                          "bg-forest-900",
                           isActive
                             ? "scale-x-100 opacity-100"
                             : "scale-x-0 opacity-0"
@@ -320,25 +264,25 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
                 initial={
                   shouldReduceMotion
                     ? { opacity: 0 }
-                    : { opacity: 0, x: 16, filter: "blur(4px)" }
+                    : { opacity: 0, x: 8 }
                 }
-                animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+                animate={{ opacity: 1, x: 0 }}
                 exit={
                   shouldReduceMotion
                     ? { opacity: 0 }
-                    : { opacity: 0, x: 16, filter: "blur(4px)" }
+                    : { opacity: 0, x: 8 }
                 }
                 transition={headerTransition}
               >
                 <Button asChild size="sm" variant="primary" radius="md" className="transition-all">
-                  <ConfirmWhatsappLink href={`https://wa.me/${settings.phone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent("Halo Mawmaw Interior, saya ingin konsultasi desain interior.")}`} className="group">
+                  <ContactLink href={whatsappHref || "/#kontak"} className="group">
                     <WhatsappLogo
                       aria-hidden
                       className="h-4 w-4"
                       weight="bold"
                     />
-                    Konsultasi Proyek
-                  </ConfirmWhatsappLink>
+                    {whatsappHref ? "WhatsApp" : "Konsultasi"}
+                  </ContactLink>
                 </Button>
               </motion.div>
             ) : null}
@@ -350,8 +294,8 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
               key="mobile-toggle"
               onClick={() => setIsMobileMenuOpen(true)}
               className={cn(
-                "flex items-center justify-center rounded-full p-2 md:hidden transition-colors min-h-[44px] min-w-[44px]",
-                isDarkBg ? "text-[#FDFBF7] hover:bg-white/10" : "text-forest-900 hover:bg-forest-900/5"
+                "flex items-center justify-center rounded-full p-2 lg:hidden transition-colors min-h-[44px] min-w-[44px]",
+                "text-forest-900 hover:bg-forest-900/5"
               )}
               aria-label="Buka menu"
               aria-controls="mobile-navigation-dialog"
@@ -363,31 +307,20 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
         </motion.div>
       </div>
 
-      {/* FULLSCREEN LUXURY EDITORIAL MOBILE MENU OVERLAY */}
-      <AnimatePresence>
-        {isMobileMenuOpen && (
+      {/* Mobile navigation opens from the header; close unlocks navigation immediately. */}
+      {isMobileMenuOpen && (
           <motion.div
             ref={mobileMenuRef}
             id="mobile-navigation-dialog"
             role="dialog"
             aria-modal="true"
             aria-labelledby="mobile-navigation-title"
+            tabIndex={-1}
             variants={shouldReduceMotion ? undefined : menuOverlayVariants}
             initial="closed"
             animate="open"
-            exit="closed"
-            className="fixed inset-0 z-50 flex flex-col justify-between overflow-y-auto overflow-x-hidden bg-[#0A1610]/98 backdrop-blur-3xl px-6 sm:px-8 pt-[calc(env(safe-area-inset-top,0px)+1.25rem)] pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] text-[#FDFBF7] md:hidden"
+            className="fixed inset-0 z-50 flex flex-col justify-between overflow-y-auto overflow-x-hidden bg-[#0A1610]/98 backdrop-blur-3xl px-6 sm:px-8 pt-[calc(env(safe-area-inset-top,0px)+1.25rem)] pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] text-[#FDFBF7] lg:hidden"
           >
-            {/* WARM AMBIENT GLOW ACCENTS */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-gold-400/[0.08] blur-3xl"
-            />
-            <div
-              aria-hidden
-              className="pointer-events-none absolute bottom-12 -left-20 h-72 w-72 rounded-full bg-forest-700/25 blur-3xl"
-            />
-
             <h2 id="mobile-navigation-title" className="sr-only">Menu navigasi</h2>
 
             {/* TOP HEADER */}
@@ -406,10 +339,7 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
               </Link>
               <button
                 ref={mobileMenuCloseRef}
-                onClick={() => {
-                  setIsMobileMenuOpen(false);
-                  mobileMenuTriggerRef.current?.focus();
-                }}
+                onClick={() => setIsMobileMenuOpen(false)}
                 className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-[#FDFBF7] hover:bg-white/20 hover:border-gold-400/50 transition-all active:scale-95 shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-400"
                 aria-label="Tutup menu"
               >
@@ -426,7 +356,7 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
                   <motion.div key={item.href} variants={shouldReduceMotion ? undefined : menuItemVariants}>
                     <Link
                       href={item.href}
-                      onClick={() => setIsMobileMenuOpen(false)}
+                      onClick={(event) => handleSectionClick(event, item.href)}
                       className="group flex items-baseline justify-between border-b border-white/[0.08] pb-3.5 pt-1 transition-all focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-400"
                     >
                       <div className="flex items-baseline gap-4">
@@ -435,7 +365,7 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
                         </span>
                         <span
                           className={cn(
-                            "font-serif text-3xl sm:text-4xl font-normal tracking-tight transition-all duration-300 group-hover:translate-x-1.5 group-hover:text-gold-300",
+                            "font-serif text-3xl sm:text-4xl font-normal tracking-tight transition-all duration-200 group-hover:translate-x-1.5 group-hover:text-gold-300",
                             isActive ? "text-[#FDFBF7] font-medium" : "text-[#E2DCD5]/80"
                           )}
                         >
@@ -443,7 +373,7 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
                         </span>
                       </div>
                       <ArrowRight
-                        className="h-4 w-4 text-white/30 transition-all duration-300 group-hover:text-gold-300 group-hover:translate-x-1"
+                        className="h-4 w-4 text-white/30 transition-all duration-200 group-hover:text-gold-300 group-hover:translate-x-1"
                         weight="bold"
                       />
                     </Link>
@@ -462,15 +392,14 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
                   STUDIO DESAIN INTERIOR
                 </span>
                 <span className="text-xs text-[#D1C9BE] leading-relaxed">
-                  {settings.address || "Jakarta, Indonesia"} • {settings.email}
+                  {[settings.address || "Jakarta, Indonesia", settings.email].filter(Boolean).join(" • ")}
                 </span>
               </div>
 
-              <ConfirmWhatsappLink
-                href={`https://wa.me/${settings.phone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(
-                  "Halo Mawmaw Interior, saya ingin konsultasi desain interior."
-                )}`}
-                className="group inline-flex w-full items-center justify-center rounded-full bg-[#13251B] hover:bg-[#1A3326] border border-white/20 hover:border-gold-400/50 text-white shadow-xl backdrop-blur-md transition-all duration-300 min-h-[50px] px-6 py-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-400 active:scale-[0.98]"
+              <ContactLink
+                href={whatsappHref || "/#kontak"}
+                onClick={whatsappHref ? undefined : (event) => handleSectionClick(event, "/#kontak")}
+                className="group inline-flex w-full items-center justify-center rounded-full bg-[#13251B] hover:bg-[#1A3326] border border-white/20 hover:border-gold-400/50 text-white shadow-xl backdrop-blur-md transition-all duration-200 min-h-[50px] px-6 py-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-400 active:scale-[0.98]"
               >
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 group-hover:bg-gold-500/20 text-gold-300 transition-colors mr-3">
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" weight="bold" />
@@ -478,11 +407,11 @@ export function SiteHeader({ settings }: { settings: SiteSetting }) {
                 <span className="text-sm font-semibold tracking-wide text-[#FDFBF7]">
                   Ceritakan Proyek Anda
                 </span>
-              </ConfirmWhatsappLink>
+              </ContactLink>
             </motion.div>
           </motion.div>
         )}
-      </AnimatePresence>
+
     </header>
   );
 }

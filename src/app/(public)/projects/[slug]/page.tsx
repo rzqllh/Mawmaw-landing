@@ -1,3 +1,4 @@
+import { ProjectCard, getProjectBySlug, getRelatedProjects, getPublishedProjects } from "@/features/projects";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ViewTransition } from "react";
@@ -9,13 +10,11 @@ import {
   MapPin,
 } from "@phosphor-icons/react/dist/ssr";
 
-import { ProjectCard } from "@/components/cards/project-card";
+import { isIllustrativeImage } from "@/shared/content/media-url";
 import { MarkdownContent } from "@/components/ui/markdown-content";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { BlurImage } from "@/components/ui/blur-image";
 import { LightboxTrigger } from "@/components/ui/lightbox-trigger";
-import { getProjectBySlug, getProjects, getPublishedProjects } from "@/lib/queries";
 
 type ProjectPageProps = {
   params: Promise<{
@@ -82,16 +81,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
     notFound();
   }
 
-  const allProjects = await getProjects();
-  let relatedProjects = allProjects
-    .filter((item) => item.slug !== project.slug && item.category === project.category)
-    .slice(0, 3);
-
-  if (relatedProjects.length === 0) {
-    relatedProjects = allProjects
-      .filter((item) => item.slug !== project.slug)
-      .slice(0, 3);
-  }
+  const relatedProjects = await getRelatedProjects(project.slug,project.category);
 
   return (
     <>
@@ -106,9 +96,9 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
           <div className="grid gap-8 lg:grid-cols-[0.88fr_1.12fr] lg:items-end">
             <div>
               <p className="text-sm font-semibold uppercase text-gold-700">
-              {project.category} · {project.year}
+              {[project.category,project.coverImage.portfolioConcept?"Konsep desain":null,project.year].filter(Boolean).join(" · ")}
             </p>
-            <ViewTransition name={`project-title-${project.slug}`}>
+            <ViewTransition name={`project-title-${project.slug}`} default="none" share="editorial-morph">
               <h1 className="mt-5 font-serif text-[clamp(3rem,7vw,7rem)] leading-[0.9] text-forest-900 text-balance">
                 {project.title}
               </h1>
@@ -117,18 +107,18 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
                 {project.excerpt}
               </p>
             </div>
-            <div className="grid gap-3 rounded-xl border border-forest-200/60 bg-surface p-5 shadow-card sm:grid-cols-3">
-              <ProjectMeta icon="location" label="Lokasi" value={project.location} />
-              <ProjectMeta icon="year" label="Tahun" value={project.year} />
-              <ProjectMeta
+            {(project.location||project.year||project.scope.length>0)&&<div className="grid gap-3 rounded-xl border border-forest-200/60 bg-surface p-5 shadow-card sm:grid-cols-3">
+              {project.location&&<ProjectMeta icon="location" label="Lokasi" value={project.location} />}
+              {project.year&&<ProjectMeta icon="year" label="Tahun" value={project.year} />}
+              {project.scope.length>0&&<ProjectMeta
                 icon="scope"
                 label="Lingkup"
                 value={project.scope.join(", ")}
-              />
-            </div>
+              />}
+            </div>}
           </div>
           <div className="relative mt-10 aspect-[16/9] overflow-hidden rounded-2xl bg-background-muted shadow-soft">
-            <ViewTransition name={`project-cover-${project.slug}`}>
+            <ViewTransition name={`project-cover-${project.slug}`} default="none" share="editorial-morph">
               <BlurImage
                 src={project.coverImage.src}
                 alt={project.coverImage.alt}
@@ -141,6 +131,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
               />
             </ViewTransition>
           </div>
+          {isIllustrativeImage(project.coverImage)&&<p className="mt-3 text-sm text-text-secondary">Foto ilustrasi, bukan dokumentasi proyek.{project.coverImage.attribution ? <> Foto oleh <a className="underline underline-offset-4" href={project.coverImage.attribution.sourceUrl} target="_blank" rel="noreferrer">{project.coverImage.attribution.photographer} di Unsplash</a>.</> : " Kredit fotografer belum tercatat."}</p>}
         </header>
 
         <section className="section-container grid gap-10 py-16 md:py-24 lg:grid-cols-[0.72fr_1fr]">
@@ -149,20 +140,16 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
               Cerita Proyek
             </p>
             <h2 className="mt-4 font-serif text-4xl leading-none text-forest-900 md:text-6xl">
-              Dirancang untuk ritme hidup yang nyata.
+              {project.coverImage.portfolioConcept ? "Pendekatan desain" : "Tentang proyek ini"}
             </h2>
           </div>
           <div>
             <MarkdownContent content={project.description} title={project.title} variant="project" />
-            <div className="mt-8 flex flex-wrap gap-2">
-              {project.scope.map((scope) => (
-                <Badge key={scope}>{scope}</Badge>
-              ))}
-            </div>
+
           </div>
         </section>
 
-        <section className="section-container pb-16 md:pb-24">
+        {project.gallery.some(image=>image.src!==project.coverImage.src||!isIllustrativeImage(image))&&<section className="section-container pb-16 md:pb-24">
             <div className="mb-8 max-w-2xl">
               <p className="text-sm font-semibold uppercase text-gold-700">
                 Galeri
@@ -173,9 +160,9 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
             </div>
             <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3">
               {project.gallery && project.gallery.length > 0 ? (
-                project.gallery.map((image, idx) => (
-                  <LightboxTrigger
-                    key={`${image.src}-${idx}`}
+                project.gallery.map((image, idx) => image.src===project.coverImage.src&&isIllustrativeImage(image)?null:(
+                  <figure key={`${image.src}-${idx}`}>
+                    <LightboxTrigger
                     images={project.gallery}
                     initialIndex={idx}
                     className="group relative aspect-[4/3] overflow-hidden rounded-2xl bg-background-muted shadow-card"
@@ -189,21 +176,24 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
                       className="object-cover img-zoom"
                       containerClassName="absolute inset-0"
                     />
-                  </LightboxTrigger>
+                    {isIllustrativeImage(image) && <span aria-hidden="true" className="absolute left-3 top-3 rounded-md bg-forest-950/90 px-2 py-1 text-xs text-white">Foto ilustrasi</span>}
+                    </LightboxTrigger>
+                    {isIllustrativeImage(image) && <figcaption className="mt-2 text-xs leading-relaxed text-text-secondary">Foto ilustrasi{image.attribution ? <> oleh <a className="underline underline-offset-2" href={image.attribution.sourceUrl} target="_blank" rel="noreferrer">{image.attribution.photographer}</a> di Unsplash.</> : ". Kredit fotografer belum tercatat."}</figcaption>}
+                  </figure>
                 ))
               ) : null}
             </div>
-        </section>
+        </section>}
       </article>
 
-      <section className="section-container py-16 md:py-24 border-t border-forest-900/10">
+      {relatedProjects.length > 0 ? <section className="section-container py-16 md:py-24 border-t border-forest-900/10">
         <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="text-sm font-semibold uppercase text-gold-700">
               Proyek Terkait
             </p>
             <h2 className="mt-4 font-serif text-4xl leading-none text-forest-900 md:text-5xl">
-              Jelajahi ruang serupa.
+              Lihat pendekatan ruang lainnya.
             </h2>
           </div>
           <Button asChild variant="outline">
@@ -221,7 +211,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
             ))}
           </div>
         )}
-      </section>
+      </section> : <div className="section-container pb-16"><Button asChild variant="outline"><Link href="/projects">Semua Proyek</Link></Button></div>}
     </>
   );
 }

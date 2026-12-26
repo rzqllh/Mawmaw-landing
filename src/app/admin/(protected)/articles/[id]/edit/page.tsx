@@ -1,6 +1,5 @@
-import { db } from "@/lib/db";
+import { getAdminArticle, EditArticleForm } from "@/features/articles";
 import { notFound } from "next/navigation";
-import EditArticleForm from "./edit-form";
 
 export const metadata = {
   title: "Edit Artikel - Admin",
@@ -8,9 +7,7 @@ export const metadata = {
 
 export default async function EditArticlePage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
-  const article = await db.article.findUnique({
-    where: { id: params.id },
-  });
+  const article = await getAdminArticle(params.id);
 
   if (!article) {
     notFound();

@@ -9,9 +9,11 @@ import {
   type MouseEvent,
 } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
+import { WhatsappLogo } from "@phosphor-icons/react";
 
-import { Button } from "@/components/ui/button";
+import { useModalFocus } from "@/hooks/use-modal-focus";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 type ConfirmWhatsappLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
   href: string;
@@ -20,19 +22,6 @@ type ConfirmWhatsappLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
   confirmLabel?: string;
   cancelLabel?: string;
 };
-
-function openExternalLink(href: string, target: string) {
-  if (target === "_self") {
-    window.location.assign(href);
-    return;
-  }
-
-  const opened = window.open(href, target, "noopener,noreferrer");
-
-  if (!opened) {
-    window.location.assign(href);
-  }
-}
 
 export function ConfirmWhatsappLink({
   href,
@@ -48,9 +37,10 @@ export function ConfirmWhatsappLink({
   const titleId = useId();
   const descriptionId = useId();
   const cancelButtonRef = useRef<HTMLButtonElement | null>(null);
-  const confirmButtonRef = useRef<HTMLButtonElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   const [isMounted, setIsMounted] = useState(false);
+  const reduceMotion = useReducedMotion();
   const [isOpen, setIsOpen] = useState(false);
 
   const resolvedTarget = target ?? "_blank";
@@ -63,29 +53,7 @@ export function ConfirmWhatsappLink({
     setIsMounted(true);
   }, []);
 
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    window.setTimeout(() => {
-      cancelButtonRef.current?.focus();
-    }, 0);
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setIsOpen(false);
-      }
-    }
-
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen]);
+  useModalFocus(isOpen && isMounted, dialogRef, () => setIsOpen(false), cancelButtonRef);
 
   function handleClick(event: MouseEvent<HTMLAnchorElement>) {
     onClick?.(event);
@@ -96,22 +64,17 @@ export function ConfirmWhatsappLink({
     setIsOpen(true);
   }
 
-  function handleConfirm() {
-    setIsOpen(false);
-    openExternalLink(href, resolvedTarget);
-  }
-
   const modalContent = isOpen ? (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
+      transition={{ duration: reduceMotion ? 0 : 0.16 }}
       className="fixed inset-0 z-[1000] flex min-h-dvh items-center justify-center p-4"
     >
       <button
         type="button"
-        aria-label="Tutup dialog"
+        aria-hidden="true"
+        tabIndex={-1}
         className="absolute inset-0 cursor-default bg-forest-900/40 backdrop-blur-sm"
         onClick={() => setIsOpen(false)}
       />
@@ -119,39 +82,18 @@ export function ConfirmWhatsappLink({
       <motion.div
         initial={{ y: 16, scale: 0.96, opacity: 0 }}
         animate={{ y: 0, scale: 1, opacity: 1 }}
-        exit={{ y: 12, scale: 0.96, opacity: 0 }}
-        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: reduceMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
-        className="glass-dark relative w-full max-w-[30rem] overflow-hidden rounded-[2rem] p-6 text-text-inverse shadow-[0_32px_120px_rgba(4,12,8,0.42)] md:p-7"
-        onKeyDown={(e) => {
-          if (e.key === "Tab") {
-            const first = cancelButtonRef.current;
-            const last = confirmButtonRef.current;
-            if (e.shiftKey && document.activeElement === first) {
-              e.preventDefault();
-              last?.focus();
-            } else if (!e.shiftKey && document.activeElement === last) {
-              e.preventDefault();
-              first?.focus();
-            }
-          }
-        }}
+        className="glass-dark relative w-full max-w-[30rem] overflow-hidden rounded-xl p-6 text-text-inverse md:p-7"
+        ref={dialogRef}
+        tabIndex={-1}
       >
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -right-20 -top-20 h-44 w-44 rounded-full bg-gold-300/18 blur-3xl"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -bottom-24 -left-20 h-48 w-48 rounded-full bg-text-inverse/10 blur-3xl"
-        />
-
         <div className="relative">
-          <div className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-pill border border-text-inverse/14 bg-text-inverse/10 text-sm font-extrabold text-gold-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]">
-            WA
+          <div className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-pill border border-text-inverse/20 text-gold-300">
+            <WhatsappLogo aria-hidden="true" className="size-6" />
           </div>
 
           <h2
@@ -177,24 +119,16 @@ export function ConfirmWhatsappLink({
               {cancelLabel}
             </Button>
 
-            <Button
-              ref={confirmButtonRef}
-              variant="gold"
-              onClick={handleConfirm}
-            >
+            <a href={href} target={resolvedTarget} rel={resolvedRel}
+              className={buttonVariants({ variant: "gold" })}
+              onClick={() => setIsOpen(false)}>
               {confirmLabel}
-            </Button>
+            </a>
           </div>
         </div>
       </motion.div>
     </motion.div>
   ) : null;
-
-  const modal = (
-    <AnimatePresence>
-      {modalContent}
-    </AnimatePresence>
-  );
 
   return (
     <>
@@ -206,7 +140,7 @@ export function ConfirmWhatsappLink({
         {...props}
       />
 
-      {isMounted && modal ? createPortal(modal, document.body) : null}
+      {isMounted && modalContent ? createPortal(modalContent, document.body) : null}
     </>
   );
 }

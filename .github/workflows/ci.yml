@@ -14,6 +14,20 @@ jobs:
   verify:
     name: Lint, Typecheck, Test & Build
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: fixture
+          POSTGRES_PASSWORD: fixture
+          POSTGRES_DB: mawmaw_fixture
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fixture -d mawmaw_fixture"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
 
     steps:
       - name: Checkout repository
@@ -28,8 +42,26 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Generate Prisma client
-        run: npx prisma generate
+      - name: Verify Prisma8 generated contract
+        run: |
+          npm run db:contract
+          git diff --exit-code -- src/shared/db-contract
+        env:
+          PRISMA_DISABLE_TELEMETRY: "1"
+
+      - name: Verify upgrade on disposable PostgreSQL 15 fixture
+        run: |
+          node tests/integration/prepare-prisma8-fixture.mjs
+          npx --no-install prisma db sign
+          npx --no-install prisma db migrate 2>&1 | tee /tmp/mawmaw-prisma8-migration.log
+          grep -F "(no operations)" /tmp/mawmaw-prisma8-migration.log
+          node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/integration/prisma8-fixture.mjs
+        env:
+          MAWMAW_FIXTURE_ACK: disposable-only
+          MAWMAW_FIXTURE_DATABASE_URL: postgresql://fixture:fixture@127.0.0.1:5432/mawmaw_fixture?sslmode=disable
+          DATABASE_URL: postgresql://fixture:fixture@127.0.0.1:5432/mawmaw_fixture?sslmode=disable
+          DIRECT_URL: postgresql://fixture:fixture@127.0.0.1:5432/mawmaw_fixture?sslmode=disable
+          PRISMA_DISABLE_TELEMETRY: "1"
 
       - name: Typecheck
         run: npm run typecheck
@@ -40,15 +72,99 @@ jobs:
       - name: Unit & Integration Tests
         run: npm test
 
-      - name: CI Audit Gate
-        run: npm run audit:ci
+      - name: Prepare synthetic UI fixture records
+        run: node tests/integration/seed-ui-fixture.mjs
+        env:
+          MAWMAW_FIXTURE_ACK: disposable-only
+          MAWMAW_FIXTURE_DATABASE_URL: postgresql://fixture:fixture@127.0.0.1:5432/mawmaw_fixture?sslmode=disable
+
+      - name: Verify reference portfolio import on disposable fixture
+        run: |
+          node --experimental-strip-types scripts/import-portfolio-reference.ts --fixture
+          node --experimental-strip-types scripts/import-portfolio-reference.ts --fixture --apply
+          node --experimental-strip-types scripts/import-portfolio-reference.ts --fixture --apply
+          node --experimental-strip-types scripts/import-portfolio-reference.ts --fixture
+        env:
+          MAWMAW_FIXTURE_ACK: disposable-only
+          MAWMAW_FIXTURE_DATABASE_URL: postgresql://fixture:fixture@127.0.0.1:5432/mawmaw_fixture?sslmode=disable
 
       - name: Production Build
         run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: "1"
-          DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/postgres"
-          DIRECT_URL: "postgresql://postgres:postgres@localhost:5432/postgres"
+          DATABASE_URL: "postgresql://fixture:fixture@127.0.0.1:5432/mawmaw_fixture?sslmode=disable"
+          DIRECT_URL: "postgresql://fixture:fixture@127.0.0.1:5432/mawmaw_fixture?sslmode=disable"
           NEXT_PUBLIC_SUPABASE_URL: "https://mock.supabase.co"
           NEXT_PUBLIC_SUPABASE_ANON_KEY: "mock-anon-key"
           SUPABASE_SERVICE_ROLE_KEY: "mock-service-role-key"
+
+      - name: Install isolated Chromium browser test runner
+        run: |
+          python3 -m venv "$RUNNER_TEMP/mawmaw-ui-venv"
+          "$RUNNER_TEMP/mawmaw-ui-venv/bin/python" -m pip install playwright==1.62.0
+          "$RUNNER_TEMP/mawmaw-ui-venv/bin/python" -m playwright install --with-deps chromium
+
+      - name: Verify public UI against disposable PostgreSQL fixture
+        env:
+          DATABASE_URL: postgresql://fixture:fixture@127.0.0.1:5432/mawmaw_fixture?sslmode=disable
+          DIRECT_URL: postgresql://fixture:fixture@127.0.0.1:5432/mawmaw_fixture?sslmode=disable
+          NEXT_PUBLIC_SUPABASE_URL: https://mock.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: mock-anon-key
+          MAWMAW_FIXTURE_ACK: disposable-only
+          MAWMAW_UI_ORIGIN: http://127.0.0.1:3300
+          MAWMAW_UI_EVIDENCE: ${{ runner.temp }}/mawmaw-ui-evidence
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: |
+          npm run start -- --hostname 127.0.0.1 --port 3300 > "$RUNNER_TEMP/mawmaw-ui-server.log" 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3300/api/health >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:3300/api/health
+          "$RUNNER_TEMP/mawmaw-ui-venv/bin/python" tests/integration/ui-smoke.py
+
+      - name: Capture pre-refinement audit baseline using the same fixture
+        if: github.event_name == 'pull_request' && github.event.pull_request.number == 2
+        env:
+          DATABASE_URL: postgresql://fixture:fixture@127.0.0.1:5432/mawmaw_fixture?sslmode=disable
+          DIRECT_URL: postgresql://fixture:fixture@127.0.0.1:5432/mawmaw_fixture?sslmode=disable
+          NEXT_PUBLIC_SUPABASE_URL: https://mock.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: mock-anon-key
+          MAWMAW_FIXTURE_ACK: disposable-only
+          MAWMAW_UI_ORIGIN: http://127.0.0.1:3301
+          MAWMAW_UI_VARIANT: baseline
+          MAWMAW_UI_EVIDENCE: ${{ runner.temp }}/mawmaw-ui-evidence
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: |
+          git fetch --no-tags --depth=1 origin 95761e9b017c2b701914da66328cc08b36b0bc34
+          git worktree add --detach "$RUNNER_TEMP/mawmaw-audit-baseline" FETCH_HEAD
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$RUNNER_TEMP/mawmaw-audit-baseline/node_modules"
+          mkdir -p "$RUNNER_TEMP/mawmaw-audit-baseline/public/images"
+          cp -a "$GITHUB_WORKSPACE/public/images/portfolio" "$RUNNER_TEMP/mawmaw-audit-baseline/public/images/"
+          cd "$RUNNER_TEMP/mawmaw-audit-baseline"
+          npm run dev -- --webpack --hostname 127.0.0.1 --port 3301 > "$RUNNER_TEMP/mawmaw-ui-baseline.log" 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 120); do
+            if curl -fsS http://127.0.0.1:3301/api/health >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:3301/api/health
+          "$RUNNER_TEMP/mawmaw-ui-venv/bin/python" "$GITHUB_WORKSPACE/tests/integration/ui-smoke.py"
+
+      - name: Retain synthetic UI verification screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mawmaw-ui-fixture-evidence
+          path: ${{ runner.temp }}/mawmaw-ui-evidence
+          if-no-files-found: ignore
+          retention-days: 3
+
+      - name: Require zero production advisories
+        run: npm audit --omit=dev --package-lock-only --audit-level=info
+
+      - name: CI Audit Gate
+        run: npm run audit:ci

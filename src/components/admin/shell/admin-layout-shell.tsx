@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { List } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { AdminMobileDrawer } from "./admin-mobile-drawer";
@@ -20,6 +20,13 @@ export function AdminLayoutShell({
 
   const openDrawer = useCallback(() => setDrawerOpen(true), []);
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const closeDesktop = () => { if (desktop.matches) closeDrawer(); };
+    desktop.addEventListener("change", closeDesktop);
+    return () => desktop.removeEventListener("change", closeDesktop);
+  }, [closeDrawer]);
 
   return (
     <div className={cn("admin-layout-shell flex w-full", className)} {...props}>
@@ -44,7 +51,8 @@ export function AdminLayoutShell({
               type="button"
               onClick={openDrawer}
               aria-label="Buka menu navigasi"
-              className="flex h-10 w-10 items-center justify-center rounded-lg text-forest-900/60 hover:text-forest-900 hover:bg-forest-900/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500/50"
+              aria-expanded={drawerOpen}
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-text-secondary hover:text-forest-900 hover:bg-forest-900/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-700"
             >
               <List weight="bold" className="w-5 h-5" />
             </button>
