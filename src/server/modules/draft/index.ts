@@ -1,1 +1,1 @@
-export { enableDraft, disableDraft } from "./draft.controller";
+export { enableDraft, disableDraft, ownerDraftEnabled } from "./draft.controller";

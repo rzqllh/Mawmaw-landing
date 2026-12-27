@@ -40,7 +40,7 @@ export default function LoginPage() {
           <div className="mb-10">
             <h1 className="font-serif text-4xl lg:text-5xl font-medium text-forest-900 tracking-tight mb-3">Masuk ke admin</h1>
             <p className="text-sm leading-relaxed text-text-secondary">
-              Kelola proyek, artikel, layanan, dan pesan konsultasi studio.
+              Khusus pemilik studio untuk mengelola proyek, artikel, layanan, dan pesan konsultasi.
             </p>
           </div>
 

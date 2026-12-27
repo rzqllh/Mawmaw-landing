@@ -1,11 +1,11 @@
 import { revalidatePath, updateTag } from "next/cache";
-import { requireAuth } from "@/server/modules/auth";
+import { requireAdmin } from "@/server/modules/auth";
 import { reorderSchema } from "@/shared/content";
 import { reorder } from "./ordering.service";
 import { logServerError } from "@/server/common/server-log";
 
 export async function reorderItems(items: {id:string;sortOrder:number}[], model:"Project"|"Service") {
-  await requireAuth();
+  await requireAdmin();
   const parsed = reorderSchema.safeParse({items,model});
   if (!parsed.success) return {success:false,error:"Urutan belum tersimpan. Coba lagi."};
   try {

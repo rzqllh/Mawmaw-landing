@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { draftMode } from "next/headers";
 import { loginSchema } from "./auth.schema";
 import { signIn, signOut } from "./auth.service";
 
@@ -11,6 +12,8 @@ export async function login(formData: FormData) {
 }
 
 export async function logout() {
+  const preview = await draftMode();
+  if (preview.isEnabled) preview.disable();
   await signOut();
   redirect("/admin/login");
 }

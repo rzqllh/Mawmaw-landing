@@ -62,3 +62,9 @@ export function isProduction(env: Record<string,string|undefined> = process.env)
   if (!parsed.success) throw new Error("Invalid NODE_ENV");
   return parsed.data === "production";
 }
+
+const ownerIdSchema = z.uuid();
+export function getConfiguredOwnerId(env: Record<string, string | undefined> = process.env): string | null {
+  const parsed = ownerIdSchema.safeParse(env.MAWMAW_ADMIN_USER_ID?.trim());
+  return parsed.success ? parsed.data.toLowerCase() : null;
+}

@@ -1,6 +1,8 @@
 import { getPublicSupabaseEnv } from "../../../config/public-env.ts";
 import { createServerClient, type SetAllCookies } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { getConfiguredOwnerId } from "../../../config/env.ts";
+import { isMawmawOwner } from "../../modules/auth/owner-policy.ts";
 
 type CookiesToSet = Parameters<SetAllCookies>[0];
 type ResponseHeaders = Parameters<SetAllCookies>[1];
@@ -32,19 +34,19 @@ export function createSupabaseResponse(
 
 export function createAuthRedirectResponse(
   request: NextRequest,
-  isAuthenticated: boolean,
+  isAdmin: boolean,
   cookiesToSet: CookiesToSet,
   headers: ResponseHeaders
 ) {
   const url = request.nextUrl.clone();
 
   if (
-    !isAuthenticated &&
-    url.pathname.startsWith("/admin") &&
-    !url.pathname.startsWith("/admin/login")
+    !isAdmin &&
+    (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) &&
+    url.pathname !== "/admin/login"
   ) {
     url.pathname = "/admin/login";
-  } else if (isAuthenticated && url.pathname === "/admin/login") {
+  } else if (isAdmin && url.pathname === "/admin/login") {
     url.pathname = "/admin";
   } else {
     return null;
@@ -82,13 +84,16 @@ export async function updateSession(request: NextRequest) {
     }
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const ownerId = getConfiguredOwnerId();
+  let isAdmin = false;
+  if (ownerId) {
+    const { data: { user }, error } = await supabase.auth.getUser();
+    isAdmin = !error && isMawmawOwner(user, ownerId);
+  }
 
   const authRedirectResponse = createAuthRedirectResponse(
     request,
-    Boolean(user),
+    isAdmin,
     latestCookiesToSet,
     latestResponseHeaders
   );

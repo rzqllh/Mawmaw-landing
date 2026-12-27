@@ -1,5 +1,5 @@
 import { isUniqueConstraintError } from "@/server/common/database-errors";
-import { requireAuth } from "@/server/modules/auth";
+import { requireAdmin } from "@/server/modules/auth";
 import { entityIdSchema, entitySlugSchema, formDataSchema } from "@/shared/content";
 import * as service from "./projects.service";
 import { projectSchema, projectUpdateSchema } from "../../../shared/content/admin.schema";
@@ -9,7 +9,7 @@ import { draftMode } from "next/headers";
 import { redirect } from "next/navigation";
 
 export async function createProject(formData: FormData) {
-  await requireAuth();
+  await requireAdmin();
   if (!formDataSchema.safeParse(formData).success) return { success:false,error:"Data form tidak valid." };
 
   let parsed:ReturnType<typeof projectSchema.safeParse>;
@@ -36,7 +36,7 @@ export async function createProject(formData: FormData) {
 }
 
 export async function updateProject(id: string, formData: FormData) {
-  await requireAuth();
+  await requireAdmin();
   if (!entityIdSchema.safeParse(id).success || !formDataSchema.safeParse(formData).success) return { success:false,error:"Data form tidak valid." };
 
   let parsed:ReturnType<typeof projectUpdateSchema.safeParse>;
@@ -64,7 +64,7 @@ export async function updateProject(id: string, formData: FormData) {
 }
 
 export async function deleteProject(id: string) {
-  await requireAuth();
+  await requireAdmin();
   if (!entityIdSchema.safeParse(id).success) return { success:false,error:"Data form tidak valid." };
 
   try {
@@ -80,7 +80,7 @@ export async function deleteProject(id: string) {
 }
 
 export async function previewProject(slug: string) {
-  await requireAuth();
+  await requireAdmin();
 
   if (!entitySlugSchema.safeParse(slug).success) throw new Error("Invalid slug");
   const previewSlug = await service.preview(slug);
@@ -90,12 +90,12 @@ export async function previewProject(slug: string) {
 }
 
 export async function listAdminProjects() {
-  await requireAuth();
+  await requireAdmin();
   return service.listAdmin();
 }
 
 export async function getAdminProject(id: string) {
-  await requireAuth();
+  await requireAdmin();
   if (!entityIdSchema.safeParse(id).success) return null;
   return service.getAdmin(id);
 }

@@ -1,5 +1,5 @@
 import { isUniqueConstraintError } from "@/server/common/database-errors";
-import { requireAuth } from "@/server/modules/auth";
+import { requireAdmin } from "@/server/modules/auth";
 import { entityIdSchema, entitySlugSchema, formDataSchema } from "@/shared/content";
 import * as service from "./articles.service";
 import { articleSchema } from "@/shared/content";
@@ -30,7 +30,7 @@ function parseArticleContent(formData: FormData): string[] {
 }
 
 export async function createArticle(formData: FormData) {
-  await requireAuth();
+  await requireAdmin();
   if (!formDataSchema.safeParse(formData).success) return { success:false,error:"Data form tidak valid." };
 
   const publishedAtRaw = formData.get("publishedAt") as string;
@@ -71,7 +71,7 @@ export async function createArticle(formData: FormData) {
 }
 
 export async function updateArticle(id: string, formData: FormData) {
-  await requireAuth();
+  await requireAdmin();
   if (!entityIdSchema.safeParse(id).success || !formDataSchema.safeParse(formData).success) return { success:false,error:"Data form tidak valid." };
 
   const publishedAtRaw = formData.get("publishedAt") as string;
@@ -117,7 +117,7 @@ export async function updateArticle(id: string, formData: FormData) {
 }
 
 export async function deleteArticle(id: string) {
-  await requireAuth();
+  await requireAdmin();
   if (!entityIdSchema.safeParse(id).success) return { success:false,error:"Data form tidak valid." };
 
   try {
@@ -137,7 +137,7 @@ export async function deleteArticle(id: string) {
 }
 
 export async function previewArticle(slug: string) {
-  await requireAuth();
+  await requireAdmin();
 
   if (!entitySlugSchema.safeParse(slug).success) throw new Error("Invalid slug");
   const previewSlug = await service.preview(slug);
@@ -147,12 +147,12 @@ export async function previewArticle(slug: string) {
 }
 
 export async function listAdminArticles() {
-  await requireAuth();
+  await requireAdmin();
   return service.listAdmin();
 }
 
 export async function getAdminArticle(id: string) {
-  await requireAuth();
+  await requireAdmin();
   if (!entityIdSchema.safeParse(id).success) return null;
   return service.getAdmin(id);
 }

@@ -1,5 +1,5 @@
 import { AdminSidebar, AdminCommandPalette } from "@/features/admin-navigation";
-import { currentUser } from "@/server/modules/auth";
+import { currentAdmin } from "@/server/modules/auth";
 import { redirect } from "next/navigation";
 import { AdminLayoutShell } from "@/components/admin/shell/admin-layout-shell";
 import { type ReactNode } from "react";
@@ -10,7 +10,7 @@ export default async function AdminLayout({
 }: {
   children: ReactNode;
 }) {
-  const user = await currentUser();
+  const user = await currentAdmin();
 
   if (!user) {
     redirect("/admin/login");

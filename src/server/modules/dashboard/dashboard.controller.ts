@@ -1,3 +1,3 @@
-import { requireAuth } from "@/server/modules/auth";
+import { requireAdmin } from "@/server/modules/auth";
 import { getOverview } from "./dashboard.service";
-export async function getAdminOverview() { await requireAuth(); return getOverview(); }
+export async function getAdminOverview() { await requireAdmin(); return getOverview(); }

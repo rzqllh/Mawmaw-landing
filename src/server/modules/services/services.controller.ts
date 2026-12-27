@@ -1,5 +1,5 @@
 import { isUniqueConstraintError } from "@/server/common/database-errors";
-import { requireAuth } from "@/server/modules/auth";
+import { requireAdmin } from "@/server/modules/auth";
 import { entityIdSchema, formDataSchema } from "@/shared/content";
 import * as service from "./services.service";
 import { revalidatePath } from "next/cache";
@@ -7,20 +7,20 @@ import { redirect } from "next/navigation";
 import { serviceSchema } from "@/shared/content";
 
 export async function getServices() {
-  await requireAuth();
+  await requireAdmin();
   
   return service.listAdmin();
 }
 
 export async function getService(id: string) {
-  await requireAuth();
+  await requireAdmin();
   
   if (!entityIdSchema.safeParse(id).success) return null;
   return service.getAdmin(id);
 }
 
 export async function createService(formData: FormData) {
-  await requireAuth();
+  await requireAdmin();
   if (!formDataSchema.safeParse(formData).success) return { success:false,error:"Data form tidak valid." };
 
   const parsed = serviceSchema.safeParse({
@@ -53,7 +53,7 @@ export async function createService(formData: FormData) {
 }
 
 export async function updateService(id: string, formData: FormData) {
-  await requireAuth();
+  await requireAdmin();
   if (!entityIdSchema.safeParse(id).success || !formDataSchema.safeParse(formData).success) return { success:false,error:"Data form tidak valid." };
 
   const parsed = serviceSchema.safeParse({
@@ -86,7 +86,7 @@ export async function updateService(id: string, formData: FormData) {
 }
 
 export async function deleteService(id: string) {
-  await requireAuth();
+  await requireAdmin();
   if (!entityIdSchema.safeParse(id).success) return { success:false,error:"Data form tidak valid." };
 
   try {

@@ -1,4 +1,4 @@
-import { draftMode } from "next/headers";
+import { ownerDraftEnabled } from "@/server/modules/draft";
 import { getProjectsSection } from "@/features/projects";
 import { getSiteSettings } from "@/features/settings";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -8,7 +8,7 @@ import { resolveInPageHref } from "@/lib/navigation";
 import { serializeJsonLd } from "@/lib/seo";
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
-  const [settings, projects, preview] = await Promise.all([getSiteSettings(), getProjectsSection(), draftMode()]);
+  const [settings, projects, preview] = await Promise.all([getSiteSettings(), getProjectsSection(), ownerDraftEnabled()]);
   const hasProjects = projects.status === "ready" && projects.data.length > 0;
   const links = navItems
     .map(item => ({ ...item, href: item.href === "#proyek" && !hasProjects ? "/projects" : resolveInPageHref(item.href) }));
@@ -28,7 +28,7 @@ export default async function PublicLayout({ children }: { children: React.React
       <script id="mawmaw-structured-data" type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }} />
       <a href="#main-content" className="skip-content">Langsung ke konten</a>
-      {preview.isEnabled && (
+      {preview && (
         <div className="bg-gold-200 px-4 py-3 text-center text-sm font-semibold text-forest-900">
           Pratinjau draf <a href="/api/disable-draft" className="ml-2 underline">Keluar</a>
         </div>

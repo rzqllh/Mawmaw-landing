@@ -1,10 +1,12 @@
 import { getSiteSettings, SettingsForm } from "@/features/settings";
+import { requireAdmin } from "@/server/modules/auth";
 
 export const metadata = {
   title: "Pengaturan Website | Mawmaw Admin",
 };
 
 export default async function SettingsPage() {
+  await requireAdmin();
   const settings = await getSiteSettings();
 
   return (

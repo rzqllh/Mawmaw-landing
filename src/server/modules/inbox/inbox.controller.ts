@@ -1,11 +1,11 @@
-import { requireAuth } from "@/server/modules/auth";
+import { requireAdmin } from "@/server/modules/auth";
 import { entityIdSchema, inboxLimitSchema, inboxStatusSchema } from "@/shared/content";
 import * as service from "./inbox.service";
 import { revalidatePath } from "next/cache";
 import type { ContactStatus } from "@/shared/db-types";
 
 export async function getSubmissions(limit = 100) {
-  await requireAuth();
+  await requireAdmin();
 
   const safe = inboxLimitSchema.safeParse(limit);
   if (!safe.success) throw new Error("Invalid inbox limit");
@@ -13,14 +13,14 @@ export async function getSubmissions(limit = 100) {
 }
 
 export async function getSubmission(id: string) {
-  await requireAuth();
+  await requireAdmin();
 
   if (!entityIdSchema.safeParse(id).success) return null;
   return service.read(id);
 }
 
 export async function updateSubmissionStatus(id: string, status: ContactStatus) {
-  await requireAuth();
+  await requireAdmin();
 
   try {
     if (!entityIdSchema.safeParse(id).success || !inboxStatusSchema.safeParse(status).success) throw new Error("Invalid input");
@@ -36,7 +36,7 @@ export async function updateSubmissionStatus(id: string, status: ContactStatus) 
 }
 
 export async function deleteSubmission(id: string) {
-  await requireAuth();
+  await requireAdmin();
 
   try {
     if (!entityIdSchema.safeParse(id).success) throw new Error("Invalid input");

@@ -1,9 +1,9 @@
-import { revalidatePath } from "next/cache";
-import { currentUser } from "@/server/modules/auth";
+import { revalidatePath, updateTag } from "next/cache";
+import { currentAdmin } from "@/server/modules/auth";
 import { settingsSchema } from "./settings.schema";
 import { saveSettings } from "./settings.service";
 export async function updateSiteSettings(formData: FormData) {
-  const user = await currentUser();
+  const user = await currentAdmin();
   if (!user) return {error:"Unauthorized"};
   if (!(formData instanceof FormData)) return {error:"Data tidak valid"};
 
@@ -56,6 +56,7 @@ export async function updateSiteSettings(formData: FormData) {
   try {
     await saveSettings(parsed.data);
 
+    updateTag("site-settings");
     revalidatePath("/", "layout");
     return { success: true };
   } catch (error: unknown) {
