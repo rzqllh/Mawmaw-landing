@@ -1,4 +1,3 @@
-import { createWhatsappLink } from "../lib/whatsapp.ts";
 import type { IconName } from "../lib/icons.ts";
 
 export type SiteConfig = {
@@ -113,47 +112,29 @@ export type ContactFormInput = {
 export const siteConfig: SiteConfig = {
   name: "Mawmaw Interior",
   url: "https://mawmaw-interior.vercel.app",
-  description:
-    "Mawmaw Interior adalah studio desain interior yang membantu menciptakan ruang hangat, fungsional, dan elegan untuk rumah maupun tempat usaha.",
-  email: "hrizqullah484@gmail.com",
-  phone: "+6281294232755",
-  address: "Jakarta Selatan, Indonesia",
-  socials: {
-    instagram: "https://www.instagram.com/mawmawinterior/",
-    pinterest: "",
-    behance: "",
-    email: "mailto:hrizqullah484@gmail.com",
-  },
+  description: "Mawmaw Interior merancang tata letak, furnitur, dan material untuk hunian dan ruang usaha.",
+  email: "",
+  socials: {},
 };
 
 export const navItems: NavItem[] = [
-  { label: "Tentang", href: "#tentang" },
   { label: "Layanan", href: "#layanan" },
-  { label: "Proyek", href: "#proyek" },
+  { label: "Desainer", href: "#tentang" },
+  { label: "Portofolio", href: "#proyek" },
   { label: "Artikel", href: "#artikel" },
-  { label: "Kontak", href: "#kontak" },
+  { label: "Konsultasi", href: "#kontak" },
 ];
 
 export const heroContent: HeroContent = {
-  title: "Ruang yang mengerti cara Anda hidup.",
-  description:
-    "Desain interior yang personal, fungsional, dan mencerminkan siapa Anda.",
-  primaryCta: {
-    label: "Ceritakan Proyek Anda",
-    href: createWhatsappLink(
-      siteConfig.phone ?? "",
-      "Halo Mawmaw Interior, saya ingin konsultasi desain interior."
-    ),
-  },
-  secondaryCta: {
-    label: "Lihat Portfolio",
-    href: "#proyek",
-  },
+  title: "Desain interior untuk hunian dan ruang usaha",
+  description: "Kami merancang tata letak, furnitur, dan pilihan material sesuai kegiatan Anda sehari-hari.",
+  primaryCta: { label: "Diskusikan kebutuhan ruang", href: "/#kontak" },
+  secondaryCta: { label: "Lihat layanan", href: "/#layanan" },
   image: {
-    src: "https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&w=2400&q=85",
-    alt: "Ruang keluarga hangat dengan sofa lembut, kayu alami, dan pencahayaan sore.",
-    width: 2400,
-    height: 1600,
+    src: "/images/portfolio/kitchen.webp",
+    alt: "Foto ilustrasi dapur dengan kabinet kayu dan meja pulau.",
+    width: 1400,
+    height: 933,
   },
   statCards: [
     {

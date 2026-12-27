@@ -6,10 +6,10 @@ export default function PublicError({
   reset: () => void;
 }) {
   return (
-    <section className="section-container flex min-h-dvh items-center py-32">
+    <section className="section-container flex min-h-[55dvh] items-center py-16">
       <div className="max-w-xl border-y border-forest-900/15 py-12">
         <p className="section-eyebrow">Terjadi kendala</p>
-        <h1 className="font-serif text-4xl text-forest-900 md:text-6xl">
+        <h1 className="display-title">
           Halaman belum dapat dimuat.
         </h1>
         <p className="mt-5 leading-7 text-text-secondary">

@@ -1,14 +1,13 @@
+import { siteConfig } from "@/data/public-content";
 import { ArticleCard, ReadingProgressBar, ArticleShare, getArticleBySlug, getRelatedArticles, getPublishedArticles } from "@/features/articles";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
+import Image from "next/image";
 import { ArrowRight, CaretLeft } from "@phosphor-icons/react/dist/ssr";
-
-import { isIllustrativeImage } from "@/shared/content/media-url";
+import { PhotoCredit } from "@/components/ui/photo-credit";
 import { MarkdownContent } from "@/components/ui/markdown-content";
-import { Button } from "@/components/ui/button";
-import { BlurImage } from "@/components/ui/blur-image";
 import { formatDate } from "@/lib/utils";
 
 type ArticlePageProps = {
@@ -35,6 +34,7 @@ export async function generateMetadata({
   if (!article) {
     return {
       title: "Artikel Tidak Ditemukan",
+      robots: { index: false, follow: false },
     };
   }
 
@@ -76,92 +76,49 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
     notFound();
   }
 
-  const relatedArticles = await getRelatedArticles(article.slug,article.category);
+  const related = await getRelatedArticles(article.slug, article.category);
+  const cover = article.coverImage;
 
   return (
-    <>
+    <div className="section-container detail-page">
       <ReadingProgressBar />
       <article id="article-reading-content">
-        <header className="section-container pt-32 md:pt-40">
-          <Button asChild variant="ghost" size="sm" className="mb-8">
-            <Link href="/articles">
-              <CaretLeft aria-hidden className="h-4 w-4" />
-              Kembali
-            </Link>
-          </Button>
-          <div className="max-w-4xl">
-            <p className="text-sm font-semibold uppercase text-gold-700">
-              {article.category} · {formatDate(article.publishedAt)}
-            </p>
-            <ViewTransition name={`article-title-${article.slug}`} default="none" share="editorial-morph">
-              <h1 className="mt-5 font-serif text-[clamp(3rem,7vw,7rem)] leading-[0.9] text-forest-900 text-balance">
-                {article.title}
-              </h1>
+        <header>
+          <Link href="/articles" className="studio-inline"><CaretLeft aria-hidden size={16} />Semua artikel</Link>
+          <p className="entry-meta">{article.category} · <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time></p>
+          <h1 className="display-title">{article.title}</h1>
+          <p className="catalog-description">{article.excerpt}</p>
+          <figure className="detail-cover">
+            <ViewTransition name={"article-cover-" + article.slug} default="none" share="editorial-morph">
+              <div className="studio-image">
+                <Image src={cover.src} alt={cover.alt} fill preload
+                  sizes="(min-width: 1376px) 1250px, 90vw" className="object-cover"
+                  placeholder={cover.blurDataURL ? "blur" : "empty"} blurDataURL={cover.blurDataURL} />
+              </div>
             </ViewTransition>
-            <p className="mt-6 max-w-2xl text-base leading-8 text-text-secondary md:text-lg">
-              {article.excerpt}
-            </p>
-          </div>
-          <div className="relative mt-10 aspect-[16/9] overflow-hidden rounded-2xl bg-background-muted shadow-soft">
-            <ViewTransition name={`article-cover-${article.slug}`} default="none" share="editorial-morph">
-              <BlurImage
-                src={article.coverImage.src}
-                alt={article.coverImage.alt}
-                blurDataURL={article.coverImage.blurDataURL}
-                fill
-                priority
-                sizes="100vw"
-                className="object-cover"
-                containerClassName="absolute inset-0"
-              />
-            </ViewTransition>
-          </div>
-          {isIllustrativeImage(article.coverImage) && <p className="mt-3 text-sm text-text-secondary">Foto ilustrasi. {article.coverImage.attribution ? <>Foto oleh <a className="underline underline-offset-4" href={article.coverImage.attribution.sourceUrl} target="_blank" rel="noreferrer">{article.coverImage.attribution.photographer} di Unsplash</a>.</> : "Kredit fotografer belum tercatat."}</p>}
+            <figcaption><PhotoCredit image={cover} /></figcaption>
+          </figure>
         </header>
-
-        <section className="section-container py-16 md:py-24">
-          <div className="mx-auto max-w-3xl">
-            {article.content.length ? <MarkdownContent content={article.content} title={article.title} variant="article" /> : <p role="status" className="text-text-secondary">Isi artikel belum tersedia.</p>}
-            <div className="mt-16 border-t border-forest-900/10 pt-8">
-              <ArticleShare title={article.title} />
-            </div>
+        <div className="studio-band mx-auto max-w-[66ch]">
+          {article.content.length ? <MarkdownContent content={article.content} title={article.title} />
+            : <p role="status">Isi artikel belum tersedia.</p>}
+          <div className="studio-ruled mt-8 pt-6">
+            <ArticleShare title={article.title} publicUrl={siteConfig.url + "/articles/" + article.slug} />
+          </div>
+        </div>
+      </article>
+      {related.length > 0 && (
+        <section className="studio-band studio-ruled">
+          <h2 className="studio-title mb-8">Artikel terkait</h2>
+          <div className="entry-grid">
+            {related.map(item => <ArticleCard key={item.id} article={item} />)}
           </div>
         </section>
-      </article>
-
-      <section className="bg-background-muted">
-        <div className="section-container py-16 md:py-24">
-          <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div>
-              <p className="text-sm font-semibold uppercase text-gold-700">
-                Bacaan Terkait
-              </p>
-              <h2 className="mt-4 font-serif text-4xl leading-none text-forest-900 md:text-6xl">
-                {relatedArticles.length ? "Wawasan lain untuk ruang Anda." : "Diskusikan kebutuhan ruang Anda."}
-              </h2>
-            </div>
-            <Button asChild variant="secondary">
-              <Link href="/#kontak">
-                Tanyakan Kebutuhan Ruang
-              </Link>
-            </Button>
-          </div>
-          {relatedArticles.length ? (
-            <div className="grid gap-5 md:grid-cols-3">
-              {relatedArticles.map((item) => (
-                <ArticleCard key={item.id} article={item} />
-              ))}
-            </div>
-          ) : (
-            <Button asChild variant="secondary">
-              <Link href="/articles" className="group">
-                Semua Artikel
-                <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </Link>
-            </Button>
-          )}
-        </div>
-      </section>
-    </>
+      )}
+      <div className="detail-actions studio-ruled">
+        <Link className="studio-inline" href="/articles">Semua artikel</Link>
+        <Link className="studio-action" href="/#kontak">Diskusikan kebutuhan ruang <ArrowRight aria-hidden size={18} /></Link>
+      </div>
+    </div>
   );
 }

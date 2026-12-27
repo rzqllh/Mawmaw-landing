@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useWizardStore } from "../../stores/use-wizard-store";
 import { submitWizardContactForm } from "../../api/contact-actions";
-import { createWizardWhatsappHref, wizardContactFormSchema } from "@/shared/contact";
+import { wizardContactFormSchema } from "@/shared/contact";
 import { WizardProgress } from "./WizardProgress";
 import { WizardStep1Service } from "./WizardStep1Service";
 import { WizardStep2Space } from "./WizardStep2Space";
@@ -15,10 +15,7 @@ import { WizardStep4Budget } from "./WizardStep4Budget";
 import { WizardStep5Timeline } from "./WizardStep5Timeline";
 import { WizardStep6Location } from "./WizardStep6Location";
 import { WizardStep7Summary } from "./WizardStep7Summary";
-import { normalizeStudioPhone } from "@/lib/whatsapp";
-import type { SiteSetting } from "@/shared/db-types";
-
-export function WizardForm({ settings }: { settings: SiteSetting }) {
+export function WizardForm() {
   const { step, data, reset, setStep } = useWizardStore();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [completed, setCompleted] = useState<{whatsappHref: string | null} | null>(null);
@@ -65,11 +62,7 @@ export function WizardForm({ settings }: { settings: SiteSetting }) {
         setSubmissionError(response.error || "Detail proyek belum tersimpan. Coba lagi.");
         return;
       }
-      const phone = normalizeStudioPhone(settings.phone);
-      const whatsappHref = phone
-        ? createWizardWhatsappHref(result.data, phone)
-        : null;
-      setCompleted({ whatsappHref });
+      setCompleted({ whatsappHref: "whatsappHref" in response ? response.whatsappHref ?? null : null });
       reset();
     } catch {
       setSubmissionError("Detail proyek belum tersimpan. Coba lagi.");
@@ -85,7 +78,7 @@ export function WizardForm({ settings }: { settings: SiteSetting }) {
         <div className="space-y-4 rounded-xl border border-white/20 p-5 sm:p-7">
           <CheckCircle aria-hidden="true" className="size-9 text-gold-300" weight="regular" />
           <h2 tabIndex={-1} className="font-serif text-2xl text-white">Detail proyek tersimpan</h2>
-          <p role="status" className="text-sm leading-relaxed text-text-inverse/85">Tim kami akan menghubungi Anda. Jika ingin, lanjutkan percakapan melalui WhatsApp; pesan tidak terkirim otomatis.</p>
+          <p role="status" className="text-sm leading-relaxed text-text-inverse/85">Permintaan konsultasi Anda telah diterima. {completed.whatsappHref ? "Jika ingin, lanjutkan melalui WhatsApp. Pesan tidak terkirim otomatis." : "Studio dapat menindaklanjuti menggunakan kontak yang Anda berikan."}</p>
           <div className="flex flex-wrap gap-3">
             {completed.whatsappHref && (
               <Button asChild variant="gold">

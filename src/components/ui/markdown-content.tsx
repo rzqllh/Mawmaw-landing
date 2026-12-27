@@ -1,4 +1,5 @@
 import React from "react";
+import { PhotoCredit } from "./photo-credit";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { cn } from "@/lib/utils";
@@ -55,9 +56,10 @@ export function MarkdownContent({ content, title, className, variant = "article"
           img: (props) => {
             const elementProps = withoutMarkdownNode(props);
             return (
-              <span className="my-10 block overflow-hidden rounded-2xl shadow-card bg-background-muted">
+              <span className="my-10 block overflow-hidden bg-background-muted">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className="w-full h-auto object-cover m-0" {...elementProps} alt={elementProps.alt || ""} />
+                <img loading="lazy" className="w-full h-auto object-cover m-0" {...elementProps} alt={elementProps.alt || ""} />
+                {typeof elementProps.src === "string" && <PhotoCredit image={{src:elementProps.src}} />}
                 {elementProps.alt && (
                   <span className="block p-4 text-center text-sm italic text-text-muted">
                     {elementProps.alt}

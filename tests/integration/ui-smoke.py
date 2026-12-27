@@ -39,7 +39,7 @@ def protect_external(context):
 
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
-    for width, height in [(390, 844), (768, 1024), (1440, 900)]:
+    for width, height in ([(320, 740), (390, 844), (768, 1024), (1440, 900)] if variant == "candidate" else [(390, 844), (768, 1024), (1440, 900)]):
         ctx = browser.new_context(viewport={"width": width, "height": height},
                                   reduced_motion="reduce")
         protect_external(ctx)
@@ -173,7 +173,7 @@ with sync_playwright() as p:
             else:
                 assert duration.startswith("0.22s"), duration
             motion_page.goto(origin + "/projects/ui-fixture-project", wait_until="domcontentloaded", timeout=120000)
-            gallery = motion_page.get_by_role("button", name="Buka gambar dalam tampilan penuh").first
+            gallery = motion_page.get_by_role("button", name=re.compile("Buka gambar dalam tampilan penuh")).first
             gallery.click()
             dialog = motion_page.get_by_role("dialog", name="Galeri gambar")
             dialog.wait_for()
@@ -183,9 +183,9 @@ with sync_playwright() as p:
             motion_page.wait_for_function("(el) => el.getAttribute('aria-current') === 'true'", arg=active_thumbnail.element_handle())
             motion_page.screenshot(path=str(out / f"candidate-motion-{reduced}-gallery.png"), caret="initial")
             dialog.get_by_role("button", name="Gambar berikutnya").click()
-            dialog.get_by_text("Foto ilustrasi · Kredit fotografer belum tercatat",exact=True).wait_for(state="visible")
+            dialog.get_by_role("link",name=re.compile("Clay Banks di Unsplash")).wait_for(state="visible")
             dialog.get_by_role("button", name="Gambar berikutnya").click()
-            credit = dialog.get_by_role("link",name="Pyx Photography di Unsplash")
+            credit = dialog.get_by_role("link",name=re.compile("Pyx Photography di Unsplash"))
             credit.wait_for(state="visible")
             assert credit.get_attribute("href") == "https://unsplash.com/photos/a-conference-room-with-a-table-and-chairs-M3rcCL17_1w"
             motion_page.screenshot(path=str(out / f"candidate-motion-{reduced}-gallery-credit.png"), caret="initial")
@@ -276,19 +276,14 @@ with sync_playwright() as p:
             assert metrics(page)["pageWidth"] <= 391, route
             page.screenshot(path=str(out / ("candidate-" + route.strip("/").replace("/","-") + ".png")), caret="initial")
             record(route, http=response.status)
+        # Imported references are intentionally private drafts, not a fabricated public portfolio.
+        sitemap = page.request.get(origin+"/sitemap.xml").text()
         for slug in ["modern-industrial-office","modern-scandinavian-kitchen-set","natural-industrial-bedroom","space-center","klinik-kelapa-dua","rumah-jagakarsa"]:
             response = page.goto(origin+"/projects/"+slug, wait_until="domcontentloaded")
-            assert response and response.ok
-            credit = page.get_by_text("Foto ilustrasi, bukan dokumentasi proyek.", exact=False)
-            credit.wait_for(state="visible", timeout=60000)
-            assert credit.is_visible()
-            cover = page.locator("header img").last
-            cover.scroll_into_view_if_needed()
-            page.wait_for_function("(img)=>img.complete && img.naturalWidth>0",arg=cover.element_handle())
-            assert page.get_by_text("Konsep desain", exact=False).first.is_visible()
-            assert page.locator("a[href^='https://unsplash.com/photos/']").count() == 1
-            page.screenshot(path=str(out / f"{variant}-portfolio-{slug}.png"), caret="initial")
-        record("portfolio-reference", concepts=6, visibleCredits=True)
+            assert response and response.status == 404, (slug, response.status)
+            page.get_by_role("heading",name="Ruang ini belum tersedia.").wait_for(timeout=30000)
+            assert slug not in sitemap
+        record("portfolio-reference", concepts=6, privateDrafts=True, sitemapExcluded=True)
         page.goto(origin+"/projects/ui-fixture-not-present", wait_until="domcontentloaded")
         page.get_by_role("heading",name="Ruang ini belum tersedia.").wait_for(timeout=30000)
         page.goto(origin+"/admin", wait_until="domcontentloaded")

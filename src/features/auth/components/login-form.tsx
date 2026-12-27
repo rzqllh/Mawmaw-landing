@@ -6,6 +6,7 @@ import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import Image from "next/image";
+import { PhotoCredit } from "@/components/ui/photo-credit";
 
 const initialState = {
   error: "",
@@ -24,7 +25,7 @@ export default function LoginPage() {
   );
 
   return (
-    <div className="flex min-h-dvh bg-background">
+    <main className="flex min-h-dvh bg-background">
 
       {/* Left Column - Form */}
       <div className="flex w-full flex-col px-5 py-6 sm:px-12 lg:w-[42%] lg:px-16">
@@ -53,16 +54,16 @@ export default function LoginPage() {
                   id="email"
                   name="email"
                   type="email"
-                  placeholder="admin@mawmaw.com"
+                  placeholder="Alamat email"
                   required
                   autoComplete="email"
-                  className="w-full min-h-12 rounded-xl bg-forest-900/5 border border-transparent px-4 py-3 text-sm text-forest-900 placeholder:text-forest-900/55 transition-all hover:bg-forest-900/10 focus:bg-white focus:border-gold-700 focus:ring-4 focus:ring-gold-500/15 focus:outline-none"
+                  className="w-full min-h-12 rounded-md bg-surface border border-forest-900/15 px-4 py-3 text-sm text-forest-900 placeholder:text-forest-900/55 transition-all hover:bg-forest-900/10 focus:bg-white focus:border-gold-700 focus:ring-4 focus:ring-gold-500/15 focus:outline-none"
                 />
               </div>
 
               <div className="relative">
                 <label htmlFor="password" className="mb-2 block text-sm font-medium text-text-secondary">
-                  Password
+                  Kata sandi
                 </label>
                 <input
                   id="password"
@@ -71,7 +72,7 @@ export default function LoginPage() {
                   placeholder="••••••••"
                   required
                   autoComplete="current-password"
-                  className="w-full min-h-12 rounded-xl bg-forest-900/5 border border-transparent px-4 py-3 text-sm text-forest-900 placeholder:text-forest-900/55 transition-all hover:bg-forest-900/10 focus:bg-white focus:border-gold-700 focus:ring-4 focus:ring-gold-500/15 focus:outline-none"
+                  className="w-full min-h-12 rounded-md bg-surface border border-forest-900/15 px-4 py-3 text-sm text-forest-900 placeholder:text-forest-900/55 transition-all hover:bg-forest-900/10 focus:bg-white focus:border-gold-700 focus:ring-4 focus:ring-gold-500/15 focus:outline-none"
                 />
               </div>
             </div>
@@ -103,18 +104,20 @@ export default function LoginPage() {
         <div className="relative w-full overflow-hidden rounded-xl bg-forest-900">
           {/* Beautiful Interior Image */}
           <Image
-            src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&q=80&w=2000"
+            src="/images/portfolio/office.webp"
             alt=""
             fill
             className="object-cover"
             sizes="58vw"
           />
 
-          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-forest-950/65 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 bg-forest-950/90 p-4 text-xs text-white [&_.photo-credit]:text-white">
+            <PhotoCredit image={{ src: "/images/portfolio/office.webp" }} />
+          </div>
 
         </div>
       </div>
 
-    </div>
+    </main>
   );
 }

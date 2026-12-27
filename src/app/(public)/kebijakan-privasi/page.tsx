@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/layout/page-hero";
 import { Reveal } from "@/components/motion/reveal";
-import { getSiteSettings } from "@/features/settings";
 import { siteConfig } from "@/data/public-content";
 
 export const metadata: Metadata = {
@@ -12,8 +11,6 @@ export const metadata: Metadata = {
 };
 
 export default async function PrivacyPolicyPage() {
-  const settings = await getSiteSettings();
-  const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(settings.email) ? settings.email : null;
   return (
     <>
       <PageHero
@@ -22,7 +19,7 @@ export default async function PrivacyPolicyPage() {
         description="Cara informasi konsultasi digunakan dan bagaimana Anda dapat menghubungi kami mengenai data Anda."
       />
 
-      <section className="section-container section-y max-w-4xl">
+      <section className="section-container catalog-results max-w-4xl">
         <div className="space-y-12 font-sans text-forest-900/80 leading-relaxed">
           <Reveal>
             <div className="space-y-4">
@@ -64,7 +61,7 @@ export default async function PrivacyPolicyPage() {
                 <li>Menjaga keamanan operasional website dari aktivitas mencurigakan atau pengiriman formulir otomatis (spam).</li>
               </ul>
               <p className="font-medium text-forest-900">
-                Untuk pertanyaan tentang penggunaan atau pengelolaan informasi konsultasi Anda, hubungi studio melalui kontak di bawah.
+                Untuk pertanyaan tentang penggunaan atau pengelolaan informasi konsultasi Anda, gunakan formulir konsultasi.
               </p>
             </div>
           </Reveal>
@@ -89,7 +86,7 @@ export default async function PrivacyPolicyPage() {
                 Anda dapat mengajukan permohonan salinan, pembaruan, koreksi, atau penghapusan data konsultasi Anda.
               </p>
               <p>
-                Untuk mengajukan permohonan tersebut atau menanyakan privasi, gunakan{" "}{email ? <>email{" "}<Link href={`mailto:${email}`} className="font-bold text-forest-900 underline underline-offset-4">{email}</Link></> : <Link href="/#kontak" className="font-bold text-forest-900 underline underline-offset-4">formulir konsultasi</Link>}.
+                Untuk mengajukan permohonan tersebut atau menanyakan privasi, gunakan{" "}<Link href="/#kontak" className="font-bold text-forest-900 underline underline-offset-4">formulir konsultasi</Link>.
 
               </p>
             </div>

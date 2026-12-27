@@ -29,10 +29,10 @@ export const step6Schema = z.object({
 });
 
 export const step7Schema = z.object({
-  name: z.string().min(2, "Nama terlalu pendek").max(100),
-  phone: z.string().refine((phone) => /^(?:\+?628|08)\d{7,12}$/.test(phone.trim().replace(/[ -]/g, "")), "Format nomor handphone tidak valid"),
-  email: z.string().email("Format email tidak valid").optional().or(z.literal("")),
-  notes: z.string().max(500, "Catatan terlalu panjang").optional(),
+  name: z.string().trim().min(2, "Nama terlalu pendek").max(100),
+  phone: z.string().trim().transform(phone => phone.replace(/[ -]/g, "")).refine((phone) => /^(?:\+?628|08)\d{7,12}$/.test(phone), "Format nomor handphone tidak valid"),
+  email: z.string().trim().pipe(z.union([z.email("Format email tidak valid"), z.literal("")])).optional(),
+  notes: z.string().trim().max(500, "Catatan terlalu panjang").optional(),
 });
 
 export const contactFormSchema = z.object({

@@ -1,6 +1,6 @@
+import { cache } from "react";
+import { getProjects, readCatalogSection } from "@/server/modules/catalog";
 export { getPublishedProjects, getProjects, getFeaturedProjects, getProjectBySlug, getRelatedProjects } from "@/server/modules/catalog";
 
-import { getProjects, getFeaturedProjects, readCatalogSection } from "@/server/modules/catalog";
-export const getFeaturedProjectsSection = () => readCatalogSection(getFeaturedProjects);
-
-export const getProjectsSection = () => readCatalogSection(getProjects);
+// Navigation, the home selection and the catalog must agree on visibility.
+export const getProjectsSection = cache(() => readCatalogSection(getProjects));

@@ -1,55 +1,51 @@
 "use client";
 
-import { useState } from "react";
-import { Link as LinkIcon, WhatsappLogo } from "@phosphor-icons/react";
-import { Button } from "@/components/ui/button";
+import { useRef, useState } from "react";
+import { Link as LinkIcon, WhatsappLogo } from "@phosphor-icons/react/dist/ssr";
 
-interface ArticleShareProps {
-  title: string;
-}
+export function ArticleShare({ title, publicUrl }: { title: string; publicUrl: string }) {
+  const [state, setState] = useState<"idle" | "pending" | "copied" | "manual">("idle");
+  const busy = useRef(false);
+  const [url, setUrl] = useState("");
 
-export function ArticleShare({ title }: ArticleShareProps) {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopyLink = () => {
-    if (typeof window === "undefined") return;
-    navigator.clipboard.writeText(window.location.href);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const handleWhatsAppShare = () => {
-    if (typeof window === "undefined") return;
-    const url = window.location.href;
-    const text = `Baca artikel menarik ini: ${title} - ${url}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
-  };
+  async function copyLink() {
+    if (busy.current) return;
+    busy.current = true;
+    setState("pending");
+    // Share only the public path, excluding preview query strings and anchors.
+    const articleUrl = window.location.origin + window.location.pathname;
+    try {
+      await navigator.clipboard.writeText(articleUrl);
+      setState("copied");
+    } catch {
+      setUrl(articleUrl);
+      setState("manual");
+    } finally {
+      busy.current = false;
+    }
+  }
 
   return (
-    <div className="flex flex-wrap items-center gap-4">
-      <span className="text-sm font-semibold uppercase tracking-wider text-text-muted">
-        Bagikan Artikel
-      </span>
-      <div className="flex gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          className="rounded-pill"
-          onClick={handleWhatsAppShare}
-        >
-          <WhatsappLogo className="mr-2 h-4 w-4" weight="fill" />
-          WhatsApp
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          className="rounded-pill"
-          onClick={handleCopyLink}
-        >
-          <LinkIcon className="mr-2 h-4 w-4" weight="bold" />
-          {copied ? "Tersalin!" : "Salin Tautan"}
-        </Button>
+    <section aria-label={"Bagikan artikel " + title}>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <button type="button" className="studio-inline" onClick={copyLink} disabled={state === "pending"}>
+          <LinkIcon aria-hidden size={20} />{state === "pending" ? "Menyalin…" : "Salin tautan"}
+        </button>
+        <a
+          href={`https://wa.me/?text=${encodeURIComponent(title + " " + publicUrl)}`}
+          className="studio-inline" target="_blank" rel="noopener noreferrer">
+          <WhatsappLogo aria-hidden size={20} /> WhatsApp<span className="sr-only"> (tab baru)</span>
+        </a>
+        <span role="status" className="text-sm">{state === "copied" ? "Tautan tersalin." : ""}</span>
       </div>
-    </div>
+      {state === "manual" && (
+        <div className="mt-3">
+          <p role="alert">Tautan belum tersalin. Salin alamat di bawah ini.</p>
+          <input type="text" aria-label="Tautan artikel" readOnly value={url}
+            onFocus={event => event.currentTarget.select()}
+            className="mt-3 min-h-12 w-full border border-forest-500 p-3" />
+        </div>
+      )}
+    </section>
   );
 }

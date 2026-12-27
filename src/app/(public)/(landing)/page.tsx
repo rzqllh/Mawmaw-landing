@@ -1,3 +1,4 @@
+import { editorialCopy } from "@/data/editorial-copy";
 import { getSiteSettings } from "@/features/settings";
 import { AboutSection, HeroSection } from "@/features/landing";
 import { ContactSection } from "@/features/contact";
@@ -7,17 +8,17 @@ import { ServicesSection } from "@/features/services";
 
 export default async function Home() {
   const settings = await getSiteSettings();
-
   return (
     <>
-      <div className="landing-page-shell">
-        <HeroSection settings={settings} />
-        <AboutSection />
-        <ServicesSection />
-        <FeaturedProjectsSection />
-        <FeaturedArticlesSection />
-      </div>
-      <ContactSection settings={settings} />
+      <HeroSection settings={settings} />
+      <ServicesSection settings={settings} />
+      <AboutSection settings={settings} />
+      <FeaturedProjectsSection settings={settings} />
+      <FeaturedArticlesSection settings={settings} />
+      <ContactSection
+        title={editorialCopy("contactTitle", settings.contactTitle)}
+        description={editorialCopy("contactDesc", settings.contactDesc)}
+      />
     </>
   );
 }

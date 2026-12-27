@@ -80,10 +80,12 @@ jobs:
 
       - name: Verify reference portfolio import on disposable fixture
         run: |
+          node tests/integration/verify-reference-drafts.mjs before "$RUNNER_TEMP/mawmaw-import-baseline.json"
           node --experimental-strip-types scripts/import-portfolio-reference.ts --fixture
           node --experimental-strip-types scripts/import-portfolio-reference.ts --fixture --apply
           node --experimental-strip-types scripts/import-portfolio-reference.ts --fixture --apply
           node --experimental-strip-types scripts/import-portfolio-reference.ts --fixture
+          node tests/integration/verify-reference-drafts.mjs after "$RUNNER_TEMP/mawmaw-import-baseline.json"
         env:
           MAWMAW_FIXTURE_ACK: disposable-only
           MAWMAW_FIXTURE_DATABASE_URL: postgresql://fixture:fixture@127.0.0.1:5432/mawmaw_fixture?sslmode=disable
@@ -124,6 +126,7 @@ jobs:
           done
           curl -fsS http://127.0.0.1:3300/api/health
           "$RUNNER_TEMP/mawmaw-ui-venv/bin/python" tests/integration/ui-smoke.py
+          "$RUNNER_TEMP/mawmaw-ui-venv/bin/python" tests/integration/editorial.py
 
       - name: Capture pre-refinement audit baseline using the same fixture
         if: github.event_name == 'pull_request' && github.event.pull_request.number == 2

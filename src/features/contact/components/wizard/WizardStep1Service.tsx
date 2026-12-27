@@ -5,9 +5,9 @@ import { HouseLine, Armchair, Cube, ChatCircle } from "@phosphor-icons/react";
 
 const servicesList = [
   { id: "interior-design", title: "Desain Interior", icon: HouseLine, description: "Perencanaan ruang dan konsep desain menyeluruh" },
-  { id: "custom-furniture", title: "Furnitur Custom", icon: Armchair, description: "Konsep furnitur sesuai fungsi dan ukuran ruang" },
+  { id: "custom-furniture", title: "Furnitur khusus", icon: Armchair, description: "Konsep furnitur sesuai fungsi dan ukuran ruang" },
   { id: "visualization-3d", title: "Gambar Kerja & Visualisasi 3D", icon: Cube, description: "Gambar kerja 2D dan visualisasi sebelum pelaksanaan" },
-  { id: "belum-yakin", title: "Layanan lain / belum yakin", icon: ChatCircle, description: "Ceritakan kebutuhan di catatan sebelum dikirim" },
+  { id: "belum-yakin", title: "Belum menentukan layanan", icon: ChatCircle, description: "Ceritakan kebutuhan di catatan sebelum dikirim" },
 ] as const;
 
 export function WizardStep1Service() {

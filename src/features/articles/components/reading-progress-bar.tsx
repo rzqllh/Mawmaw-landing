@@ -25,12 +25,12 @@ export function ReadingProgressBar({ className }: { className?: string }) {
 
   return (
     <div
-      className={cn("fixed top-0 left-0 right-0 h-1 z-50 bg-background-muted", className)}
+      className={cn("fixed top-0 left-0 right-0 h-0.5 z-40 bg-background-muted", className)}
       aria-hidden="true"
     >
       <div
-        className="h-full bg-gold-500 transition-[width] duration-150 ease-out"
-        style={{ width: `${progress}%` }}
+        className="h-full origin-left bg-gold-700 transition-transform duration-150 ease-out"
+        style={{ transform: `scaleX(${progress / 100})` }}
       />
     </div>
   );

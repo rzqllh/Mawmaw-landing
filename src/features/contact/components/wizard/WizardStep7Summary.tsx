@@ -38,12 +38,12 @@ export function WizardStep7Summary({
     },
     {
       step: 4,
-      label: "Budget",
+      label: "Anggaran",
       value: getWizardLabel(data.budgetRange || ""),
     },
     {
       step: 5,
-      label: "Timeline",
+      label: "Target waktu",
       value: getWizardLabel(data.timeline || ""),
     },
     {
@@ -90,7 +90,7 @@ export function WizardStep7Summary({
           Periksa detail proyek
         </h2>
         <p className="text-xs sm:text-sm font-sans text-white/70">
-          Periksa detail sebelum dikirim. Setelah tersimpan, Anda bisa lanjut ke WhatsApp.
+          Periksa detail sebelum dikirim. Jika tersedia, Anda dapat memilih untuk melanjutkan melalui WhatsApp setelah permintaan tersimpan.
         </p>
       </div>
 

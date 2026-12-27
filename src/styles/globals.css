@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./studio.css";
 @source "../../src";
 
 @theme inline {
@@ -65,7 +66,7 @@
 }
 
 :root {
-  --navbar-height: 4.75rem; /* mobile */
+  --navbar-height: 4rem; /* mobile */
   --section-pt: 4rem;       /* py-16 */
 }
 @media (min-width: 640px) {
@@ -75,7 +76,7 @@
 }
 @media (min-width: 768px) {
   :root {
-    --navbar-height: 5.5rem; /* desktop */
+    --navbar-height: 4.75rem; /* desktop */
     --section-pt: 6rem;      /* md:py-24 */
   }
 }
@@ -108,7 +109,7 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--navbar-height) + env(safe-area-inset-top, 0px) + 1.5rem);
   scrollbar-color: rgba(58, 82, 65, 0.78) rgba(244, 241, 232, 0.92);
-  scrollbar-gutter: stable;
+  scrollbar-gutter: auto;
   scrollbar-width: thin;
   text-rendering: optimizeLegibility;
   overscroll-behavior: none;
@@ -164,17 +165,7 @@ body {
   color: var(--text-primary);
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-button,
-input,
-select,
-textarea {
-  font: inherit;
-}
+/* Tailwind preflight resets links and controls inside its base layer. */
 
 :where(a, button, input, select, textarea):focus-visible {
   outline: 2px solid var(--focus-ring);
@@ -631,17 +622,6 @@ textarea {
 
 
 /* Unified landing surface */
-.landing-page-shell {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  background: var(--background);
-}
-
-.landing-page-shell::before {
-  content: none;
-}
-
 .admin-page-shell {
   position: relative;
   isolation: isolate;
@@ -948,7 +928,7 @@ button.field-dark[data-state="open"] {
 .animate-fade-in-up {
   animation: fade-in-up 0.5s ease-out forwards;
 }
-#home-hero, #kontak, footer, .glass-dark, .lightbox-backdrop {
+#kontak, footer, .glass-dark, .lightbox-backdrop {
   --focus-ring: #edd96a;
 }
 
@@ -965,7 +945,7 @@ button.field-dark[data-state="open"] {
 }
 
 .editorial-enter { animation: editorial-enter 220ms cubic-bezier(.22,1,.36,1) both; }
-.editorial-image-enter { animation: editorial-image-in 220ms ease-out both; }
+.editorial-image-enter { animation: editorial-image-in 240ms ease-out both; }
 
 .service-disclosure {
   display: grid;

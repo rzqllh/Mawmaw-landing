@@ -1,417 +1,105 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
-import Image from "next/image";
-import Link from "next/link";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { usePathname } from "next/navigation";
-import { WhatsappLogo, List, X, ArrowRight } from "@phosphor-icons/react/dist/ssr";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-
-import { navItems } from "@/data/public-content";
-import type { SiteSetting } from "@/shared/db-types";
-import { Button } from "@/components/ui/button";
-import { createStudioWhatsappHref } from "@/lib/whatsapp";
-import { ConfirmWhatsappLink } from "@/components/ui/confirm-whatsapp-link";
+import { List, X } from "@phosphor-icons/react/dist/ssr";
 import { useModalFocus } from "@/hooks/use-modal-focus";
-import { cn } from "@/lib/utils";
-import { resolveInPageHref } from "@/lib/navigation";
+import type { NavItem } from "@/data/public-content";
+import { SiteBrand } from "./site-brand";
 
-const headerEase = [0.16, 1, 0.3, 1] as const;
-
-const menuOverlayVariants = {
-  closed: {
-    opacity: 0,
-    y: -8,
-    transition: { duration: 0.14, ease: headerEase },
-  },
-  open: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.2,
-      ease: headerEase,
-      staggerChildren: 0.012,
-      delayChildren: 0,
-    },
-  },
-};
-
-const menuItemVariants = {
-  closed: {
-    opacity: 0,
-    y: 6,
-    transition: { duration: 0.2, ease: headerEase },
-  },
-  open: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.18, ease: headerEase },
-  },
-};
-
-export function SiteHeader({ settings }: { settings: SiteSetting }) {
+export function SiteHeader({ name, links }: { name: string; links: NavItem[] }) {
   const pathname = usePathname();
-  const whatsappHref = createStudioWhatsappHref(settings.phone,"Halo Mawmaw Interior, saya ingin konsultasi desain interior.");
-  const ContactLink = whatsappHref ? ConfirmWhatsappLink : Link;
-  const shouldReduceMotion = useReducedMotion();
-  const [isPastHero, setIsPastHero] = useState(false);
-  const [activeSectionHref, setActiveSectionHref] = useState<string | null>(
-    null
-  );
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const mobileMenuTriggerRef = useRef<HTMLButtonElement>(null);
-  const mobileMenuRef = useRef<HTMLDivElement>(null);
-  const mobileMenuCloseRef = useRef<HTMLButtonElement>(null);
-  const showHeaderActions = pathname !== "/" || isPastHero;
-  const activeNavHref = pathname.startsWith("/projects")
-    ? "#proyek"
-    : pathname.startsWith("/articles")
-      ? "#artikel"
-      : activeSectionHref;
-      
+  const [open, setOpen] = useState(false);
+  const [current, setCurrent] = useState("");
+  const panel = useRef<HTMLDivElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
+  useModalFocus(open, panel, () => setOpen(false), close);
 
-  const headerTransition = shouldReduceMotion
-    ? { duration: 0 }
-    : { duration: 0.22, ease: headerEase };
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const closeOnResize = () => { if (desktop.matches) setOpen(false); };
+    desktop.addEventListener("change", closeOnResize);
+    return () => desktop.removeEventListener("change", closeOnResize);
+  }, []);
 
-  const resolvedNav = useMemo(
-    () =>
-      navItems.map((item) => ({
-        ...item,
-        href: resolveInPageHref(item.href),
-      })),
-    []
-  );
-
-  function handleBrandClick(event: MouseEvent<HTMLAnchorElement>) {
+  useEffect(() => {
     if (pathname !== "/") return;
+    const sections = links.map(item => document.getElementById(item.href.slice(2)));
+    let frame = 0;
+    function update() {
+      frame = 0;
+      const section = sections.find(el => {
+        const rect = el?.getBoundingClientRect();
+        return rect && rect.top <= 130 && rect.bottom > 130;
+      });
+      setCurrent(section ? "/#" + section.id : "");
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [pathname, links]);
 
-    event.preventDefault();
-    window.scrollTo({
-      top: 0,
-      behavior: shouldReduceMotion ? "auto" : "smooth",
-    });
-    window.history.replaceState(null, "", "/");
-    setIsMobileMenuOpen(false);
-  }
-
-  function handleSectionClick(event: MouseEvent<HTMLAnchorElement>, href: string) {
-    setIsMobileMenuOpen(false);
-    if (pathname !== "/" || !href.startsWith("/#") || event.button !== 0 ||
-        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  function navigate(event: MouseEvent<HTMLAnchorElement>, href: string) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    setOpen(false);
+    if (pathname !== "/" || !href.startsWith("/#")) return;
     const section = document.getElementById(href.slice(2));
     if (!section) return;
     event.preventDefault();
     if (window.location.hash !== href.slice(1)) window.history.pushState(null, "", href);
-    // Let the mobile dialog release its scroll lock before navigating.
+    // Wait for the dialog to release its scroll lock and restore trigger focus.
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      section.scrollIntoView({ block: "start", behavior: shouldReduceMotion ? "instant" : "smooth" });
-      const heading = section.querySelector<HTMLElement>("h2");
-      if (heading) {
-        heading.setAttribute("tabindex", "-1");
-        heading.focus({ preventScroll: true });
-      }
+      section.scrollIntoView({ block: "start" });
+      section.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
     }));
   }
 
-  useModalFocus(isMobileMenuOpen, mobileMenuRef, () => setIsMobileMenuOpen(false), mobileMenuCloseRef);
-
-  useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 1024px)");
-    const closeDesktop = () => { if (desktop.matches) setIsMobileMenuOpen(false); };
-    desktop.addEventListener("change", closeDesktop);
-    return () => desktop.removeEventListener("change", closeDesktop);
-  }, []);
-
-  useEffect(() => {
-    let frame = 0;
-    const sectionIds = navItems
-      .map((item) => item.href)
-      .filter((href) => href.startsWith("#"))
-      .map((href) => href.slice(1));
-
-    const updateHeaderActions = () => {
-      frame = 0;
-      const hero = document.getElementById("home-hero");
-      setIsPastHero(hero ? hero.getBoundingClientRect().bottom <= 80 : true);
-
-      if (pathname === "/") {
-        const activeSection = sectionIds.reduce<string | null>((active, id) => {
-          const section = document.getElementById(id);
-          if (!section) return active;
-
-          const rect = section.getBoundingClientRect();
-          const isAtBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 10;
-          
-          const isActiveArea = (rect.top <= 140 && rect.bottom > 140) || 
-                               (isAtBottom && id === sectionIds[sectionIds.length - 1]);
-
-          return isActiveArea ? `#${id}` : active;
-        }, null);
-
-        setActiveSectionHref(activeSection);
-      }
-    };
-
-    const requestUpdate = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(updateHeaderActions);
-    };
-
-    requestUpdate();
-    window.addEventListener("scroll", requestUpdate, { passive: true });
-    window.addEventListener("resize", requestUpdate);
-
-    return () => {
-      window.removeEventListener("scroll", requestUpdate);
-      window.removeEventListener("resize", requestUpdate);
-      if (frame) {
-        window.cancelAnimationFrame(frame);
-      }
-    };
-  }, [pathname]);
+  const active = pathname.startsWith("/projects") ? "/#proyek"
+    : pathname.startsWith("/articles") ? "/#artikel" : pathname === "/" ? current : "";
+  const navigation = links.map(({ href, label }) => (
+    <a key={href} href={href} onClick={event => navigate(event, href)}
+      aria-current={active === href || (href === "/projects" && pathname.startsWith("/projects")) ? "location" : undefined}>
+      {label}
+    </a>
+  ));
 
   return (
-    <header className="fixed inset-x-0 top-[calc(env(safe-area-inset-top,0px)+0.75rem)] z-40 px-3 lg:top-[calc(env(safe-area-inset-top,0px)+1.25rem)]">
-      <div className="section-container px-0">
-        <motion.div
-          layout
-          data-header-state="solid" data-site-header
-          className={cn(
-            "mx-auto flex min-h-12 md:min-h-16 max-w-6xl items-center justify-between gap-2 rounded-pill px-3 py-1.5 md:py-2 transition-[box-shadow] duration-200 ease-out md:px-4",
-            "bg-surface border border-black/10 shadow-card text-forest-900"
-          )}
-          transition={headerTransition}
-        >
-          {/* LEFT: BRAND */}
-          <Link
-            href="/"
-            aria-label={`${settings.siteName} beranda`}
-            onClick={handleBrandClick}
-            className="flex min-w-0 shrink-0 items-center gap-2.5 sm:gap-3 rounded-pill pr-2 transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-500"
-          >
-            <span className="relative flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 overflow-hidden rounded-pill bg-forest-700/90 border border-white/20">
-              <Image
-                src="/brand/mawmaw-icon.png"
-                alt=""
-                fill
-                sizes="40px"
-                className="object-contain p-1.5"
-              />
-            </span>
-            <span className="truncate font-serif text-lg sm:text-xl font-semibold tracking-tight">
-              Mawmaw.
-            </span>
-          </Link>
-
-          {/* CENTER: NAV */}
-          <motion.nav
-            layout
-            aria-label="Navigasi utama"
-            className={cn(
-              "hidden flex-1 min-w-0 lg:flex items-center px-4",
-              showHeaderActions ? "justify-center" : "justify-end"
-            )}
-            transition={headerTransition}
-          >
-            <motion.ul
-              layout
-              className="flex items-center gap-1 xl:gap-2"
-              transition={headerTransition}
-            >
-              {resolvedNav.map((item) => {
-                const isActive = activeNavHref
-                  ? item.href.endsWith(activeNavHref)
-                  : false;
-
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      onClick={(event) => handleSectionClick(event, item.href)}
-                      aria-current={isActive ? "location" : undefined}
-                      className={cn(
-                        "relative inline-flex min-h-11 items-center rounded-pill px-2 py-2 md:px-3 text-[0.8rem] lg:text-sm font-semibold hover:bg-surface/75 hover:text-forest-900 whitespace-nowrap",
-                        isActive ? "text-forest-900" : "text-text-secondary"
-                      )}
-                    >
-                      {item.label}
-                      <span
-                        aria-hidden
-                        className={cn(
-                          "absolute inset-x-3 -bottom-0.5 h-[2px] origin-center rounded-t-full transition-all duration-200 ease-out",
-                          "bg-forest-900",
-                          isActive
-                            ? "scale-x-100 opacity-100"
-                            : "scale-x-0 opacity-0"
-                        )}
-                      />
-                    </Link>
-                  </li>
-                );
-              })}
-            </motion.ul>
-          </motion.nav>
-
-          {/* RIGHT: ACTIONS */}
-          <AnimatePresence initial={false} mode="popLayout">
-            {showHeaderActions ? (
-              <motion.div
-                key="header-actions"
-                data-header-actions
-                layout
-                className="hidden shrink-0 items-center gap-2 md:flex"
-                initial={
-                  shouldReduceMotion
-                    ? { opacity: 0 }
-                    : { opacity: 0, x: 8 }
-                }
-                animate={{ opacity: 1, x: 0 }}
-                exit={
-                  shouldReduceMotion
-                    ? { opacity: 0 }
-                    : { opacity: 0, x: 8 }
-                }
-                transition={headerTransition}
-              >
-                <Button asChild size="sm" variant="primary" radius="md" className="transition-all">
-                  <ContactLink href={whatsappHref || "/#kontak"} className="group">
-                    <WhatsappLogo
-                      aria-hidden
-                      className="h-4 w-4"
-                      weight="bold"
-                    />
-                    {whatsappHref ? "WhatsApp" : "Konsultasi"}
-                  </ContactLink>
-                </Button>
-              </motion.div>
-            ) : null}
-            
-            {/* MOBILE MENU TOGGLE */}
-            <motion.button
-              ref={mobileMenuTriggerRef}
-              layout
-              key="mobile-toggle"
-              onClick={() => setIsMobileMenuOpen(true)}
-              className={cn(
-                "flex items-center justify-center rounded-full p-2 lg:hidden transition-colors min-h-[44px] min-w-[44px]",
-                "text-forest-900 hover:bg-forest-900/5"
-              )}
-              aria-label="Buka menu"
-              aria-controls="mobile-navigation-dialog"
-              aria-expanded={isMobileMenuOpen}
-            >
-              <List aria-hidden="true" className="h-6 w-6" />
-            </motion.button>
-          </AnimatePresence>
-        </motion.div>
+    <header className="studio-header" data-site-header>
+      <div className="section-container flex items-center justify-between gap-4">
+        <SiteBrand name={name} />
+        <nav aria-label="Navigasi utama" className="studio-links hidden lg:flex">{navigation}</nav>
+        <button type="button" aria-label="Buka menu" aria-expanded={open} aria-haspopup="dialog"
+          aria-controls={open ? "mobile-navigation-dialog" : undefined}
+          className="studio-menu-button lg:hidden" onClick={() => setOpen(true)}>
+          <List aria-hidden size={26} />
+        </button>
       </div>
-
-      {/* Mobile navigation opens from the header; close unlocks navigation immediately. */}
-      {isMobileMenuOpen && (
-          <motion.div
-            ref={mobileMenuRef}
-            id="mobile-navigation-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="mobile-navigation-title"
-            tabIndex={-1}
-            variants={shouldReduceMotion ? undefined : menuOverlayVariants}
-            initial="closed"
-            animate="open"
-            className="fixed inset-0 z-50 flex flex-col justify-between overflow-y-auto overflow-x-hidden bg-[#0A1610]/98 backdrop-blur-3xl px-6 sm:px-8 pt-[calc(env(safe-area-inset-top,0px)+1.25rem)] pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] text-[#FDFBF7] lg:hidden"
-          >
-            <h2 id="mobile-navigation-title" className="sr-only">Menu navigasi</h2>
-
-            {/* TOP HEADER */}
-            <div className="relative z-10 flex items-center justify-between">
-              <Link
-                href="/"
-                onClick={handleBrandClick}
-                className="flex items-center gap-3 rounded-pill focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-400"
-              >
-                <span className="relative flex h-10 w-10 shrink-0 overflow-hidden rounded-pill bg-forest-700/90 border border-white/20">
-                  <Image src="/brand/mawmaw-icon.png" alt="" fill sizes="40px" className="object-contain p-1.5" />
-                </span>
-                <span className="truncate font-serif text-xl font-bold tracking-tight text-[#FDFBF7]">
-                  Mawmaw.
-                </span>
-              </Link>
-              <button
-                ref={mobileMenuCloseRef}
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-[#FDFBF7] hover:bg-white/20 hover:border-gold-400/50 transition-all active:scale-95 shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-400"
-                aria-label="Tutup menu"
-              >
-                <X aria-hidden="true" className="h-5 w-5" />
+      {open && (
+        <div id="mobile-navigation-dialog" role="dialog" aria-label="Menu navigasi" aria-modal="true"
+          ref={panel} tabIndex={-1} className="studio-menu">
+          <div className="section-container">
+            <div className="flex items-center justify-between gap-4">
+              <SiteBrand name={name} />
+              <button type="button" ref={close} aria-label="Tutup menu" className="studio-menu-button"
+                onClick={() => setOpen(false)}>
+                <X aria-hidden size={24} />
               </button>
             </div>
-
-            {/* STAGGERED NUMBERED EDITORIAL NAVIGATION */}
-            <motion.nav className="relative z-10 my-auto flex flex-col gap-4 py-8">
-              {resolvedNav.map((item, index) => {
-                const isActive = activeNavHref ? item.href.endsWith(activeNavHref) : false;
-                const itemNumber = String(index + 1).padStart(2, "0");
-                return (
-                  <motion.div key={item.href} variants={shouldReduceMotion ? undefined : menuItemVariants}>
-                    <Link
-                      href={item.href}
-                      onClick={(event) => handleSectionClick(event, item.href)}
-                      className="group flex items-baseline justify-between border-b border-white/[0.08] pb-3.5 pt-1 transition-all focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-400"
-                    >
-                      <div className="flex items-baseline gap-4">
-                        <span className="font-serif text-xs font-semibold tracking-wider text-gold-300/80">
-                          {itemNumber}
-                        </span>
-                        <span
-                          className={cn(
-                            "font-serif text-3xl sm:text-4xl font-normal tracking-tight transition-all duration-200 group-hover:translate-x-1.5 group-hover:text-gold-300",
-                            isActive ? "text-[#FDFBF7] font-medium" : "text-[#E2DCD5]/80"
-                          )}
-                        >
-                          {item.label}
-                        </span>
-                      </div>
-                      <ArrowRight
-                        className="h-4 w-4 text-white/30 transition-all duration-200 group-hover:text-gold-300 group-hover:translate-x-1"
-                        weight="bold"
-                      />
-                    </Link>
-                  </motion.div>
-                );
-              })}
-            </motion.nav>
-
-            {/* FOOTER & CTA */}
-            <motion.div
-              variants={shouldReduceMotion ? undefined : menuItemVariants}
-              className="relative z-10 flex flex-col gap-4 pt-2"
-            >
-              <div className="flex flex-col gap-0.5 border-t border-white/[0.08] pt-4">
-                <span className="text-[10px] uppercase tracking-[0.22em] text-stone-400 font-semibold">
-                  STUDIO DESAIN INTERIOR
-                </span>
-                <span className="text-xs text-[#D1C9BE] leading-relaxed">
-                  {[settings.address || "Jakarta, Indonesia", settings.email].filter(Boolean).join(" • ")}
-                </span>
-              </div>
-
-              <ContactLink
-                href={whatsappHref || "/#kontak"}
-                onClick={whatsappHref ? undefined : (event) => handleSectionClick(event, "/#kontak")}
-                className="group inline-flex w-full items-center justify-center rounded-full bg-[#13251B] hover:bg-[#1A3326] border border-white/20 hover:border-gold-400/50 text-white shadow-xl backdrop-blur-md transition-all duration-200 min-h-[50px] px-6 py-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-400 active:scale-[0.98]"
-              >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 group-hover:bg-gold-500/20 text-gold-300 transition-colors mr-3">
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" weight="bold" />
-                </span>
-                <span className="text-sm font-semibold tracking-wide text-[#FDFBF7]">
-                  Ceritakan Proyek Anda
-                </span>
-              </ContactLink>
-            </motion.div>
-          </motion.div>
-        )}
-
+            <nav aria-label="Navigasi utama" className="studio-links">{navigation}</nav>
+          </div>
+        </div>
+      )}
+      <noscript>
+        <nav className="section-container flex flex-wrap gap-x-5 py-3 text-sm lg:hidden">{navigation}</nav>
+      </noscript>
     </header>
   );
 }

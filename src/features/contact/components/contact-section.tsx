@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -19,7 +19,6 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { contactContent } from "@/data/public-content";
-import { IconGlyph } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import {
   contactFormSchema,
@@ -37,8 +36,9 @@ const defaultValues: ContactFormValues = {
   message: "",
 };
 
-export function ContactSection({ settings }: { settings: SiteSetting }) {
+export function ContactSection({ title, description }: { title: SiteSetting["contactTitle"]; description: SiteSetting["contactDesc"] }) {
   const formId = useId();
+  const pending = useRef(false);
   const [mode, setMode] = useState<"form" | "wizard">("wizard");
   const [message, setMessage] = useState<{kind:"success"|"error";text:string}|null>(null);
 
@@ -54,6 +54,8 @@ export function ContactSection({ settings }: { settings: SiteSetting }) {
   });
 
   async function onSubmit(values: ContactFormValues) {
+    if (pending.current) return;
+    pending.current = true;
     setMessage(null);
     try {
       const formData = new FormData();
@@ -66,10 +68,12 @@ export function ContactSection({ settings }: { settings: SiteSetting }) {
         setMessage({kind:"error",text:result.error || "Detail proyek belum terkirim. Coba lagi."});
         return;
       }
-      setMessage({kind:"success",text:"Detail proyek terkirim. Tim kami akan segera menghubungi Anda."});
+      setMessage({kind:"success",text:"Permintaan konsultasi tersimpan. Studio dapat menindaklanjuti melalui email Anda."});
       reset();
     } catch {
       setMessage({kind:"error",text:"Detail proyek belum terkirim. Silakan coba lagi."});
+    } finally {
+      pending.current = false;
     }
   }
 
@@ -78,55 +82,26 @@ export function ContactSection({ settings }: { settings: SiteSetting }) {
   }
 
   return (
-    <section id="kontak" className="relative py-16 sm:py-20 md:py-24 lg:py-28 bg-[#112019] text-[#FAF8F1] border-t border-forest-800/40">
-      <div className="section-container relative z-10 w-full">
-        <div className="grid items-start gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
-          <Reveal>
-            <div className="lg:sticky lg:top-[calc(var(--navbar-height)+env(safe-area-inset-top,0px)+1.5rem)]">
-              <div className="flex items-center gap-2.5 mb-2">
-                <span className="text-[0.65rem] lg:text-[0.7rem] font-bold tracking-[0.22em] uppercase text-gold-300">
-                  {contactContent.label || "KONSULTASI"}
-                </span>
-                <span className="inline-block h-px w-8 bg-gold-400/50" />
-              </div>
-
-              <h2 className="font-serif text-2xl sm:text-3xl lg:text-[2.75rem] xl:text-[3.25rem] leading-[1.1] text-text-inverse tracking-tight text-balance">
-                {settings.contactTitle}
-              </h2>
-
-              <p className="mt-2 max-w-[28rem] text-sm sm:text-base text-text-inverse/85 leading-relaxed text-pretty">
-                {settings.contactDesc}
-              </p>
-
-              <div className="mt-4 sm:mt-5 grid gap-2 sm:gap-2.5">
-                {contactContent.trustBullets.map((item) => (
-                  <div key={item.label} className="flex items-center gap-2.5">
-                    <span className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-gold-500/10 text-gold-300">
-                      <IconGlyph
-                        name={item.icon}
-                        aria-hidden
-                        className="h-3.5 w-3.5 sm:h-4 sm:w-4"
-                        weight="duotone"
-                      />
-                    </span>
-
-                    <span className="text-xs sm:text-sm font-medium text-text-inverse/90">{item.label}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </Reveal>
+    <section id="kontak" aria-labelledby="contact-title" className="studio-band studio-dark studio-ruled">
+      <div className="section-container">
+        <div className="studio-contact">
+          <div className="min-w-0">
+            <p className="studio-label">Konsultasi</p>
+            <h2 id="contact-title" tabIndex={-1} className="studio-title">{title}</h2>
+            <p className="mt-5 max-w-[38ch] leading-relaxed text-text-inverse/85">{description}</p>
+            <p className="mt-4 max-w-[46ch] text-sm leading-relaxed text-text-inverse/75">Pilih panduan jika Anda belum menentukan detail ruang, atau gunakan form langsung untuk menyampaikan kebutuhan yang sudah jelas.</p>
+          </div>
 
           <Reveal delay={0.08} className="flex flex-col justify-center">
-            <div className="mb-4 sm:mb-6 flex justify-center lg:justify-start">
-              <div className="grid w-full max-w-sm grid-cols-2 gap-1 rounded-lg border border-white/20 bg-white/[0.05] p-1" role="group" aria-label="Pilih cara mengirim detail proyek">
+            <div className="mb-4 sm:mb-6">
+              <div className="studio-mode grid w-full grid-cols-2 border-b border-white/30" role="group" aria-label="Pilih cara mengirim detail proyek">
                 <button
                   type="button"
                   onClick={() => setMode("wizard")}
                   aria-pressed={mode === "wizard"}
                   className={cn(
-                    "inline-flex min-h-11 items-center justify-center px-3 py-2 text-sm font-medium rounded-md transition-colors",
-                    mode === "wizard" ? "bg-white text-forest-900 shadow-sm" : "text-white/70 hover:text-white"
+                    "inline-flex min-h-12 items-center justify-center px-3 py-2 text-sm font-medium transition-colors",
+                    mode === "wizard" ? "bg-text-inverse text-forest-900" : "text-white/70 hover:text-white"
                   )}
                 >
                   Panduan proyek
@@ -136,8 +111,8 @@ export function ContactSection({ settings }: { settings: SiteSetting }) {
                   onClick={() => setMode("form")}
                   aria-pressed={mode === "form"}
                   className={cn(
-                    "inline-flex min-h-11 items-center justify-center px-3 py-2 text-sm font-medium rounded-md transition-colors",
-                    mode === "form" ? "bg-white text-forest-900 shadow-sm" : "text-white/70 hover:text-white"
+                    "inline-flex min-h-12 items-center justify-center px-3 py-2 text-sm font-medium transition-colors",
+                    mode === "form" ? "bg-text-inverse text-forest-900" : "text-white/70 hover:text-white"
                   )}
                 >
                   Form langsung
@@ -146,13 +121,13 @@ export function ContactSection({ settings }: { settings: SiteSetting }) {
             </div>
 
             <div hidden={mode !== "wizard"}>
-              <ContactWizard settings={settings} />
+              <ContactWizard />
               <p className="mt-3 text-xs text-text-inverse/85">Detail yang dikirim dipakai untuk konsultasi. <Link href="/kebijakan-privasi" className="underline underline-offset-2">Kebijakan privasi</Link>.</p>
             </div>
               <form hidden={mode !== "form"}
                 noValidate
-                onSubmit={handleSubmit(onSubmit, onInvalid)}
-                className="glass-dark contact-form-card editorial-enter"
+                onSubmit={(event) => { void handleSubmit(onSubmit, onInvalid)(event); }}
+                className="contact-form-card editorial-enter"
               >
               <div className="grid gap-5 md:grid-cols-2">
                 <Field
