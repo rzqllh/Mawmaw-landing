@@ -80,3 +80,14 @@ test("feature public APIs, server layers and environment parsing stay within own
   }
   assert.deepEqual(violations,[]);
 });
+
+test("protected admin pages are request-rendered even with no owner configured during build", () => {
+  const path = "src/app/admin/(protected)/layout.tsx";
+  const ast = ts.createSourceFile(path, readFileSync(path, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const exportedVariables = ast.statements.filter(ts.isVariableStatement)
+    .filter(statement => statement.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.ExportKeyword))
+    .flatMap(statement => [...statement.declarationList.declarations]);
+  const mode = exportedVariables.find(declaration => ts.isIdentifier(declaration.name) && declaration.name.text === "dynamic")?.initializer;
+  assert.ok(mode && ts.isStringLiteral(mode), "private admin layout must declare its render mode");
+  assert.equal(mode.text, "force-dynamic");
+});
