@@ -275,7 +275,8 @@
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.35;
-  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
+  /* Swap the foreground/background as a pair: interpolating both collapses contrast. */
+  transition: border-color 180ms ease;
 }
 .catalog-filters a:visited { color: var(--ink); }
 .catalog-filters a:hover { background: #e6e7df; border-color: var(--ink); }

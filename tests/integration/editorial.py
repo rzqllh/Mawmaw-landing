@@ -17,23 +17,71 @@ def open_context(browser, width, height, **options):
     context.set_default_timeout(12000)
     return context
 
+CONTRAST_METRICS = """el => {
+  const l = color => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 1;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r,g,b] = [...ctx.getImageData(0,0,1,1).data.slice(0,3)]
+      .map(x=>x/255).map(x=>x<=0.04045?x/12.92:((x+0.055)/1.055)**2.4);
+    return 0.2126*r + 0.7152*g + 0.0722*b;
+  };
+  let parent=el;
+  while(parent && getComputedStyle(parent).backgroundColor==='rgba(0, 0, 0, 0)')parent=parent.parentElement;
+  const fg=getComputedStyle(el).color,bg=getComputedStyle(parent).backgroundColor;
+  const a=l(fg),b=l(bg);
+  return {fg,bg,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+}"""
+
+
 def check_contrast(locator):
-    ratio = locator.evaluate("""el => {
-      const l = color => {
-        const ctx = document.createElement('canvas').getContext('2d');
-        ctx.fillStyle = color;
-        ctx.fillRect(0,0,1,1);
-        const [r,g,b] = ctx.getImageData(0,0,1,1).data.slice(0,3).reduce((a,x)=>[...a,x/255],[])
-          .map(x=>x<=0.04045?x/12.92:((x+0.055)/1.055)**2.4);
-        return 0.2126*r + 0.7152*g + 0.0722*b;
-      };
-      let parent=el;
-      while(parent && getComputedStyle(parent).backgroundColor==='rgba(0, 0, 0, 0)')parent=parent.parentElement;
-      const a=l(getComputedStyle(el).color),b=l(getComputedStyle(parent).backgroundColor);
-      return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+    metrics = locator.evaluate(CONTRAST_METRICS)
+    assert metrics["ratio"] >= 4.5, (locator.inner_text(), metrics)
+    return round(metrics["ratio"], 2)
+
+
+def check_selection_transition(target):
+    # A real rendered filter is cloned briefly in the fixture, away from the
+    # viewport and accessibility tree. Freeze CSS transitions at every phase:
+    # endpoint-only or screenshot timing cannot prove intermediate contrast.
+    minimum = target.evaluate("""el => {
+      const measure = (""" + CONTRAST_METRICS + """);
+      const probe = el.cloneNode(true);
+      probe.removeAttribute('aria-current');
+      probe.setAttribute('aria-hidden', 'true');
+      probe.tabIndex = -1;
+      Object.assign(probe.style, {position:'fixed',left:'-10000px',top:'0',pointerEvents:'none'});
+      el.parentElement.append(probe);
+      const samples = [];
+      const capture = (direction, fraction) => samples.push({direction, fraction, ...measure(probe)});
+      try {
+        capture('initial', 0);
+        for (const selected of [true, false]) {
+          const direction = selected ? 'select' : 'deselect';
+          if (selected) probe.setAttribute('aria-current','page');
+          else probe.removeAttribute('aria-current');
+          capture(direction, 0); // force style resolution before reading CSS transitions
+          const animations = probe.getAnimations();
+          for (const animation of animations) animation.pause();
+          for (let step=0; step<=100; step++) {
+            for (const animation of animations) {
+              animation.currentTime = Number(animation.effect.getTiming().duration) * step/100;
+            }
+            capture(direction, step/100);
+          }
+          for (const animation of animations) animation.finish();
+          capture(direction, 1);
+        }
+        return samples.reduce((a,b) => a.ratio < b.ratio ? a : b);
+      } finally {
+        probe.remove();
+      }
     }""")
-    assert ratio >= 4.5, (locator.inner_text(), ratio)
-    return round(ratio,2)
+    assert minimum["ratio"] >= 4.5, (target.inner_text(), minimum)
+    return round(minimum["ratio"], 2)
+
 
 def check_home(page):
     page.goto(origin, wait_until="domcontentloaded")
@@ -73,6 +121,7 @@ def check_catalog(page,path):
     targets = page.locator("main a[href*='?category=']")
     assert targets.count() > 0
     check_contrast(current)
+    transition_ratio = check_selection_transition(targets.first)
     current.hover()
     check_contrast(current)
     category = targets.first.inner_text()
@@ -87,7 +136,7 @@ def check_catalog(page,path):
     expect(current).to_have_text("Semua")
     page.go_forward()
     expect(current).to_have_text(category)
-    print("PASS",path,category,"contrast",ratio,"history, focus")
+    print("PASS",path,category,"contrast",ratio,"transition minimum",transition_ratio,"history, focus")
 
 def check_share(page):
     page.goto(origin+"/articles/ui-fixture-article",wait_until="domcontentloaded")
@@ -107,11 +156,14 @@ def check_share(page):
 if __name__ == "__main__":
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
-        ctx = open_context(browser,390,844,reduced_motion="reduce")
-        page=ctx.new_page()
-        check_home(page)
-        check_catalog(page, "/projects")
-        check_catalog(page, "/articles")
-        check_share(page)
-        ctx.close()
+        for motion in ("reduce", "no-preference"):
+            ctx = open_context(browser,390,844,reduced_motion=motion)
+            page=ctx.new_page()
+            if motion == "reduce":
+                check_home(page)
+            check_catalog(page, "/projects")
+            check_catalog(page, "/articles")
+            if motion == "reduce":
+                check_share(page)
+            ctx.close()
         browser.close()
