@@ -52,9 +52,9 @@ The contact pipeline enables a three-request-per-minute sliding window only when
 ## Setup validation
 
 ```bash
-npx prisma validate
-npx prisma generate
-npx prisma migrate deploy
+npm run db:contract
+# Confirm the exact target; only inspect an existing database:
+npx prisma db verify --schema-only
 # For an isolated development database only:
 npm run db:seed
 ```

@@ -1,0 +1,165 @@
+// use prisma-8
+// Printed from prisma/schema.prisma by `prisma contract print`.
+
+capabilities {
+  conn.interactiveTransactions
+  db.checkConstraint
+  db.defaultInInsert
+  db.distinctOn
+  db.forKeyShare
+  db.forNoKeyUpdate
+  db.forShare
+  db.forUpdate
+  db.fullJoin
+  db.indexNullsOrder
+  db.insertOnConflictSkip
+  db.insertOnConflictTarget
+  db.insertOnConflictWithoutTarget
+  db.jsonAgg
+  db.jsonAggWithoutTruncation
+  db.lateral
+  db.lockNowait
+  db.lockOf
+  db.lockSkipLocked
+  db.outerReferencesInDerivedTables
+  db.returning
+  db.rightJoin
+  db.scalarList
+}
+
+namespace public {
+  model Article {
+    @@rls
+    id          String                       @id @onCreate(cuid(2))
+    slug        String
+    title       String
+    excerpt     String
+    coverSrc    String
+    coverAlt    String
+    coverBlur   String?
+    category    String
+    featured    Boolean                      @default(false)
+    publishedAt DateTime(storage: timestamp)
+    content     Json(storage: jsonb)
+    status      pg.enum(ContentStatus)       @default("DRAFT")
+    createdAt   DateTime(storage: timestamp) @default(now()) @onCreate(now())
+    updatedAt   DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now())
+
+    @@index([slug], map: "Article_slug_key", unique: true)
+    @@index([status, publishedAt], map: "Article_status_publishedAt_idx")
+    @@index([featured, status], map: "Article_featured_status_idx")
+    @@index([category], map: "Article_category_idx")
+  }
+
+  model ContactSubmission {
+    @@rls
+    id            String                       @id @onCreate(cuid(2))
+    name          String
+    email         String
+    projectType   String
+    location      String
+    message       String
+    style         String?
+    estimatedArea String?
+    status        pg.enum(ContactStatus)       @default("NEW")
+    createdAt     DateTime(storage: timestamp) @default(now()) @onCreate(now())
+
+    @@index([createdAt], map: "ContactSubmission_createdAt_idx")
+    @@index([status, createdAt], map: "ContactSubmission_status_createdAt_idx")
+  }
+
+  model Project {
+    @@rls
+    id          String                       @id @onCreate(cuid(2))
+    slug        String
+    title       String
+    category    String
+    location    String
+    excerpt     String
+    description String
+    coverSrc    String
+    coverAlt    String
+    coverBlur   String?
+    gallery     Json(storage: jsonb)
+    featured    Boolean                      @default(false)
+    year        String
+    scope       String?[]?
+    sortOrder   Int                          @default(0)
+    status      pg.enum(ContentStatus)       @default("DRAFT")
+    createdAt   DateTime(storage: timestamp) @default(now()) @onCreate(now())
+    updatedAt   DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now())
+
+    @@index([slug], map: "Project_slug_key", unique: true)
+    @@index([status, sortOrder], map: "Project_status_sortOrder_idx")
+    @@index([featured, status], map: "Project_featured_status_idx")
+    @@index([createdAt], map: "Project_createdAt_idx")
+  }
+
+  model Service {
+    @@rls
+    id          String  @id @onCreate(cuid(2))
+    slug        String
+    title       String
+    description String
+    icon        String
+    imageSrc    String?
+    imageAlt    String?
+    imageBlur   String?
+    sortOrder   Int     @default(0)
+
+    @@index([slug], map: "Service_slug_key", unique: true)
+    @@index([sortOrder], map: "Service_sortOrder_idx")
+  }
+
+  model SiteSetting {
+    @@rls
+    id               String                       @id @default("global")
+    siteName         String
+    siteDescription  String
+    email            String
+    phone            String
+    address          String
+    socials          Json(storage: jsonb)
+    heroTitle        String
+    heroDescription  String
+    heroImageSrc     String
+    heroImageAlt     String
+    heroImageBlur    String?
+    heroStatCards    Json(storage: jsonb)
+    aboutLabel       String
+    aboutTitle       String
+    aboutDescription String
+    aboutImageSrc    String
+    aboutImageAlt    String
+    aboutImageBlur   String?
+    aboutBadgeTitle  String?
+    aboutBadgeDesc   String?
+    aboutValues      Json(storage: jsonb)
+    servicesLabel    String
+    servicesTitle    String
+    servicesDesc     String
+    projectsLabel    String
+    projectsTitle    String
+    projectsDesc     String
+    articlesLabel    String
+    articlesTitle    String
+    articlesDesc     String
+    contactTitle     String
+    contactDesc      String
+    footerHeadline   String
+    footerSummary    String
+    copyright        String
+    updatedAt        DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now())
+  }
+
+  native_enum ContentStatus {
+    DRAFT = "DRAFT"
+    PUBLISHED = "PUBLISHED"
+  }
+
+  native_enum ContactStatus {
+    NEW = "NEW"
+    READ = "READ"
+    RESPONDED = "RESPONDED"
+  }
+}

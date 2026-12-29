@@ -52,8 +52,10 @@ jobs:
       - name: Verify upgrade on disposable PostgreSQL 15 fixture
         run: |
           node tests/integration/prepare-prisma8-fixture.mjs
-          npx --no-install prisma db sign
-          npx --no-install prisma db migrate 2>&1 | tee /tmp/mawmaw-prisma8-migration.log
+          npx --no-install prisma db verify --schema-only
+          npx --no-install prisma db sign --no-advance-ref
+          npx --no-install prisma db verify
+          npx --no-install prisma db migrate --no-advance-ref 2>&1 | tee /tmp/mawmaw-prisma8-migration.log
           grep -F "(no operations)" /tmp/mawmaw-prisma8-migration.log
           node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/integration/prisma8-fixture.mjs
         env:

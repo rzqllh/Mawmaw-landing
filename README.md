@@ -8,7 +8,7 @@ Website portfolio dan CMS internal untuk Mawmaw Interior. Public site menampilka
 | --- | --- |
 | Web | Next.js 16 App Router, React 19, TypeScript 6 |
 | Styling | Tailwind CSS 4, custom components, CSS design tokens |
-| Database | PostgreSQL melalui Prisma 7 dan `@prisma/adapter-pg` |
+| Database | PostgreSQL melalui Prisma 8 dan `@prisma/orm-postgres` |
 | Authentication | Supabase Auth dengan cookie session server-side |
 | Forms | React Hook Form, Zod, server actions |
 | Email | Resend, opsional |
@@ -26,8 +26,9 @@ npm ci
 cp .env.example .env.local
 # PowerShell: Copy-Item .env.example .env.local
 # Isi .env.local terlebih dahulu
-npx prisma generate
-npx prisma migrate deploy
+npm run db:contract
+# Database development kosong saja; untuk DB existing ikuti docs/PRISMA8-UPGRADE.md.
+npm run db:migrate
 npm run db:seed
 npm run dev
 ```
@@ -46,6 +47,7 @@ Public site tersedia di `http://localhost:3000`. Admin login tersedia di `http:/
 | `npm run lint` | Menjalankan ESLint |
 | `npm run typecheck` | Menjalankan TypeScript tanpa emit |
 | `npm test` | Menjalankan unit test di `src/` dan integration test di `tests/` |
+| `npm run db:migrate` | Menjalankan migration graph pada database development kosong baru |
 | `npm run db:seed` | Membuat default settings/services/articles dan membersihkan enam project mock lama |
 
 ## Routes

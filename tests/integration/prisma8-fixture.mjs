@@ -1,5 +1,6 @@
 // Explicit fixture test, never executed by the regular unit runner or against a deployed DB.
 import assert from 'node:assert/strict';
+import pg from 'pg';
 import { registerHooks } from 'node:module';
 import { existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -97,6 +98,33 @@ try {
   await writeSettings({...settings,siteName:'Changed fixture site'},{instagram:'https://example.invalid'},[{label:'Fixture',value:'1'}],[{title:'Fixture',description:'Value'}]);
   assert.equal((await catalog.readSettingsRow()).siteName,'Changed fixture site');
   assert.deepEqual((await catalog.readSettingsRow()).socials,{instagram:'https://example.invalid'});
+  // A non-owner role with explicit CRUD grants must still see no rows and
+  // be unable to insert because the five application tables have no policies.
+  const rlsPool = new pg.Pool({ connectionString: supplied });
+  const rlsClient = await rlsPool.connect();
+  try {
+    await rlsClient.query('BEGIN');
+    await rlsClient.query('CREATE ROLE fixture_member NOLOGIN');
+    await rlsClient.query('GRANT USAGE ON SCHEMA public TO fixture_member');
+    for (const table of ['Project', 'Article', 'ContactSubmission', 'Service', 'SiteSetting']) {
+      await rlsClient.query(`GRANT SELECT, INSERT, UPDATE, DELETE ON public."${table}" TO fixture_member`);
+    }
+    await rlsClient.query('SET LOCAL ROLE fixture_member');
+    for (const table of ['Project', 'Article', 'ContactSubmission', 'Service', 'SiteSetting']) {
+      const result = await rlsClient.query(`SELECT count(*)::int AS count FROM public."${table}"`);
+      assert.equal(result.rows[0].count, 0, `${table} must deny non-owner SELECT`);
+      const update = await rlsClient.query(`UPDATE public."${table}" SET id=id`);
+      assert.equal(update.rowCount, 0, `${table} must deny non-owner UPDATE`);
+      const deletion = await rlsClient.query(`DELETE FROM public."${table}"`);
+      assert.equal(deletion.rowCount, 0, `${table} must deny non-owner DELETE`);
+    }
+    await assert.rejects(rlsClient.query(`INSERT INTO public."Service" (id,slug,title,description,icon,"sortOrder") VALUES ('rls-test','rls-test','Synthetic','Synthetic','House',0)`), error => error.code === '42501');
+    console.log('PASS RLS non-owner deny SELECT/UPDATE/DELETE and INSERT');
+  } finally {
+    await rlsClient.query('ROLLBACK');
+    rlsClient.release();
+    await rlsPool.end();
+  }
   await inbox.removeSubmission(submission.id);
   await services.removeService(s.id);
   await services.removeService(s2.id);

@@ -13,5 +13,12 @@ try {
   for(const dir of readdirSync(migrations,{withFileTypes:true}).filter(entry=>entry.isDirectory()).map(entry=>entry.name).sort()){
     await pool.query(readFileSync(resolve(migrations,dir,'migration.sql'),'utf8'));
   }
-  console.log('Historical Prisma7 migration files applied to disposable fixture only');
+  // Match production's fail-closed RLS state without using production data.
+  for (const table of ['Project', 'Article', 'ContactSubmission', 'Service', 'SiteSetting']) {
+    await pool.query(`ALTER TABLE public."${table}" ENABLE ROW LEVEL SECURITY`);
+  }
+  const rls = await pool.query("SELECT count(*)::int AS count FROM pg_class c JOIN pg_namespace n ON c.relnamespace=n.oid WHERE n.nspname='public' AND c.relkind='r' AND c.relrowsecurity");
+  const policies = await pool.query("SELECT count(*)::int AS count FROM pg_policies WHERE schemaname='public'");
+  if (rls.rows[0].count !== 5 || policies.rows[0].count !== 0) throw Error('Fixture RLS parity not established');
+  console.log('Historical Prisma7 migrations plus production-equivalent RLS applied to disposable fixture only');
 }finally{await pool.end()}

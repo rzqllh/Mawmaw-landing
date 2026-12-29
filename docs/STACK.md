@@ -18,8 +18,8 @@ Dokumen ini mencatat dependency dan platform yang benar-benar dipakai source saa
 | Concern | Technology | Evidence |
 | --- | --- | --- |
 | Database | PostgreSQL | `provider = "postgresql"` |
-| ORM | Prisma 7 | `prisma/schema.prisma`, `src/server/db/index.ts` |
-| Driver | `pg` + Prisma PostgreSQL adapter | `@prisma/adapter-pg` |
+| ORM | Prisma 8 | `prisma/contract.prisma`, `src/server/db/index.ts` |
+| Driver | `pg` + Prisma 8 PostgreSQL runtime | `@prisma/orm-postgres` |
 | Authentication | Supabase Auth | `src/server/integrations/supabase/` |
 | Server mutations | Next.js server actions | `src/features/*/api/` |
 | Validation | Zod 4 | contact and admin action schemas |
