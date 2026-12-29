@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { MagneticAction } from "@/components/motion/magnetic-action";
 import Image from "next/image";
 import { ArrowDownRight } from "@phosphor-icons/react/dist/ssr";
 import { PhotoCredit } from "@/components/ui/photo-credit";
@@ -12,9 +12,9 @@ export function HeroSection({ settings }: { settings: SiteSetting }) {
       <div className="studio-intro">
         <h1 id="studio-title" className="display-title">{title}</h1>
         <p>{description}</p>
-        <Link className="studio-action" href="/#kontak">
+        <MagneticAction href="/#kontak">
           Diskusikan kebutuhan ruang <ArrowDownRight aria-hidden size={20} />
-        </Link>
+        </MagneticAction>
       </div>
       <figure>
         <div className="hero-photo">

@@ -155,6 +155,19 @@
 .studio-inline:hover svg { transform: translateX(3px); }
 .studio-intro .studio-action { margin-top: clamp(1.25rem, 2vw, 2rem); }
 .studio-intro .studio-action:hover svg { transform: translate(2px, 2px); }
+.studio-magnetic-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .studio-magnetic-content {
+    transform: translate(var(--magnetic-x, 0px), var(--magnetic-y, 0px));
+    transition: transform 180ms ease-out;
+  }
+  .studio-magnetic-action:focus-visible .studio-magnetic-content { transform: none; }
+}
 .hero-photo,
 .studio-image { position: relative; overflow: hidden; background: #d9d9ce; }
 .hero-photo { aspect-ratio: 4/3; }
