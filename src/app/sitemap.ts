@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 
 import { siteConfig } from "@/data/public-content";
-import { getPublishedArticles, getPublishedProjects } from "@/lib/queries";
+import { getPublishedArticles } from "@/features/articles";
+import { getPublishedProjects } from "@/features/projects";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [projects, articles] = await Promise.all([

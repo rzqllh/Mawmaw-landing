@@ -15,7 +15,7 @@
 
 ## Server and data
 
-- Instantiate Prisma only in `src/lib/db.ts`.
+- Instantiate Prisma only in `src/server/db/index.ts`.
 - Validate trust-boundary input.
 - Require Supabase user checks before every admin mutation.
 - New project/article records default to `DRAFT`.

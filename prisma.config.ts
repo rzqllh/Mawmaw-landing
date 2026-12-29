@@ -1,13 +1,14 @@
 import { config } from "dotenv";
-config({ path: ".env.local" });
-import { defineConfig } from "prisma/config";
+import { definePrismaConfig } from "prisma/config";
+import { defineConfig } from "@prisma/orm-postgres/config";
+import { getDirectDatabaseUrl } from "./src/config/env.ts";
 
-export default defineConfig({
-  schema: "prisma/schema.prisma",
-  datasource: {
-    url: process.env.DIRECT_URL || "", // Gunakan DIRECT_URL (5432) untuk CLI (db push / migrate) menghindari pooler hang
-  },
-  migrations: {
-    path: "prisma/migrations",
-  },
+config({ path: ".env.local" });
+
+export default definePrismaConfig({
+  orm: defineConfig({
+    contract: "prisma/contract.prisma",
+    output: "src/shared/db-contract",
+    db: { connection: getDirectDatabaseUrl() },
+  }),
 });

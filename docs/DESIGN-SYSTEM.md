@@ -1,70 +1,16 @@
-# Design System
+# Design system
 
-Authoritative tokens and utilities live in `src/app/globals.css`.
+## Editorial direction
+Ruang & Material is an internal design direction, not a rebrand. The studio's public pages use an architectural editorial layout: warm paper, deep forest, restrained brass and genuine photographs. Use thin rules and content-led composition instead of generic glass cards. Keep the existing studio mark.
 
-## Brand direction
+- Paper and surfaces: #f7f6f2, #fffefa. Forest ink and dark studio bands: #112019. Brass #80622c on paper, #e0c28a on forest. Use the shared Tailwind tokens in `src/styles/globals.css` and semantic public aliases in `src/styles/studio.css`.
+- Display: Cormorant Garamond; body and interface: Plus Jakarta Sans. Natural Indonesian copy. Mobile gutters 16–20px; desktop section canvas max-width 1376px. Use 12-column 5/7 split where content allows. Hero photo is 4:3 mobile and 3:2 desktop, with a clear internal consultation action.
+- Section order: proposition, services, designer credentials, published portfolio if available, editorial articles, consultation. Portfolio and articles can be visited independently. Do not show claims, counts, customer testimonials or completed-project narratives without evidence.
+- Published, draft and unavailable catalogs are distinct. Preserve CMS owner custom text; exact generic legacy strings use the curated editorial defaults. Concepts-only headings and photo labels stay truthful. Hide unavailable contact fields and avoid displaying unverified legacy contact or stat-card copy.
+- Credits: label all known stock photos as illustrations. Keep photographer/source link when known, and never use a stock image as a designer portrait. The six PDF-derived reference projects start as private drafts. Only review and publish after approval.
+- Consultation: one internal entry, guided or direct form, explicit success/error, preserve input on failed storage. Optional WhatsApp link only after successful wizard persistence; external message is never sent automatically. Owner must verify configured studio contact number before release.
+- Motion: existing CSS and Motion. 100–180ms press/hover, 180–240ms meaningful disclosure, selection, dialog and cover transitions. No scrolljacking or hidden entrance content; honor reduced motion. No new GSAP dependency.
+- Keyboard: 44px minimum controls, strong focus indicator on both paper and forest, Escape for modal close and focus restoration. Selected filters and disclosures have non-color cues.
 
-Warm editorial interiors: cream canvas, deep forest text/surfaces, restrained gold accents, serif display type, and quiet motion. UI should feel specific to an interior studio, not like a generic dashboard template.
-
-## Typography
-
-| Role | Font |
-| --- | --- |
-| Display and editorial headings | Cormorant Garamond |
-| UI, body, forms, navigation | Plus Jakarta Sans |
-
-Fonts load through `next/font/google` in `src/app/layout.tsx` and map to `--font-cormorant` and `--font-jakarta`.
-
-## Color tokens
-
-### Foundation
-
-- Background: `#f7f6f2`
-- Muted background: `#f1efe8`
-- Surface: `#fffefa`
-- Primary text/forest 900: `#112019`
-- Secondary text: `#536357`
-- Inverse text: `#faf8f1`
-
-### Brand scales
-
-- Forest scale: 50 through 900; primary accents around 700/900.
-- Gold scale: 100 through 700; focus and restrained accent around 500.
-
-Gold is not body text on light surfaces unless contrast is verified. Placeholder and muted text must remain readable at normal-text contrast.
-
-## Spacing and layout
-
-- `--layout-max: 1376px`.
-- `.section-container` controls max width and responsive side padding.
-- Sections use content-driven height; `min-h-dvh` may establish rhythm but must not clip overflow.
-- Mobile starts at one column; grids expand at Tailwind breakpoints.
-
-## Radius and shadows
-
-Radius tokens range from 6px controls to 40px large surfaces plus pill. Shadows are limited to `shadow-card`, `shadow-soft`, and functional navigation depth. Avoid stacking glass, glow, gradient, and heavy shadow on the same surface.
-
-## Motion
-
-- Motion supports hierarchy and feedback, not decoration.
-- `Reveal` handles entry transitions.
-- Hero parallax respects `prefers-reduced-motion`.
-- Global reduced-motion rules collapse animation and transition duration.
-- Hover image scale remains restrained through `--scale-img-hover`.
-
-## Interaction
-
-- Minimum practical tap target: 44px.
-- Global `focus-visible` outline uses gold focus token.
-- Selected wizard choices expose `aria-pressed`.
-- Modal navigation and lightbox use dialog semantics, focus management, and Escape.
-- Loading, empty, error, validation, success, and disabled states are required where relevant.
-
-## Antislop limits
-
-- No fabricated metrics, testimonials, client names, awards, or project stories.
-- No decorative status dots or badges without meaning.
-- Use glass/transparency only for functional overlays or navigation depth.
-- CTA text describes the next action.
-- Avoid vague quality claims when a concrete service detail is available.
-- Short marketing copy should not use em dashes as rhythm decoration.
+## Admin boundary
+Admin login retains its current auth contract and uses a local credited studio illustration. Protected routes and database behavior are unchanged. Owner approval of admin authorization remains a separate release gate.

@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { getAdminOverview } from "@/server/modules/dashboard";
 import Link from "next/link";
 import {
   FolderOpen,
@@ -12,33 +12,7 @@ import { formatDate } from "@/lib/utils";
 
 export default async function AdminIndexPage() {
   const [totalProjects, totalArticles, totalInbox, recentProjects, recentArticles] =
-    await Promise.all([
-      db.project.count(),
-      db.article.count(),
-      db.contactSubmission.count({ where: { status: "NEW" } }),
-      db.project.findMany({
-        orderBy: { updatedAt: "desc" },
-        take: 3,
-        select: {
-          id: true,
-          title: true,
-          category: true,
-          updatedAt: true,
-          slug: true,
-        },
-      }),
-      db.article.findMany({
-        orderBy: { updatedAt: "desc" },
-        take: 3,
-        select: {
-          id: true,
-          title: true,
-          category: true,
-          updatedAt: true,
-          slug: true,
-        },
-      }),
-    ]);
+    await getAdminOverview();
 
   const recentItems = [
     ...recentProjects.map((p) => ({
@@ -74,7 +48,7 @@ export default async function AdminIndexPage() {
 
       {/* Quick Stats & Shortcuts */}
       <div>
-        <h2 className="text-[10px] font-bold text-forest-900/40 uppercase tracking-widest mb-4">
+        <h2 className="text-[10px] font-bold text-text-muted uppercase tracking-widest mb-4">
           Ringkasan Konten
         </h2>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -86,7 +60,7 @@ export default async function AdminIndexPage() {
               <div className="w-10 h-10 rounded-xl bg-forest-50 text-forest-900 flex items-center justify-center">
                 <FolderOpen weight="duotone" className="w-5 h-5" />
               </div>
-              <span className="text-sm font-bold text-forest-900/40 group-hover:text-forest-900/60 transition-colors">
+              <span className="text-sm font-bold text-text-muted group-hover:text-text-secondary transition-colors">
                 Kelola →
               </span>
             </div>
@@ -104,7 +78,7 @@ export default async function AdminIndexPage() {
               <div className="w-10 h-10 rounded-xl bg-forest-50 text-forest-900 flex items-center justify-center">
                 <Article weight="duotone" className="w-5 h-5" />
               </div>
-              <span className="text-sm font-bold text-forest-900/40 group-hover:text-forest-900/60 transition-colors">
+              <span className="text-sm font-bold text-text-muted group-hover:text-text-secondary transition-colors">
                 Kelola →
               </span>
             </div>
@@ -122,14 +96,14 @@ export default async function AdminIndexPage() {
               <div className="w-10 h-10 rounded-xl bg-forest-50 text-forest-900 flex items-center justify-center">
                 <Envelope weight="duotone" className="w-5 h-5" />
               </div>
-              <span className="text-sm font-bold text-forest-900/40 group-hover:text-forest-900/60 transition-colors">
+              <span className="text-sm font-bold text-text-muted group-hover:text-text-secondary transition-colors">
                 Buka →
               </span>
             </div>
             <h2 className="text-lg font-bold text-forest-900">Inbox</h2>
             <p className="text-3xl font-serif mt-2 text-forest-900">
               {totalInbox}
-              <span className="text-sm font-sans font-normal text-forest-900/40 ml-1">baru</span>
+              <span className="text-sm font-sans font-normal text-text-muted ml-1">baru</span>
             </p>
           </Link>
 
@@ -141,7 +115,7 @@ export default async function AdminIndexPage() {
               <div className="w-10 h-10 rounded-xl bg-gold-100/40 text-gold-700 flex items-center justify-center">
                 <Gear weight="duotone" className="w-5 h-5" />
               </div>
-              <span className="text-sm font-bold text-forest-900/40 group-hover:text-forest-900/60 transition-colors">
+              <span className="text-sm font-bold text-text-muted group-hover:text-text-secondary transition-colors">
                 Buka →
               </span>
             </div>
@@ -158,7 +132,7 @@ export default async function AdminIndexPage() {
       {/* Recently Updated Content */}
       {recentItems.length > 0 && (
         <div className="pt-6 border-t border-forest-900/10">
-          <h2 className="text-[10px] font-bold text-forest-900/40 uppercase tracking-widest mb-4">
+          <h2 className="text-[10px] font-bold text-text-muted uppercase tracking-widest mb-4">
             Terakhir Diperbarui
           </h2>
           <div className="admin-solid-surface divide-y divide-forest-900/8 overflow-hidden">
@@ -179,20 +153,20 @@ export default async function AdminIndexPage() {
                   <p className="text-sm font-bold text-forest-900 truncate group-hover:text-gold-700 transition-colors">
                     {item.title}
                   </p>
-                  <p className="text-xs text-forest-900/50 mt-0.5 flex items-center gap-2">
+                  <p className="text-xs text-text-muted mt-0.5 flex items-center gap-2">
                     <span className="px-1.5 py-0.5 bg-forest-900/5 rounded text-[10px] font-bold uppercase tracking-wider">
                       {item.type}
                     </span>
                     <span>{item.category}</span>
                   </p>
                 </div>
-                <div className="text-xs text-forest-900/40 flex items-center gap-1.5 shrink-0">
+                <div className="text-xs text-text-muted flex items-center gap-1.5 shrink-0">
                   <Clock weight="regular" className="w-3.5 h-3.5" />
                   {formatDate(item.updatedAt)}
                 </div>
                 <ArrowRight
                   weight="bold"
-                  className="w-4 h-4 text-forest-900/20 group-hover:text-forest-900/50 transition-colors shrink-0"
+                  className="w-4 h-4 text-forest-900/20 group-hover:text-text-muted transition-colors shrink-0"
                 />
               </Link>
             ))}

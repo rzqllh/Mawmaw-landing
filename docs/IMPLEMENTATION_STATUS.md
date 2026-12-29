@@ -27,20 +27,20 @@ Verification is **pending current-branch CI and owner review**. Previous product
 | 2026-08-19 | Adopt checked-in Prisma migrations | Migrations are tracked in `prisma/migrations/`; `20260819000000_baseline`, `20260819000100_default_content_status_draft`, and `20260819114514_add_performance_indexes` applied |
 | 2026-08-21 | Production hardening and mobile revamp release | Integrated `/api/health` zero-leak check, accessible route/global error boundaries, Zod admin validation, cold-start settings fallback, capped inbox queries, and editorial mobile hero/nav revamp |
 | 2026-08-21 | P2-Final: Legal, CI, and SEO completion | Added `kebijakan-privasi` page + footer link + sitemap entry; canonical and twitter card meta on article/project detail pages; fixed hero variant CTA anchor; added GitHub Actions CI workflow |
-| 2026-08-21 | CI & UI Polish Gate | Updated Node.js to 22 in CI workflow (`.github/workflows/ci.yml`), added safe DB error fallbacks in `src/lib/queries.ts` for offline/CI builds, restored white/black theme tokens in Tailwind 4, verified CI run `32469662425` passing |
+| 2026-08-21 | CI & UI Polish Gate | Updated Node.js to 22 in CI workflow (`.github/workflows/ci.yml`), added safe DB error fallbacks in `src/server/modules/catalog/index.ts` for offline/CI builds, restored white/black theme tokens in Tailwind 4, verified CI run `32469662425` passing |
 
 ## Completed
 
 ### Security and Observability
 
 - Admin reorder and CRUD actions require authenticated Supabase session (`requireAuth` / `verifyAuth`).
-- Supabase session handling uses cookie-based SSR tokens managed through `@supabase/ssr` in `src/proxy.ts` and `src/lib/supabase/server.ts`.
+- Supabase session handling uses cookie-based SSR tokens managed through `@supabase/ssr` in `src/proxy.ts` and `src/server/integrations/supabase/server.ts`.
 - Unauthenticated access to `/admin` is guarded and redirected to `/admin/login`.
 - Draft preview has no hardcoded bypass and uses constant-time secret comparison without URL exposure.
 - Draft-exit redirect accepts internal paths only, with regression coverage.
 - Live `/api/health` endpoint checks database connectivity (`SELECT 1`), returns safe HTTP 200 `{status:"ok", timestamp}` or 503 `{status:"unhealthy"}`, headers `Cache-Control: no-store, no-cache, must-revalidate`, and prevents connection string / stack trace disclosure.
 - Route error boundary (`src/app/error.tsx`) and root error boundary (`src/app/global-error.tsx`) provide user-safe Indonesian error states and recovery controls.
-- Structured server error logging (`src/lib/server-log.ts`) formats events without credential leakage.
+- Structured server error logging (`src/server/common/server-log.ts`) formats events without credential leakage.
 - Security headers verified in production: `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`, `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`.
 - `poweredByHeader: false` in `next.config.mjs` removes `X-Powered-By: Next.js`.
 - **Note**: Content-Security-Policy (CSP) header is deferred to owner infrastructure milestone (requires nonce integration for Next.js App Router inline RSC scripts).
@@ -55,8 +55,8 @@ Verification is **pending current-branch CI and owner review**. Previous product
 
 ### Data Integrity and CMS
 
-- All admin form mutations validate input boundaries with Zod schemas (`articleSchema`, `projectSchema`, `serviceSchema` in `src/lib/validations/admin.ts`).
-- Public queries (`src/lib/queries.ts`) feature safe error handling and fallbacks for cold-start and offline/CI environments.
+- All admin form mutations validate input boundaries with Zod schemas (`articleSchema`, `projectSchema`, `serviceSchema` in `src/shared/content/admin.schema.ts`).
+- Public queries (`src/server/modules/catalog/index.ts`) feature safe error handling and fallbacks for cold-start and offline/CI environments.
 - Inbox query `getSubmissions()` enforces a bounded limit (`Math.min(Math.max(1, limit), 250)`).
 - Checked-in Prisma migrations are fully adopted:
   - `20260819000000_baseline`

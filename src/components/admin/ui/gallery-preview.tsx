@@ -60,8 +60,8 @@ export function GalleryPreview({ initialItems = [], name = "gallery" }: GalleryP
       ) : (
         <div className="w-full py-12 flex flex-col items-center justify-center border border-dashed border-forest-900/20 rounded-xl bg-forest-900/[0.02]">
           <ImageIcon weight="duotone" className="w-10 h-10 text-forest-900/20 mb-3" />
-          <p className="text-sm font-semibold text-forest-900/60">Belum ada gambar</p>
-          <p className="text-xs text-forest-900/40 mt-1">Tambahkan URL gambar di bawah untuk membuat galeri.</p>
+          <p className="text-sm font-semibold text-text-secondary">Belum ada gambar</p>
+          <p className="text-xs text-text-muted mt-1">Tambahkan URL gambar di bawah untuk membuat galeri.</p>
         </div>
       )}
 

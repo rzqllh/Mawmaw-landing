@@ -1,6 +1,7 @@
 import { config } from "dotenv";
+import { z } from "zod";
 config({ path: ".env.local" });
-import { db as prisma } from "../src/lib/db.ts";
+import { db } from "../src/server/db/index.ts";
 import {
   aboutContent,
   articles,
@@ -16,19 +17,17 @@ import {
 async function main() {
   console.log("Starting seed...");
 
-  const { count: removedMockProjects } = await prisma.project.deleteMany({
-    where: {
-      slug: { in: [...legacyMockProjectSlugs] },
-    },
+  const prisma = db();
+  const removedMockProjects = await prisma.transaction(async tx => {
+    let count = 0;
+    for (const slug of legacyMockProjectSlugs) count += Number(await tx.orm.public.Project.where({ slug }).deleteAndCount());
+    return count;
   });
   console.log(`Removed ${removedMockProjects} legacy mock projects.`);
 
   // Seed Articles
   for (const article of articles) {
-    await prisma.article.upsert({
-      where: { slug: article.slug },
-      update: {},
-      create: {
+    await prisma.orm.public.Article.createAndCount([{
         slug: article.slug,
         title: article.title,
         excerpt: article.excerpt,
@@ -39,8 +38,7 @@ async function main() {
         publishedAt: new Date(article.publishedAt),
         content: article.content, // Arrays of strings are valid JSON
         status: "PUBLISHED",
-      },
-    });
+      }], { onConflict: "skip" });
   }
   console.log(`Seeded ${articles.length} articles.`);
 
@@ -48,10 +46,7 @@ async function main() {
   for (let i = 0; i < services.length; i++) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const service = services[i] as any; // Cast to any to bypass type check since id exists in data
-    await prisma.service.upsert({
-      where: { slug: service.id },
-      update: {},
-      create: {
+    await prisma.orm.public.Service.createAndCount([{
         slug: service.id,
         title: service.title,
         description: service.description,
@@ -59,13 +54,12 @@ async function main() {
         imageSrc: service.image?.src,
         imageAlt: service.image?.alt,
         sortOrder: i,
-      },
-    });
+      }], { onConflict: "skip" });
   }
   console.log(`Seeded ${services.length} services.`);
 
-  await prisma.siteSetting.upsert({
-    where: { id: "global" },
+  await prisma.orm.public.SiteSetting.upsert({
+    conflictOn: ["id"],
     update: {
       heroStatCards: heroContent.statCards,
     },
@@ -76,11 +70,11 @@ async function main() {
       email: siteConfig.email,
       phone: siteConfig.phone ?? "",
       address: siteConfig.address ?? "",
-      socials: {
+      socials: z.json().parse(JSON.parse(JSON.stringify({
         instagram: siteConfig.socials.instagram,
         pinterest: siteConfig.socials.pinterest,
         behance: siteConfig.socials.behance,
-      },
+      }))),
       heroTitle: heroContent.title,
       heroDescription: heroContent.description,
       heroImageSrc: heroContent.image.src,
@@ -113,6 +107,7 @@ async function main() {
   console.log("Seeded site settings.");
 
   console.log("Seed completed.");
+  await prisma.close();
 }
 
 main()

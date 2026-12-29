@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import { Toaster } from "sonner";
+import { MotionProvider } from "@/components/motion/motion-provider";
 
 import { siteConfig, heroContent } from "@/data/public-content";
 
-import "./globals.css";
+import "../styles/globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -21,7 +22,7 @@ const cormorant = Cormorant_Garamond({
 
 export const metadata: Metadata = {
   title: {
-    default: `${siteConfig.name} | Desain Interior Hangat dan Elegan`,
+    default: `${siteConfig.name} | Desain Interior untuk Hunian dan Ruang Usaha`,
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
@@ -40,10 +41,10 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     images: [
       {
-        url: heroContent.image.src.replace("w=2400", "w=1200"),
-        width: 1200,
-        height: 630,
-        alt: siteConfig.name,
+        url: heroContent.image.src,
+        width: heroContent.image.width,
+        height: heroContent.image.height,
+        alt: heroContent.image.alt,
       },
     ],
   },
@@ -51,7 +52,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: siteConfig.name,
     description: siteConfig.description,
-    images: [heroContent.image.src.replace("w=2400", "w=1200")],
+    images: [heroContent.image.src],
   },
 };
 
@@ -68,7 +69,7 @@ export default function RootLayout({
       className={`${jakarta.variable} ${cormorant.variable}`}
     >
       <body className="antialiased">
-        {children}
+        <MotionProvider>{children}</MotionProvider>
         <Toaster
           richColors
           position="bottom-right"

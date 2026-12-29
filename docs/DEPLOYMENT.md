@@ -16,15 +16,15 @@ GitHub repository
 1. PostgreSQL database exists and accepts both application and direct connections.
 2. Supabase project exists with at least one admin user.
 3. All required variables from `.env.example` are configured in Vercel.
-4. Prisma schema and checked-in migrations are applied (`npx prisma migrate deploy` / `npx prisma migrate status`).
+4. Prisma 8 contract matches the database. Existing databases must pass the owner-approved signing gate in [PRISMA8-UPGRADE.md](PRISMA8-UPGRADE.md).
 5. Global settings row is seeded.
 
-Repository uses checked-in Prisma migrations located in `prisma/migrations/`. To inspect or apply migrations:
+The active Prisma 8 migration graph is under `migrations/`; historical Prisma 7 SQL remains under `prisma/migrations/`. Inspect only, using the intended authorized database:
 
 ```bash
-npx prisma generate
-npx prisma migrate status
-npx prisma migrate deploy
+npm run db:contract
+npx prisma db verify
+# Do not apply a baseline to an existing unsigned database.
 ```
 
 ## Vercel configuration
@@ -39,7 +39,7 @@ Set these for Production and relevant Preview environments:
 
 Add Resend and Upstash variables only when those integrations are enabled.
 
-`npm install` runs `prisma generate` through `postinstall`. Vercel then runs `npm run build`.
+Generated Prisma 8 contract artifacts are committed. CI checks they match the source. Vercel runs `npm run build`.
 
 ## Build dependency
 
@@ -52,8 +52,8 @@ npm test
 npm run lint
 npm run typecheck
 npm run audit:ci
-npx prisma validate
-npx prisma migrate status
+npm run db:contract
+npx prisma db verify
 npm run build
 git diff --check
 ```
@@ -74,5 +74,5 @@ Use Vercel deployment rollback for application code. Database changes are separa
 
 ## Current status
 
-Production deployment at `https://mawmaw-interior.vercel.app` is verified live and synchronized with `main` and Supabase PostgreSQL.
+Production URL: `https://mawmaw-interior.vercel.app`. Verify the deployed commit and database signing gate separately before release.
 

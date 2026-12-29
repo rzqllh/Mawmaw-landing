@@ -1,6 +1,6 @@
 # Data Schema
 
-Authoritative schema: `prisma/schema.prisma`.
+Authoritative schema: `prisma/contract.prisma`. The legacy `prisma/schema.prisma` is historical. All five application tables retain RLS enabled without permissive policies.
 
 ## Project
 
@@ -76,6 +76,6 @@ ContactStatus: NEW | READ | RESPONDED
 ## Ownership rules
 
 - `db.project` is the only project source for admin and public UI.
-- Do not add a second persistence client; import `db` from `src/lib/db.ts`.
-- Schema changes require a migration strategy. No migration directory is currently tracked.
+- Do not add a second persistence client; import `db` from `src/server/db/index.ts`.
+- Schema changes require a migration strategy. Prisma 8 migration graph is tracked under `migrations/`; historical Prisma 7 SQL is under `prisma/migrations/`.
 - Do not publish sample portfolio, customer names, testimonials, or metrics through seed.

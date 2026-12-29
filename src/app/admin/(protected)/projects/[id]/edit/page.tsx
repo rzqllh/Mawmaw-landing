@@ -1,6 +1,5 @@
-import { db } from "@/lib/db";
+import { getAdminProject, EditProjectForm } from "@/features/projects";
 import { notFound } from "next/navigation";
-import EditProjectForm from "./edit-form";
 
 export const metadata = {
   title: "Edit Proyek - Admin",
@@ -8,9 +7,7 @@ export const metadata = {
 
 export default async function EditProjectPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
-  const project = await db.project.findUnique({
-    where: { id: params.id },
-  });
+  const project = await getAdminProject(params.id);
 
   if (!project) {
     notFound();

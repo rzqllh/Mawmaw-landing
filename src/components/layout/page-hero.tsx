@@ -1,36 +1,14 @@
 import type { ReactNode } from "react";
 
-import { cn } from "@/lib/utils";
+type PageHeroProps = { label?: string; title: string; description?: string; children?: ReactNode };
 
-type PageHeroProps = {
-  label: string;
-  title: string;
-  description: string;
-  children?: ReactNode;
-  className?: string;
-};
-
-export function PageHero({
-  label,
-  title,
-  description,
-  children,
-  className,
-}: PageHeroProps) {
+export function PageHero({ label, title, description, children }: PageHeroProps) {
   return (
-    <section className={cn("section-container pt-32 md:pt-40", className)}>
-      <div className="max-w-4xl">
-        <p className="section-eyebrow">
-          {label}
-        </p>
-        <h1 className="heading-page text-forest-900">
-          {title}
-        </h1>
-        <p className="mt-6 max-w-2xl text-base leading-8 text-text-secondary md:text-lg">
-          {description}
-        </p>
-      </div>
-      {children ? <div className="mt-8">{children}</div> : null}
-    </section>
+    <header className="section-container catalog-intro">
+      {label && <p className="studio-label">{label}</p>}
+      <h1 className="display-title">{title}</h1>
+      {description && <p className="catalog-description">{description}</p>}
+      {children}
+    </header>
   );
 }

@@ -16,6 +16,7 @@ export interface DataGridItemProps {
   statusBadge?: React.ReactNode;
   onDelete?: () => void;
   deleteAction?: React.ReactNode;
+  reorderAction?: React.ReactNode;
 }
 
 export function DataGrid({ children }: { children: React.ReactNode }) {
@@ -35,7 +36,8 @@ export function DataGridItem({
   viewUrl,
   previewAction,
   statusBadge,
-  deleteAction
+  deleteAction,
+  reorderAction
 }: DataGridItemProps) {
   return (
     <div className="group admin-solid-surface flex flex-col sm:flex-row gap-6 p-5 transition-all hover:border-forest-900/20 hover:shadow-lg hover:-translate-y-0.5">
@@ -58,14 +60,14 @@ export function DataGridItem({
       <div className="flex-1 flex flex-col min-w-0 py-1">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <div className="flex items-center gap-3">
-              <h2 className="text-xl font-serif font-semibold text-forest-900 leading-tight group-hover:text-gold-700 transition-colors">
+            <div className="flex flex-wrap items-start gap-2">
+              <h2 className="break-words text-xl font-serif font-semibold text-forest-900 leading-tight">
                 {title}
               </h2>
               {statusBadge}
             </div>
             {subtitle && (
-              <div className="flex flex-wrap items-center gap-2 mt-2 text-xs font-bold uppercase tracking-wider text-forest-900/50">
+              <div className="flex flex-wrap items-center gap-2 mt-2 text-xs font-bold uppercase tracking-wider text-text-muted">
                 {subtitle}
               </div>
             )}
@@ -77,10 +79,10 @@ export function DataGridItem({
         </p>
 
         {/* Actions */}
-        <div className="mt-auto pt-5 flex items-center gap-3">
+        <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
           <Link 
             href={editUrl}
-            className="text-[13px] font-bold text-forest-900 bg-white/60 border border-forest-900/10 hover:bg-forest-900/5 px-4 py-2 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500/50 flex items-center gap-2 shadow-sm"
+            className="min-h-11 text-sm font-medium text-forest-900 bg-surface border border-forest-900/10 hover:bg-forest-900/5 px-4 py-2 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-700 flex items-center gap-2 shadow-sm"
           >
             <PencilSimple weight="bold" className="w-4 h-4" />
             Edit
@@ -89,16 +91,17 @@ export function DataGridItem({
           {viewUrl && !previewAction && (
             <Link 
               href={viewUrl}
-              target="_blank"
-              className="text-[13px] font-bold text-forest-900/60 hover:text-forest-900 hover:bg-forest-900/5 px-4 py-2 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500/50 flex items-center gap-2"
+              target="_blank" rel="noopener noreferrer"
+              className="min-h-11 text-sm font-medium text-text-secondary hover:text-forest-900 hover:bg-forest-900/5 px-4 py-2 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-700 flex items-center gap-2"
             >
               <ArrowUpRight weight="bold" className="w-4 h-4" />
               Lihat Web
             </Link>
           )}
-          <div className="flex-1"></div>
+          <div className="flex-1" />
           {deleteAction}
         </div>
+        {reorderAction && <div className="mt-3 border-t border-forest-900/10 pt-2">{reorderAction}</div>}
       </div>
     </div>
   );
