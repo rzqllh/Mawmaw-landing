@@ -1,0 +1,135 @@
+{
+  "kabinet": {
+    "url": "https://unsplash.com/photos/modern-kitchen-with-light-wood-cabinets-and-island-Jl5BfxX089Q",
+    "src": "https://images.unsplash.com/photo-1771888703722-ee7ad9143a67",
+    "author": "GoodLifeConstruction",
+    "width": 1500,
+    "height": 1200
+  },
+  "lemari": {
+    "url": "https://unsplash.com/photos/a-bedroom-with-a-bed-mirror-and-closet-M6T7PXLjDQo",
+    "src": "https://images.unsplash.com/photo-1722650364570-90bf509d7dff",
+    "author": "Alex Tyson",
+    "width": 1030,
+    "height": 1067
+  },
+  "rak": {
+    "url": "https://unsplash.com/photos/modern-bedroom-with-beige-bed-and-floating-white-nightstand-E-z8iE6LSgg",
+    "src": "https://images.unsplash.com/photo-1779903726446-6f796d533d47",
+    "author": "Caroline Badran",
+    "width": 1085,
+    "height": 1600
+  },
+  "bangku": {
+    "url": "https://unsplash.com/photos/wooden-bench-with-pillows-below-forest-artwork-ka3Gq_CYz-0",
+    "src": "https://images.unsplash.com/photo-1757419095875-d50e9d48b574",
+    "author": "Clay Banks",
+    "width": 1243,
+    "height": 1600
+  },
+  "penyimpanan": {
+    "url": "https://unsplash.com/photos/a-wooden-shelf-filled-with-books-and-vases-a5ehrcDZ2Qw",
+    "src": "https://images.unsplash.com/photo-1647011904909-4264920b8843",
+    "author": "mk. s",
+    "width": 1199,
+    "height": 1600
+  },
+  "island": {
+    "url": "https://unsplash.com/photos/a-modern-kitchen-with-light-wood-countertops-and-island-mhDeeOvBs9o",
+    "src": "https://images.unsplash.com/photo-1759239572496-4ec13e7643d6",
+    "author": "Clay Banks",
+    "width": 1200,
+    "height": 556
+  },
+  "living": {
+    "url": "https://unsplash.com/photos/a-modern-living-room-with-warm-wood-paneling-Cio7d2EK1vs",
+    "src": "https://images.unsplash.com/photo-1751806524609-ce4550a4aae6",
+    "author": "Caroline Badran",
+    "width": 1920,
+    "height": 1321
+  },
+  "detail": {
+    "url": "https://unsplash.com/photos/a-living-room-filled-with-furniture-and-a-window-GUMuDpmhz0A",
+    "src": "https://images.unsplash.com/photo-1734273291574-5cc2b04589be",
+    "author": "Declan Sun",
+    "width": 1200,
+    "height": 739
+  },
+  "chair": {
+    "url": "https://unsplash.com/photos/modern-living-room-with-wooden-accents-and-leather-chair-Vfi2BD4mT_Y",
+    "src": "https://images.unsplash.com/photo-1755288556428-f13446a6461f",
+    "author": "Caroline Badran",
+    "width": 1200,
+    "height": 1717
+  },
+  "terrace": {
+    "url": "https://unsplash.com/photos/modern-living-room-with-large-windows-overlooking-trees-A9DmoCgM5iw",
+    "src": "https://images.unsplash.com/photo-1774199679021-db3b421867c3",
+    "author": "Clay Banks",
+    "width": 2200,
+    "height": 1467
+  },
+  "lounge": {
+    "url": "https://unsplash.com/photos/a-bright-living-room-with-a-sofa-and-coffee-table-GCboWw1wwxk",
+    "src": "https://images.unsplash.com/photo-1779078652921-44629ffbcd07",
+    "author": "Franco Debartolo",
+    "width": 1500,
+    "height": 1000
+  },
+  "palette": {
+    "url": "https://unsplash.com/photos/modern-living-room-with-fireplace-and-large-windows-IE0m2PUI4Fg",
+    "src": "https://images.unsplash.com/photo-1774199496664-a9690967be5a",
+    "author": "Clay Banks",
+    "width": 1500,
+    "height": 1000
+  },
+  "lighting": {
+    "url": "https://unsplash.com/photos/modern-kitchen-counter-with-decorative-bowl-90eBoEp2tS0",
+    "src": "https://images.unsplash.com/photo-1581783458534-001a466b5487",
+    "author": "Jean-Philippe Delberghe",
+    "width": 1500,
+    "height": 1313
+  },
+  "apartment": {
+    "url": "https://unsplash.com/photos/a-room-with-a-loft-bed-and-a-desk-DR2ZXxZpU1o",
+    "src": "https://images.unsplash.com/photo-1722942116153-ee3aa0fc2153",
+    "author": "Lisa Anna",
+    "width": 1500,
+    "height": 1000
+  },
+  "cafe": {
+    "url": "https://unsplash.com/photos/a-restaurant-with-tables-and-chairs-and-a-counter-WdE9JhjDb0M",
+    "src": "https://images.unsplash.com/photo-1689037676470-b72230d5236e",
+    "author": "Amy Vosters",
+    "width": 1500,
+    "height": 1078
+  },
+  "plan": {
+    "url": "https://unsplash.com/photos/architectural-blueprints-and-a-laptop-on-a-marble-desk-rn00OVh0gEI",
+    "src": "https://images.unsplash.com/photo-1781888688940-5730c3fd5baf",
+    "author": "Jonathan Borba",
+    "width": 1067,
+    "height": 1600
+  },
+  "layout": {
+    "url": "https://unsplash.com/photos/spacious-living-room-and-kitchen-with-wooden-built-in-shelves-p_9w69xML7o",
+    "src": "https://images.unsplash.com/photo-1780427670049-43aa7921e3f0",
+    "author": "Clay Banks",
+    "width": 1500,
+    "height": 1000
+  },
+  "styling": {
+    "url": "https://unsplash.com/photos/a-lamp-and-books-on-a-table-ulh3-dLSXjI",
+    "src": "https://images.unsplash.com/photo-1667312939978-64cf31718a6e",
+    "author": "Karolina Grabowska",
+    "width": 1067,
+    "height": 1600
+  },
+  "samples": {
+    "url": "https://unsplash.com/photos/a-person-making-a-puzzle-DGRixfygKvE",
+    "src": "https://images.unsplash.com/photo-1664638413739-d571590cb51b",
+    "author": "Mohammad Lotfian",
+    "width": 1500,
+    "height": 623
+  }
+}

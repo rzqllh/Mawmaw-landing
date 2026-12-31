@@ -25,7 +25,11 @@ def metrics(page):
     return page.evaluate("""() => ({
         viewport:innerWidth, pageWidth:document.documentElement.scrollWidth,
         headerMenu:[...document.querySelectorAll('button[aria-label="Buka menu"]')]
-            .some(el=>el.getBoundingClientRect().width>0),
+            .some(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);
+              return r.width>0 && r.right>0 && r.left<innerWidth && s.visibility==='visible' && s.display!=='none';}),
+        headerNavigation:[...document.querySelectorAll('header nav a')]
+            .some(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);
+              return r.width>0 && r.right>0 && r.left<innerWidth && s.visibility==='visible' && s.display!=='none';}),
         sections:[...document.querySelectorAll('main section')].map(el=>({
             id:el.id,height:Math.round(el.getBoundingClientRect().height)
         }))
@@ -33,8 +37,48 @@ def metrics(page):
 
 
 def protect_external(context):
-    context.route(re.compile(r"https://(?:wa\.me|api\.whatsapp\.com)/"),
+    # Never follow real media, contact links, or any foreign network requests.
+    context.route(re.compile(r"^https?://(?!127\.0\.0\.1:)"),
                   lambda route: route.abort())
+
+
+def navigate_header(page, path):
+    page.wait_for_function("document.querySelector('.header-row')?.dataset.layout")
+    menu = page.get_by_role("button", name="Buka menu", exact=True)
+    if menu.is_visible():
+        menu.click()
+        page.locator("#mobile-navigation-dialog").wait_for(state="visible")
+    page.locator(f'header a[href="{path}"]').filter(visible=True).first.click()
+    page.wait_for_url(origin + path, wait_until="domcontentloaded")
+    page.locator("main h1").wait_for(state="visible")
+    page.locator('#mobile-navigation-dialog').wait_for(state="detached")
+    assert page.locator(f'header a[href="{path}"][aria-current="page"]').count() >= 1
+
+
+HEADER_CONTRAST = """() => {
+    const h=document.querySelector('[data-site-header]');
+    const menu=h.querySelector('button[aria-label="Buka menu"]');
+    const text=getComputedStyle(menu).visibility==='visible' ? menu : h.querySelector('nav a');
+    const rgba=color=>{
+        const canvas=document.createElement('canvas'); canvas.width=canvas.height=1;
+        const ctx=canvas.getContext('2d'); ctx.fillStyle=color; ctx.fillRect(0,0,1,1);
+        return [...ctx.getImageData(0,0,1,1).data].map(x=>x/255);
+    };
+    const over=(front,back)=>front.slice(0,3).map((v,i)=>v*front[3]+back[i]*(1-front[3]));
+    const lum=rgb=>rgb.map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4)
+        .reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0);
+    const bg=rgba(getComputedStyle(h,'::before').backgroundColor);
+    const base=rgba(getComputedStyle(h).backgroundColor);
+    const fg=rgba(getComputedStyle(text).color);
+    // Conservative extremes bound every backdrop behind translucent header.
+    const ratios=[0,1].map(t=>{
+        const back=over(bg,over(base,[t,t,t]));
+        const a=lum(back), b=lum(over(fg,back));
+        return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+    });
+    return {bg:getComputedStyle(h,'::before').backgroundColor,
+        fg:getComputedStyle(text).color,ratio:Math.min(...ratios)};
+}"""
 
 
 with sync_playwright() as p:
@@ -48,43 +92,39 @@ with sync_playwright() as p:
         page.on("pageerror", lambda error: error_messages.append(str(error)))
         response = page.goto(origin, wait_until="domcontentloaded", timeout=180000)
         assert response and response.ok, f"home failed: {response.status if response else 'no response'}"
-        for title in ["Desain interior fixture", "Proyek fixture", "Artikel fixture"]:
+        for title in (["Proyek fixture", "Artikel fixture"] if variant == "candidate" else ["Desain interior fixture", "Proyek fixture", "Artikel fixture"]):
             page.get_by_text(title, exact=True).filter(visible=True).first.wait_for(timeout=60000)
         page.screenshot(path=str(out / f"{variant}-{width}-home.png"), caret="initial")
         layout = metrics(page)
         if variant == "candidate":
-            # Exercise the actual navigation control, not synthetic scrolling.
-            for section in ("layanan", "kontak"):
-                if width < 1024:
-                    page.get_by_role("button", name="Buka menu").click()
-                    page.locator("#mobile-navigation-dialog").wait_for(state="visible")
-                page.locator(f'header a[href="/#{section}"]').filter(visible=True).first.click()
-                page.wait_for_function("""(id) => {
-                    const header=document.querySelector('[data-site-header]');
-                    const heading=document.querySelector('#'+id+' h2');
-                    return location.hash==='#'+id && header && heading &&
-                        heading.getBoundingClientRect().top>=header.getBoundingClientRect().bottom+8 &&
-                        heading.getBoundingClientRect().bottom<=innerHeight;
-                }""", arg=section)
-                contrast = page.evaluate("""() => {
-                    const h=document.querySelector('[data-site-header]');
-                    const fg=h.querySelector('button[aria-label="Buka menu"]');
-                    const text=innerWidth<1024 ? fg : h.querySelector('nav a');
-                    const rgb=value=>value.match(/(?:rgb|rgba)\(([^)]+)\)/)?.[1].split(/[ ,/]+/).slice(0,3).map(Number);
-                    const lum=value=>{const v=rgb(value);if(!v||v.some(Number.isNaN))return null;return v.map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0)};
-                    const a=lum(getComputedStyle(h).backgroundColor),b=lum(getComputedStyle(text).color);
-                    return {bg:getComputedStyle(h).backgroundColor,fg:getComputedStyle(text).color,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
-                }""")
-                assert contrast["ratio"]>=4.5, contrast
-                record(f"anchor-{width}-{section}",contrast=contrast,
-                       headingTop=page.locator("#"+section+" h2").first.bounding_box()["y"],
-                       headerBottom=page.locator("[data-site-header]").bounding_box()["y"]+page.locator("[data-site-header]").bounding_box()["height"])
-                page.screenshot(path=str(out / f"{variant}-{width}-{'services' if section=='layanan' else 'contact'}.png"), caret="initial")
-            for claim in ("Respon awal dalam 1x24 jam","Konsultasi awal tanpa biaya","Data Anda aman bersama kami"):
-                assert page.get_by_text(claim,exact=True).count()==0
-            page.locator("#tentang").scroll_into_view_if_needed()
-            assert page.get_by_role("heading", name="Aisyah", exact=True).is_visible()
-            page.screenshot(path=str(out / f"{variant}-{width}-profile.png"), caret="initial")
+            # Compact home summaries link to real pages. The adaptive header is
+            # measured after hydration; do not infer its layout from a breakpoint.
+            page.wait_for_function("document.querySelector('.header-row')?.dataset.layout")
+            layout = metrics(page)
+            assert layout["headerMenu"] != layout["headerNavigation"], layout
+            if width <= 390:
+                assert layout["headerMenu"], layout
+            if width >= 1440:
+                assert layout["headerNavigation"], layout
+            for path, suffix in (("/services","services"),("/contact","contact"),("/about","profile")):
+                navigate_header(page,path)
+                assert metrics(page)["pageWidth"] <= width + 1, path
+                contrast = page.evaluate(HEADER_CONTRAST)
+                assert contrast["ratio"] >= 4.5, contrast
+                if path == "/services":
+                    for title in ("Desain interior fixture","Furnitur custom fixture"):
+                        page.get_by_role("button", name=title, exact=True).wait_for()
+                if path == "/contact":
+                    assert page.get_by_role("button", name="Form langsung", exact=True).get_attribute("aria-pressed") == "true"
+                if path == "/about":
+                    assert page.get_by_role("heading", name="Aisyah", exact=True).is_visible()
+                for claim in ("Respon awal dalam 1x24 jam","Konsultasi awal tanpa biaya","Data Anda aman bersama kami"):
+                    assert page.get_by_text(claim,exact=True).count() == 0
+                record(f"navigation-{width}-{suffix}", path=path, contrast=contrast,
+                       headingCount=page.locator("main h1").count())
+                assert page.locator("main h1").count() == 1
+                page.screenshot(path=str(out / f"{variant}-{width}-{suffix}.png"), caret="initial")
+            navigate_header(page,"/contact")
         else:
             page.locator("#layanan").scroll_into_view_if_needed()
             page.screenshot(path=str(out / f"{variant}-{width}-services.png"), caret="initial")
@@ -95,7 +135,7 @@ with sync_playwright() as p:
         if variant == "candidate":
             assert layout["pageWidth"] <= width + 1
             assert layout["modeHeight"] >= 44
-            assert layout["headerMenu"] == (width < 1024)
+            navigate_header(page,"/services")
             second = page.get_by_role("button", name="Furnitur custom fixture")
             region = page.locator("#" + second.get_attribute("aria-controls"))
 
@@ -145,7 +185,7 @@ with sync_playwright() as p:
             motion_errors = []
             motion_page.on("pageerror", lambda error: motion_errors.append(str(error)))
             motion_page.goto(origin, wait_until="domcontentloaded", timeout=120000)
-            motion_page.get_by_text("Desain interior fixture", exact=True).first.wait_for(timeout=60000)
+            motion_page.locator("#home-hero h1").wait_for(timeout=60000)
             menu = motion_page.get_by_role("button", name="Buka menu")
             menu.click()
             motion_page.get_by_role("dialog", name="Menu navigasi").wait_for()
@@ -154,6 +194,7 @@ with sync_playwright() as p:
             motion_page.get_by_role("dialog", name="Menu navigasi").wait_for(state="detached")
             motion_page.wait_for_function("(el) => document.activeElement === el", arg=menu.element_handle())
             assert motion_page.evaluate("document.body.style.overflow") != "hidden"
+            navigate_header(motion_page,"/services")
             second = motion_page.get_by_role("button", name="Furnitur custom fixture")
             second.click()
             panel = motion_page.locator("#" + second.get_attribute("aria-controls"))
@@ -200,7 +241,7 @@ with sync_playwright() as p:
         expanded_ctx = browser.new_context(viewport={"width":390,"height":844}, reduced_motion="reduce")
         protect_external(expanded_ctx)
         expanded_page = expanded_ctx.new_page()
-        expanded_page.goto(origin + "/#kontak", wait_until="domcontentloaded", timeout=120000)
+        expanded_page.goto(origin + "/consultation", wait_until="domcontentloaded", timeout=120000)
         expanded_wizard = expanded_page.locator("#kontak .contact-form-card").filter(visible=True)
         next_step = expanded_wizard.get_by_role("button",name="Lanjut",exact=True)
         expanded_wizard.get_by_role("button",name=re.compile("Gambar Kerja & Visualisasi 3D")).click()
@@ -233,7 +274,7 @@ with sync_playwright() as p:
         ctx = browser.new_context(viewport={"width":390,"height":844}, reduced_motion="reduce")
         protect_external(ctx)
         page = ctx.new_page()
-        page.goto(origin + "/#kontak", wait_until="domcontentloaded", timeout=120000)
+        page.goto(origin + "/consultation", wait_until="domcontentloaded", timeout=120000)
         page.get_by_role("button", name=re.compile("Desain Interior Perencanaan")).click()
         next_button = page.get_by_role("button", name="Lanjut", exact=True)
         next_button.click()
@@ -261,6 +302,10 @@ with sync_playwright() as p:
         record("fixture-wizard", saved=True, automaticWhatsApp=False, explicitLink=True)
 
         page.get_by_role("button",name="Form langsung",exact=True).click()
+        assert page.get_by_role("button",name="Form langsung",exact=True).get_attribute("aria-pressed") == "true"
+        page.locator("form.contact-form-card").wait_for(state="visible")
+        page.goto(origin + "/contact", wait_until="domcontentloaded", timeout=120000)
+        assert page.get_by_role("button",name="Form langsung",exact=True).get_attribute("aria-pressed") == "true"
         page.get_by_role("button",name="Kirim detail proyek",exact=True).filter(visible=True).click()
         assert page.locator("[aria-invalid=true]").count() > 0
         record("direct-form-validation", invalidFields=page.locator("[aria-invalid=true]").count())
@@ -268,6 +313,7 @@ with sync_playwright() as p:
         for route, title in [
             ("/projects", "Proyek fixture"), ("/projects/ui-fixture-project","Proyek fixture"),
             ("/articles","Artikel fixture"), ("/articles/ui-fixture-article","Artikel fixture"),
+            ("/products","Furnitur custom"), ("/products/kabinet","Kabinet dapur"),
             ("/kebijakan-privasi","Kebijakan Privasi"), ("/admin/login","Masuk ke admin"),
         ]:
             response = page.goto(origin + route, wait_until="domcontentloaded", timeout=120000)

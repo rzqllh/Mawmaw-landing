@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./studio.css";
+@import "./studio-material.css";
 @source "../../src";
 
 @theme inline {

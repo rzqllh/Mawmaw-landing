@@ -1,13 +1,22 @@
+import { presentArticle } from "@/components/layout/reference-photos";
+import { Copy, LocalImage as Image } from "@/components/layout/language";
 import { siteConfig } from "@/data/public-content";
-import { ArticleCard, ReadingProgressBar, ArticleShare, getArticleBySlug, getRelatedArticles, getPublishedArticles } from "@/features/articles";
+import {
+  ArticleCard,
+  ReadingProgressBar,
+  ArticleShare,
+  getArticleBySlug,
+  getRelatedArticles,
+  getPublishedArticles,
+} from "@/features/articles";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
-import Image from "next/image";
-import { ArrowRight, CaretLeft } from "@phosphor-icons/react/dist/ssr";
-import { PhotoCredit } from "@/components/ui/photo-credit";
-import { MarkdownContent } from "@/components/ui/markdown-content";
+
+import { CaretLeft } from "@phosphor-icons/react/dist/ssr";
+import { MediaCaption } from "@/components/layout/public-media";
+import { LocalMarkdown as MarkdownContent } from "@/components/layout/local-markdown";
 import { formatDate } from "@/lib/utils";
 
 type ArticlePageProps = {
@@ -29,7 +38,8 @@ export async function generateMetadata({
   params,
 }: ArticlePageProps): Promise<Metadata> {
   const { slug } = await params;
-  const article = await getArticleBySlug(slug);
+  const source = await getArticleBySlug(slug);
+  const article = source && presentArticle(source);
 
   if (!article) {
     return {
@@ -50,8 +60,8 @@ export async function generateMetadata({
       images: [
         {
           url: article.coverImage.src.replace("w=1600", "w=800"),
-          width: 800,
-          height: 600,
+          width: article.coverImage.width,
+          height: article.coverImage.height,
           alt: article.title,
         },
       ],
@@ -70,55 +80,99 @@ export async function generateMetadata({
 
 export default async function ArticleDetailPage({ params }: ArticlePageProps) {
   const { slug } = await params;
-  const article = await getArticleBySlug(slug);
+  const source = await getArticleBySlug(slug);
+  const article = source && presentArticle(source);
 
   if (!article) {
     notFound();
   }
 
-  const related = await getRelatedArticles(article.slug, article.category);
+  const related = (await getRelatedArticles(article.slug, article.category))
+    .slice(0, 3)
+    .map(presentArticle);
   const cover = article.coverImage;
 
   return (
     <div className="section-container detail-page">
       <ReadingProgressBar />
       <article id="article-reading-content">
-        <header>
-          <Link href="/articles" className="studio-inline"><CaretLeft aria-hidden size={16} />Semua artikel</Link>
-          <p className="entry-meta">{article.category} · <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time></p>
-          <h1 className="display-title">{article.title}</h1>
-          <p className="catalog-description">{article.excerpt}</p>
-          <figure className="detail-cover">
-            <ViewTransition name={"article-cover-" + article.slug} default="none" share="editorial-morph">
+        <header className="journal-heading">
+          <Link href="/articles" className="studio-inline">
+            <CaretLeft aria-hidden size={16} />
+            <Copy>Semua artikel</Copy>
+          </Link>
+          <p className="entry-meta">
+            <Copy>{article.category}</Copy> ·{" "}
+            <time dateTime={article.publishedAt}>
+              <Copy>{formatDate(article.publishedAt)}</Copy>
+            </time>
+          </p>
+          <h1 className="display-title">
+            <Copy>{article.title}</Copy>
+          </h1>
+          <p className="catalog-description">
+            <Copy>{article.excerpt}</Copy>
+          </p>
+          <figure className="detail-cover" data-cover={slug}>
+            <ViewTransition
+              name={"article-cover-" + article.slug}
+              default="none"
+              share="editorial-morph"
+            >
               <div className="studio-image">
-                <Image src={cover.src} alt={cover.alt} fill preload
-                  sizes="(min-width: 1376px) 1250px, 90vw" className="object-cover"
-                  placeholder={cover.blurDataURL ? "blur" : "empty"} blurDataURL={cover.blurDataURL} />
+                <Image
+                  src={cover.src}
+                  alt={cover.alt}
+                  fill
+                  preload
+                  sizes="(min-width: 1376px) 1250px, 90vw"
+                  className="object-cover"
+                  placeholder={cover.blurDataURL ? "blur" : "empty"}
+                  blurDataURL={cover.blurDataURL}
+                />
               </div>
             </ViewTransition>
-            <figcaption><PhotoCredit image={cover} /></figcaption>
+            <figcaption>
+              <MediaCaption image={cover} />
+            </figcaption>
           </figure>
         </header>
-        <div className="studio-band mx-auto max-w-[66ch]">
-          {article.content.length ? <MarkdownContent content={article.content} title={article.title} />
-            : <p role="status">Isi artikel belum tersedia.</p>}
+        <div className="studio-band mx-auto max-w-[64ch]">
+          {article.content.length ? (
+            <MarkdownContent content={article.content} title={article.title} />
+          ) : (
+            <p role="status">
+              <Copy>Isi artikel belum tersedia.</Copy>
+            </p>
+          )}
           <div className="studio-ruled mt-8 pt-6">
-            <ArticleShare title={article.title} publicUrl={siteConfig.url + "/articles/" + article.slug} />
+            <ArticleShare
+              title={article.title}
+              publicUrl={siteConfig.url + "/articles/" + article.slug}
+            />
           </div>
         </div>
       </article>
+      <div className="detail-actions studio-ruled">
+        <Link className="studio-inline" href="/articles">
+          <Copy>Semua artikel</Copy>
+        </Link>
+        <Link className="studio-action" href="/#kontak">
+          <Copy>Diskusikan kebutuhan ruang</Copy>
+        </Link>
+      </div>
       {related.length > 0 && (
         <section className="studio-band studio-ruled">
-          <h2 className="studio-title mb-8">Artikel terkait</h2>
+          <h2 className="studio-title mb-8">
+            <Copy>Artikel terkait</Copy>
+          </h2>
           <div className="entry-grid">
-            {related.map(item => <ArticleCard key={item.id} article={item} />)}
+            {related.map((item) => (
+              <ArticleCard key={item.id} article={item} />
+            ))}
           </div>
         </section>
       )}
-      <div className="detail-actions studio-ruled">
-        <Link className="studio-inline" href="/articles">Semua artikel</Link>
-        <Link className="studio-action" href="/#kontak">Diskusikan kebutuhan ruang <ArrowRight aria-hidden size={18} /></Link>
-      </div>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 "use client";
+import { Copy, useCopy } from "@/components/layout/language";
 
 import { useState, type FormEvent } from "react";
 import {
@@ -11,12 +12,15 @@ import { getWizardLabel } from "@/shared/contact";
 import { step7Schema } from "@/shared/contact";
 
 export function WizardStep7Summary({
+  notes,
   onSubmit,
   isSubmitting,
 }: {
+  notes?: string;
   onSubmit: () => void;
   isSubmitting: boolean;
 }) {
+  const translate = useCopy();
   const { data, updateData, prevStep, setStep } = useWizardStore();
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -24,7 +28,18 @@ export function WizardStep7Summary({
     {
       step: 1,
       label: "Layanan",
-      value: data.services?.map(getWizardLabel).join(", ") || "Belum dipilih",
+      value:
+        data.services
+          ?.map((id) =>
+            translate(
+              id === "interior-design"
+                ? "Desain Interior"
+                : id === "custom-furniture"
+                  ? "Furnitur khusus"
+                  : getWizardLabel(id),
+            ),
+          )
+          .join(", ") || "Belum dipilih",
     },
     {
       step: 2,
@@ -49,7 +64,10 @@ export function WizardStep7Summary({
     {
       step: 6,
       label: "Lokasi",
-      value: data.location === "lainnya" ? data.locationDetail || "Area lain" : getWizardLabel(data.location || ""),
+      value:
+        data.location === "lainnya"
+          ? data.locationDetail || "Area lain"
+          : getWizardLabel(data.location || ""),
     },
   ];
 
@@ -59,7 +77,7 @@ export function WizardStep7Summary({
       name: data.name || "",
       phone: data.phone || "",
       email: data.email || "",
-      notes: data.notes || "",
+      notes: notes || "",
     });
 
     if (!result.success) {
@@ -71,7 +89,10 @@ export function WizardStep7Summary({
       });
       setErrors(fieldErrors);
       const field = Object.keys(fieldErrors)[0];
-      if (field) event.currentTarget.querySelector<HTMLElement>(`[name="${field}"]`)?.focus();
+      if (field)
+        event.currentTarget
+          .querySelector<HTMLElement>(`[name="${field}"]`)
+          ?.focus();
       return;
     }
 
@@ -83,14 +104,19 @@ export function WizardStep7Summary({
     "w-full rounded-lg border border-white/20 bg-white/[0.07] px-4 py-3 font-sans text-white outline-none transition-colors placeholder:text-white/55 focus:border-gold-300 focus:ring-2 focus:ring-gold-300/30";
 
   return (
-    <div className="editorial-enter space-y-5 sm:space-y-6"
-    >
+    <div className="editorial-enter space-y-5 sm:space-y-6">
       <div>
-        <h2 tabIndex={-1} className="mb-1 font-serif text-xl sm:text-2xl md:text-3xl font-normal text-white">
-          Periksa detail proyek
+        <h2
+          tabIndex={-1}
+          className="mb-1 font-serif text-xl sm:text-2xl md:text-3xl font-normal text-white"
+        >
+          <Copy>Periksa detail proyek</Copy>
         </h2>
         <p className="text-xs sm:text-sm font-sans text-white/70">
-          Periksa detail sebelum dikirim. Jika tersedia, Anda dapat memilih untuk melanjutkan melalui WhatsApp setelah permintaan tersimpan.
+          <Copy>
+            Periksa detail sebelum dikirim. Jika tersedia, Anda dapat memilih
+            untuk melanjutkan melalui WhatsApp setelah permintaan tersimpan.
+          </Copy>
         </p>
       </div>
 
@@ -102,10 +128,14 @@ export function WizardStep7Summary({
           >
             <div className="min-w-0">
               <dt className="mb-1 font-sans text-xs font-medium uppercase tracking-[0.12em] text-white/60">
-                {item.label}
+                <Copy>{item.label}</Copy>
               </dt>
               <dd className="break-words font-sans text-sm text-white">
-                {item.value}
+                {item.step === 6 && data.location === "lainnya" ? (
+                  item.value
+                ) : (
+                  <Copy>{item.value}</Copy>
+                )}
               </dd>
             </div>
             <button
@@ -113,10 +143,10 @@ export function WizardStep7Summary({
               onClick={() => setStep(item.step)}
               disabled={isSubmitting}
               className="inline-flex min-h-11 items-center gap-2 self-center rounded-md px-2 font-sans text-sm font-medium text-gold-200 transition-colors hover:text-gold-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300"
-              aria-label={`Ubah ${item.label.toLowerCase()}`}
+              aria-label={`${translate("Ubah")} ${translate(item.label).toLowerCase()}`}
             >
               <PencilSimple aria-hidden="true" className="size-4" />
-              Ubah
+              <Copy>Ubah</Copy>
             </button>
           </div>
         ))}
@@ -124,31 +154,42 @@ export function WizardStep7Summary({
 
       <form className="space-y-5" onSubmit={validateAndSubmit} noValidate>
         <div className="space-y-2">
-          <label htmlFor="wizard-name" className="font-sans text-sm font-medium text-white">
-            Nama lengkap <span aria-hidden="true">*</span>
+          <label
+            htmlFor="wizard-name"
+            className="font-sans text-sm font-medium text-white"
+          >
+            <Copy>Nama lengkap</Copy> <span aria-hidden="true">*</span>
           </label>
           <input
             id="wizard-name"
+            maxLength={100}
             name="name"
             type="text"
             autoComplete="name"
             value={data.name || ""}
             onChange={(event) => updateData({ name: event.target.value })}
             className={`${inputClassName} ${errors.name ? "border-red-300" : ""}`}
-            placeholder="Nama lengkap"
+            placeholder={translate("Nama lengkap")}
             aria-invalid={Boolean(errors.name)}
             aria-describedby={errors.name ? "wizard-name-error" : undefined}
           />
           {errors.name && (
-            <p id="wizard-name-error" role="alert" className="font-sans text-xs text-red-300">
-              {errors.name}
+            <p
+              id="wizard-name-error"
+              role="alert"
+              className="font-sans text-xs text-red-300"
+            >
+              <Copy>{errors.name}</Copy>
             </p>
           )}
         </div>
 
         <div className="space-y-2">
-          <label htmlFor="wizard-phone" className="font-sans text-sm font-medium text-white">
-            Nomor WhatsApp <span aria-hidden="true">*</span>
+          <label
+            htmlFor="wizard-phone"
+            className="font-sans text-sm font-medium text-white"
+          >
+            <Copy>Nomor WhatsApp</Copy> <span aria-hidden="true">*</span>
           </label>
           <input
             id="wizard-phone"
@@ -159,20 +200,30 @@ export function WizardStep7Summary({
             value={data.phone || ""}
             onChange={(event) => updateData({ phone: event.target.value })}
             className={`${inputClassName} ${errors.phone ? "border-red-300" : ""}`}
-            placeholder="0812 3456 7890"
+            placeholder={translate("0812 3456 7890")}
             aria-invalid={Boolean(errors.phone)}
             aria-describedby={errors.phone ? "wizard-phone-error" : undefined}
           />
           {errors.phone && (
-            <p id="wizard-phone-error" role="alert" className="font-sans text-xs text-red-300">
-              {errors.phone}
+            <p
+              id="wizard-phone-error"
+              role="alert"
+              className="font-sans text-xs text-red-300"
+            >
+              <Copy>{errors.phone}</Copy>
             </p>
           )}
         </div>
 
         <div className="space-y-2">
-          <label htmlFor="wizard-email" className="font-sans text-sm font-medium text-white">
-            Email <span className="font-normal text-white/60">(opsional)</span>
+          <label
+            htmlFor="wizard-email"
+            className="font-sans text-sm font-medium text-white"
+          >
+            <Copy>Email</Copy>{" "}
+            <span className="font-normal text-white/60">
+              <Copy>(opsional)</Copy>
+            </span>
           </label>
           <input
             id="wizard-email"
@@ -182,35 +233,52 @@ export function WizardStep7Summary({
             value={data.email || ""}
             onChange={(event) => updateData({ email: event.target.value })}
             className={`${inputClassName} ${errors.email ? "border-red-300" : ""}`}
-            placeholder="nama@contoh.com"
+            placeholder={translate("nama@contoh.com")}
             aria-invalid={Boolean(errors.email)}
             aria-describedby={errors.email ? "wizard-email-error" : undefined}
           />
           {errors.email && (
-            <p id="wizard-email-error" role="alert" className="font-sans text-xs text-red-300">
-              {errors.email}
+            <p
+              id="wizard-email-error"
+              role="alert"
+              className="font-sans text-xs text-red-300"
+            >
+              <Copy>{errors.email}</Copy>
             </p>
           )}
         </div>
 
         <div className="space-y-2">
-          <label htmlFor="wizard-notes" className="font-sans text-sm font-medium text-white">
-            Catatan <span className="font-normal text-white/60">(opsional)</span>
+          <label
+            htmlFor="wizard-notes"
+            className="font-sans text-sm font-medium text-white"
+          >
+            <Copy>Catatan</Copy>{" "}
+            <span className="font-normal text-white/60">
+              <Copy>(opsional)</Copy>
+            </span>
           </label>
           <textarea
             id="wizard-notes"
+            maxLength={500}
             name="notes"
-            value={data.notes || ""}
+            value={notes || ""}
             onChange={(event) => updateData({ notes: event.target.value })}
             rows={4}
             className={`${inputClassName} resize-y ${errors.notes ? "border-red-300" : ""}`}
-            placeholder="Kebutuhan khusus atau detail lain yang perlu kami ketahui"
+            placeholder={translate(
+              "Kebutuhan khusus atau detail lain yang perlu kami ketahui",
+            )}
             aria-invalid={Boolean(errors.notes)}
             aria-describedby={errors.notes ? "wizard-notes-error" : undefined}
           />
           {errors.notes && (
-            <p id="wizard-notes-error" role="alert" className="font-sans text-xs text-red-300">
-              {errors.notes}
+            <p
+              id="wizard-notes-error"
+              role="alert"
+              className="font-sans text-xs text-red-300"
+            >
+              <Copy>{errors.notes}</Copy>
             </p>
           )}
         </div>
@@ -222,7 +290,7 @@ export function WizardStep7Summary({
             disabled={isSubmitting}
             className="min-h-11 rounded-md px-6 py-3 font-sans font-medium text-white/70 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300 disabled:opacity-50"
           >
-            Kembali
+            <Copy>Kembali</Copy>
           </button>
           <button
             type="submit"
@@ -231,13 +299,21 @@ export function WizardStep7Summary({
           >
             {isSubmitting ? (
               <>
-                <CircleNotch aria-hidden="true" className="size-5 animate-spin" weight="bold" />
-                Menyimpan…
+                <CircleNotch
+                  aria-hidden="true"
+                  className="size-5 animate-spin"
+                  weight="bold"
+                />
+                <Copy>Menyimpan…</Copy>
               </>
             ) : (
               <>
-                Kirim detail proyek
-                <PaperPlaneRight aria-hidden="true" className="size-5" weight="bold" />
+                <Copy>Kirim detail proyek</Copy>
+                <PaperPlaneRight
+                  aria-hidden="true"
+                  className="size-5"
+                  weight="bold"
+                />
               </>
             )}
           </button>

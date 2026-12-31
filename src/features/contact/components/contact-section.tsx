@@ -1,13 +1,14 @@
 "use client";
+import { Copy, useCopy } from "@/components/layout/language";
 
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { submitContactForm } from "../api/contact-actions";
 
-import { Reveal } from "@/components/motion/reveal";
+import type { Enquiry } from "@/components/layout/enquiry-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -20,10 +21,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { contactContent } from "@/data/public-content";
 import { cn } from "@/lib/utils";
-import {
-  contactFormSchema,
-  type ContactFormValues,
-} from "@/shared/contact";
+import { contactFormSchema, type ContactFormValues } from "@/shared/contact";
 import type { SiteSetting } from "@/shared/db-types";
 import { ContactWizard } from "./contact-wizard";
 import Link from "next/link";
@@ -36,13 +34,51 @@ const defaultValues: ContactFormValues = {
   message: "",
 };
 
-export function ContactSection({ title, description }: { title: SiteSetting["contactTitle"]; description: SiteSetting["contactDesc"] }) {
+type ContactSectionProps = {
+  title: SiteSetting["contactTitle"];
+  description: SiteSetting["contactDesc"];
+  direct?: boolean;
+  context?: Enquiry;
+  inquiry?: string;
+};
+
+export function ContactSection({
+  title,
+  description,
+  direct,
+  context,
+  inquiry: messageTemplate,
+}: ContactSectionProps) {
+  const translate = useCopy();
+  const inquiry = messageTemplate
+    ? translate(messageTemplate)
+    : context &&
+      (context.message
+        ? translate(context.message)
+        : context.kind === "project"
+          ? translate("Saya ingin membahas rancangan serupa dengan") +
+            " “" +
+            translate(context.title) +
+            "”."
+          : translate("Saya ingin berkonsultasi tentang") +
+            " " +
+            translate(context.title) +
+            "."
+      ).slice(0, 500);
   const formId = useId();
   const pending = useRef(false);
-  const [mode, setMode] = useState<"form" | "wizard">("wizard");
-  const [message, setMessage] = useState<{kind:"success"|"error";text:string}|null>(null);
+  const [mode, setMode] = useState<"form" | "wizard">(
+    direct ? "form" : "wizard",
+  );
+  const [message, setMessage] = useState<{
+    kind: "success" | "error";
+    text: string;
+  } | null>(null);
 
   const {
+    getValues,
+    getFieldState,
+    setValue,
     register,
     control,
     handleSubmit,
@@ -50,8 +86,22 @@ export function ContactSection({ title, description }: { title: SiteSetting["con
     formState: { errors, isSubmitting },
   } = useForm<ContactFormValues>({
     resolver: zodResolver(contactFormSchema),
-    defaultValues,
+    defaultValues: inquiry
+      ? { ...defaultValues, message: inquiry }
+      : defaultValues,
   });
+
+  const previousDraft = useRef(inquiry);
+  useEffect(() => {
+    if (!inquiry) return;
+    const draft = inquiry;
+    if (
+      !getFieldState("message").isDirty &&
+      getValues("message") === previousDraft.current
+    )
+      setValue("message", draft);
+    previousDraft.current = draft;
+  }, [inquiry, getFieldState, getValues, setValue]);
 
   async function onSubmit(values: ContactFormValues) {
     if (pending.current) return;
@@ -65,46 +115,89 @@ export function ContactSection({ title, description }: { title: SiteSetting["con
 
       const result = await submitContactForm(formData);
       if (!result.success) {
-        setMessage({kind:"error",text:result.error || "Detail proyek belum terkirim. Coba lagi."});
+        setMessage({
+          kind: "error",
+          text: result.error || "Detail proyek belum terkirim. Coba lagi.",
+        });
         return;
       }
-      setMessage({kind:"success",text:"Permintaan konsultasi tersimpan. Studio dapat menindaklanjuti melalui email Anda."});
-      reset();
+      setMessage({
+        kind: "success",
+        text: "Permintaan konsultasi tersimpan. Studio dapat menindaklanjuti melalui email Anda.",
+      });
+      reset(defaultValues);
     } catch {
-      setMessage({kind:"error",text:"Detail proyek belum terkirim. Silakan coba lagi."});
+      setMessage({
+        kind: "error",
+        text: "Detail proyek belum terkirim. Silakan coba lagi.",
+      });
     } finally {
       pending.current = false;
     }
   }
 
   function onInvalid() {
-    toast.error("Mohon periksa kembali data yang Anda isi.");
+    toast.error(translate("Mohon periksa kembali data yang Anda isi."));
   }
 
   return (
-    <section id="kontak" aria-labelledby="contact-title" className="studio-band studio-dark studio-ruled">
+    <section
+      id="kontak"
+      aria-labelledby="contact-title"
+      className="enquiry-page"
+    >
       <div className="section-container">
         <div className="studio-contact">
-          <div className="min-w-0">
-            <p className="studio-label">Konsultasi</p>
-            <h2 id="contact-title" tabIndex={-1} className="studio-title">{title}</h2>
-            <p className="mt-5 max-w-[38ch] leading-relaxed text-text-inverse/85">{description}</p>
-            <p className="mt-4 max-w-[46ch] text-sm leading-relaxed text-text-inverse/75">Pilih panduan jika Anda belum menentukan detail ruang, atau gunakan form langsung untuk menyampaikan kebutuhan yang sudah jelas.</p>
+          <div>
+            <h1 id="contact-title" className="display-title">
+              <Copy>
+                {context?.kind === "product"
+                  ? "Minta penawaran furnitur"
+                  : title}
+              </Copy>
+            </h1>
+            <p className="lead">
+              <Copy>
+                {context?.kind === "product"
+                  ? "Tambahkan perkiraan ukuran dan bahan yang Anda suka. Jika belum tahu, cukup ceritakan apa yang perlu ditampung."
+                  : description}
+              </Copy>
+            </p>
+            {context && (
+              <p className="enquiry-subject">
+                <Copy>
+                  {context.kind === "product"
+                    ? "Furnitur"
+                    : context.kind === "project"
+                      ? "Proyek"
+                      : "Layanan"}
+                </Copy>{" "}
+                ·{" "}
+                <strong>
+                  <Copy>{context.title}</Copy>
+                </strong>
+              </p>
+            )}
           </div>
-
-          <Reveal delay={0.08} className="flex flex-col justify-center">
+          <div className="studio-dark form-surface">
             <div className="mb-4 sm:mb-6">
-              <div className="studio-mode grid w-full grid-cols-2 border-b border-white/30" role="group" aria-label="Pilih cara mengirim detail proyek">
+              <div
+                className="studio-mode grid w-full grid-cols-2 border-b border-white/30"
+                role="group"
+                aria-label={translate("Pilih cara mengirim detail proyek")}
+              >
                 <button
                   type="button"
                   onClick={() => setMode("wizard")}
                   aria-pressed={mode === "wizard"}
                   className={cn(
                     "inline-flex min-h-12 items-center justify-center px-3 py-2 text-sm font-medium transition-colors",
-                    mode === "wizard" ? "bg-text-inverse text-forest-900" : "text-white/70 hover:text-white"
+                    mode === "wizard"
+                      ? "bg-text-inverse text-forest-900"
+                      : "text-white/70 hover:text-white",
                   )}
                 >
-                  Panduan proyek
+                  <Copy>Panduan proyek</Copy>
                 </button>
                 <button
                   type="button"
@@ -112,23 +205,37 @@ export function ContactSection({ title, description }: { title: SiteSetting["con
                   aria-pressed={mode === "form"}
                   className={cn(
                     "inline-flex min-h-12 items-center justify-center px-3 py-2 text-sm font-medium transition-colors",
-                    mode === "form" ? "bg-text-inverse text-forest-900" : "text-white/70 hover:text-white"
+                    mode === "form"
+                      ? "bg-text-inverse text-forest-900"
+                      : "text-white/70 hover:text-white",
                   )}
                 >
-                  Form langsung
+                  <Copy>Form langsung</Copy>
                 </button>
               </div>
             </div>
 
             <div hidden={mode !== "wizard"}>
-              <ContactWizard />
-              <p className="mt-3 text-xs text-text-inverse/85">Detail yang dikirim dipakai untuk konsultasi. <Link href="/kebijakan-privasi" className="underline underline-offset-2">Kebijakan privasi</Link>.</p>
+              <ContactWizard draft={inquiry} service={context?.service} />
+              <p className="mt-3 text-xs text-text-inverse/85">
+                <Copy>Detail yang dikirim dipakai untuk konsultasi.</Copy>{" "}
+                <Link
+                  href="/kebijakan-privasi"
+                  className="underline underline-offset-2"
+                >
+                  <Copy>Kebijakan privasi</Copy>
+                </Link>
+                .
+              </p>
             </div>
-              <form hidden={mode !== "form"}
-                noValidate
-                onSubmit={(event) => { void handleSubmit(onSubmit, onInvalid)(event); }}
-                className="contact-form-card editorial-enter"
-              >
+            <form
+              hidden={mode !== "form"}
+              noValidate
+              onSubmit={(event) => {
+                void handleSubmit(onSubmit, onInvalid)(event);
+              }}
+              className="contact-form-card editorial-enter"
+            >
               <div className="grid gap-5 md:grid-cols-2">
                 <Field
                   id={`${formId}-name`}
@@ -137,7 +244,9 @@ export function ContactSection({ title, description }: { title: SiteSetting["con
                 >
                   <Input
                     id={`${formId}-name`}
-                    placeholder={contactContent.fields.name.placeholder}
+                    placeholder={translate(
+                      contactContent.fields.name.placeholder,
+                    )}
                     variant="inverse"
                     aria-invalid={Boolean(errors.name)}
                     aria-describedby={
@@ -156,7 +265,9 @@ export function ContactSection({ title, description }: { title: SiteSetting["con
                   <Input
                     id={`${formId}-email`}
                     type="email"
-                    placeholder={contactContent.fields.email.placeholder}
+                    placeholder={translate(
+                      contactContent.fields.email.placeholder,
+                    )}
                     variant="inverse"
                     aria-invalid={Boolean(errors.email)}
                     aria-describedby={
@@ -194,9 +305,9 @@ export function ContactSection({ title, description }: { title: SiteSetting["con
                           onBlur={field.onBlur}
                         >
                           <SelectValue
-                            placeholder={
-                              contactContent.fields.projectType.placeholder
-                            }
+                            placeholder={translate(
+                              contactContent.fields.projectType.placeholder,
+                            )}
                           />
                         </SelectTrigger>
 
@@ -212,7 +323,7 @@ export function ContactSection({ title, description }: { title: SiteSetting["con
                               value={type}
                               variant="inverse"
                             >
-                              {type}
+                              <Copy>{type}</Copy>
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -228,7 +339,9 @@ export function ContactSection({ title, description }: { title: SiteSetting["con
                 >
                   <Input
                     id={`${formId}-location`}
-                    placeholder={contactContent.fields.location.placeholder}
+                    placeholder={translate(
+                      contactContent.fields.location.placeholder,
+                    )}
                     variant="inverse"
                     aria-invalid={Boolean(errors.location)}
                     aria-describedby={
@@ -248,7 +361,9 @@ export function ContactSection({ title, description }: { title: SiteSetting["con
                 >
                   <Textarea
                     id={`${formId}-message`}
-                    placeholder={contactContent.fields.message.placeholder}
+                    placeholder={translate(
+                      contactContent.fields.message.placeholder,
+                    )}
                     variant="inverse"
                     aria-invalid={Boolean(errors.message)}
                     aria-describedby={
@@ -259,8 +374,29 @@ export function ContactSection({ title, description }: { title: SiteSetting["con
                 </Field>
               </div>
 
-              {message && <p role={message.kind === "error" ? "alert" : "status"} className={cn("mt-4 rounded-md border p-3 text-sm", message.kind === "error" ? "border-red-300/60 text-red-200" : "border-forest-200/40 text-text-inverse")}>{message.text}</p>}
-              <p className="mt-5 text-xs text-text-inverse/85">Detail yang dikirim dipakai untuk konsultasi. <Link href="/kebijakan-privasi" className="underline underline-offset-2">Kebijakan privasi</Link>.</p>
+              {message && (
+                <p
+                  role={message.kind === "error" ? "alert" : "status"}
+                  className={cn(
+                    "mt-4 rounded-md border p-3 text-sm",
+                    message.kind === "error"
+                      ? "border-red-300/60 text-red-200"
+                      : "border-forest-200/40 text-text-inverse",
+                  )}
+                >
+                  <Copy>{message.text}</Copy>
+                </p>
+              )}
+              <p className="mt-5 text-xs text-text-inverse/85">
+                <Copy>Detail yang dikirim dipakai untuk konsultasi.</Copy>{" "}
+                <Link
+                  href="/kebijakan-privasi"
+                  className="underline underline-offset-2"
+                >
+                  <Copy>Kebijakan privasi</Copy>
+                </Link>
+                .
+              </p>
               <div className="mt-6">
                 <Button
                   type="submit"
@@ -269,11 +405,13 @@ export function ContactSection({ title, description }: { title: SiteSetting["con
                   className="contact-submit-button w-full"
                   disabled={isSubmitting}
                 >
-                  {isSubmitting ? "Mengirim…" : "Kirim detail proyek"}
+                  <Copy>
+                    {isSubmitting ? "Mengirim…" : "Kirim detail proyek"}
+                  </Copy>
                 </Button>
               </div>
             </form>
-          </Reveal>
+          </div>
         </div>
       </div>
     </section>
@@ -294,14 +432,14 @@ function Field({
   return (
     <div>
       <label htmlFor={id} className="contact-field-label">
-        {label}
+        <Copy>{label}</Copy>
       </label>
 
       {children}
 
       {error ? (
         <p id={`${id}-error`} role="alert" className="contact-field-error">
-          {error}
+          <Copy>{error}</Copy>
         </p>
       ) : null}
     </div>

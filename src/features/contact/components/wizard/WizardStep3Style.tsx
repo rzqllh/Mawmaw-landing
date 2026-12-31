@@ -1,4 +1,5 @@
 "use client";
+import { Copy } from "@/components/layout/language";
 
 import { useWizardStore } from "../../stores/use-wizard-store";
 
@@ -19,8 +20,8 @@ export function WizardStep3Style() {
     <div className="editorial-enter space-y-5 sm:space-y-6"
     >
       <div>
-        <h2 tabIndex={-1} id="wizard-step-3-title" className="mb-1 font-serif text-xl sm:text-2xl md:text-3xl font-normal text-white">Preferensi gaya</h2>
-        <p className="text-xs sm:text-sm font-sans text-white/70">Pilih gaya yang paling dekat dengan suasana yang Anda inginkan.</p>
+        <h2 tabIndex={-1} id="wizard-step-3-title" className="mb-1 font-serif text-xl sm:text-2xl md:text-3xl font-normal text-white"><Copy>Preferensi gaya</Copy></h2>
+        <p className="text-xs sm:text-sm font-sans text-white/70"><Copy>Pilih gaya yang paling dekat dengan suasana yang Anda inginkan.</Copy></p>
       </div>
 
       <div className="grid grid-cols-2 gap-4" role="group" aria-labelledby="wizard-step-3-title">
@@ -37,14 +38,14 @@ export function WizardStep3Style() {
               <span className="flex h-5 w-full gap-px" aria-hidden="true">
                 {style.colors.map(color => <span key={color} className="flex-1" style={{ backgroundColor: color }} />)}
               </span>
-              <span className="font-sans font-medium text-white">{style.label}</span>
-              <span className="text-xs leading-relaxed text-white/80">{style.description}</span>
+              <span className="font-sans font-medium text-white"><Copy>{style.label}</Copy></span>
+              <span className="text-xs leading-relaxed text-white/80"><Copy>{style.description}</Copy></span>
             </button>
           );
         })}
-        <button type="button" aria-pressed={data.stylePreference === "gaya-belum-tahu"} onClick={() => updateData({stylePreference:"gaya-belum-tahu"})} className={`col-span-2 min-h-11 rounded-lg border px-4 py-3 text-sm focus-visible:outline-2 focus-visible:outline-gold-300 ${data.stylePreference === "gaya-belum-tahu" ? "border-gold-300 bg-gold-500/10 text-gold-200" : "border-white/20 text-white/85"}`}>Belum menentukan gaya</button>
+        <button type="button" aria-pressed={data.stylePreference === "gaya-belum-tahu"} onClick={() => updateData({stylePreference:"gaya-belum-tahu"})} className={`col-span-2 min-h-11 rounded-lg border px-4 py-3 text-sm focus-visible:outline-2 focus-visible:outline-gold-300 ${data.stylePreference === "gaya-belum-tahu" ? "border-gold-300 bg-gold-500/10 text-gold-200" : "border-white/20 text-white/85"}`}><Copy>Belum menentukan gaya</Copy></button>
       </div>
-      <p className="text-xs text-white/75">Contoh palet saja, bukan pilihan material final.</p>
+      <p className="text-xs text-white/75"><Copy>Contoh palet saja, bukan pilihan material final.</Copy></p>
 
       <div className="flex justify-between pt-4">
         <button
@@ -52,7 +53,7 @@ export function WizardStep3Style() {
           onClick={prevStep}
           className="min-h-11 rounded-md px-6 py-3 font-sans font-medium text-white/70 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300"
         >
-          Kembali
+          <Copy>Kembali</Copy>
         </button>
         <button
           type="button"
@@ -60,7 +61,7 @@ export function WizardStep3Style() {
           onClick={nextStep}
           className="min-h-11 rounded-md bg-gold-200 px-8 py-3 font-sans font-semibold text-forest-950 transition-colors hover:bg-gold-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          Lanjut
+          <Copy>Lanjut</Copy>
         </button>
       </div>
     </div>
