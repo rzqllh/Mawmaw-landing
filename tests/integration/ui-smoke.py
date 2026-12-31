@@ -327,11 +327,12 @@ with sync_playwright() as p:
         for slug in ["modern-industrial-office","modern-scandinavian-kitchen-set","natural-industrial-bedroom","space-center","klinik-kelapa-dua","rumah-jagakarsa"]:
             response = page.goto(origin+"/projects/"+slug, wait_until="domcontentloaded")
             assert response and response.status == 404, (slug, response.status)
-            page.get_by_role("heading",name="Ruang ini belum tersedia.").wait_for(timeout=30000)
+            page.get_by_role("heading",name="Halaman tidak ditemukan",exact=True).wait_for(timeout=30000)
             assert slug not in sitemap
         record("portfolio-reference", concepts=6, privateDrafts=True, sitemapExcluded=True)
-        page.goto(origin+"/projects/ui-fixture-not-present", wait_until="domcontentloaded")
-        page.get_by_role("heading",name="Ruang ini belum tersedia.").wait_for(timeout=30000)
+        response = page.goto(origin+"/projects/ui-fixture-not-present", wait_until="domcontentloaded")
+        assert response and response.status == 404, "Unknown project must remain inaccessible"
+        page.get_by_role("heading",name="Halaman tidak ditemukan",exact=True).wait_for(timeout=30000)
         page.goto(origin+"/admin", wait_until="domcontentloaded")
         assert "/admin/login" in page.url
         record("protected-admin",redirectedToLogin=True)
