@@ -1,3 +1,4 @@
+import { Copy, LocalNav } from "@/components/layout/language";
 import Link from "next/link";
 
 export function filterCatalog<T extends { category: string }>(
@@ -19,14 +20,14 @@ export function CatalogFilters({ path, categories, current }: {
 }) {
   if (!categories.length) return null;
   return (
-    <nav aria-label={path === "/projects" ? "Kategori portofolio" : "Kategori artikel"} className="catalog-filters">
+    <LocalNav aria-label={path === "/projects" ? "Kategori portofolio" : "Kategori artikel"} className="catalog-filters">
       {["", ...categories].map(category => (
         <Link key={category} prefetch={false}
           href={category ? path + "?category=" + encodeURIComponent(category) : path}
           aria-current={category === current ? "page" : undefined}>
-          {category || "Semua"}
+          <Copy>{category || "Semua"}</Copy>
         </Link>
       ))}
-    </nav>
+    </LocalNav>
   );
 }

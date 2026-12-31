@@ -1,30 +1,64 @@
+import { Copy } from "@/components/layout/language";
+import { MediaCaption } from "@/components/layout/public-media";
+import { presentProject } from "@/components/layout/project-copy";
 import Link from "next/link";
-import Image from "next/image";
-import { ArrowDownRight } from "@phosphor-icons/react/dist/ssr";
-import { PhotoCredit } from "@/components/ui/photo-credit";
 import type { SiteSetting } from "@/shared/db-types";
-import { heroCopy } from "../hero-copy";
+import type { Project } from "@/data/public-content";
+import { heroCopy, proposition, selectHeroProject } from "../hero-copy";
+import { ProjectStage } from "./project-stage";
 
-export function HeroSection({ settings }: { settings: SiteSetting }) {
-  const { title, description, image } = heroCopy(settings);
+export function HeroSection({
+  settings,
+  projects,
+}: {
+  settings: SiteSetting;
+  projects: Project[];
+}) {
+  const { image, title, description, customImage } = heroCopy(settings);
+  const project = customImage ? undefined : selectHeroProject(projects);
+  const visual = customImage ? image : project?.coverImage;
   return (
-    <section id="home-hero" aria-labelledby="studio-title" className="section-container studio-hero">
-      <div className="studio-intro">
-        <h1 id="studio-title" className="display-title">{title}</h1>
-        <p>{description}</p>
-        <Link className="studio-action" href="/#kontak">
-          Diskusikan kebutuhan ruang <ArrowDownRight aria-hidden size={20} />
-        </Link>
-      </div>
-      <figure>
-        <div className="hero-photo">
-          <Image src={image.src} alt={image.alt || ""} fill preload
-            sizes="(min-width: 1376px) 730px, (min-width: 1024px) 53vw, (min-width: 768px) 48vw, 92vw"
-            placeholder={image.blurDataURL ? "blur" : "empty"} blurDataURL={image.blurDataURL}
-            className="object-cover" />
+    <section id="home-hero" aria-labelledby="studio-title">
+      <ProjectStage
+        custom={visual}
+        caption={
+          project ? (
+            <span className="stage-work-caption">
+              <Link href={"/projects/" + project.slug} className="studio-inline">
+                <Copy>{presentProject(project).title}</Copy>
+              </Link>
+              <MediaCaption image={project.coverImage} />
+            </span>
+          ) : customImage ? (
+            <MediaCaption image={{ ...image, alt: image.alt ?? "" }} />
+          ) : undefined
+        }
+      >
+        <div className="hero-message">
+          <h1 id="studio-title">
+            <Copy>
+              {title === proposition
+                ? "Interior dan furnitur sesuai ruang Anda."
+                : title}
+            </Copy>
+          </h1>
+          <p>
+            <Copy>
+              {description.startsWith("Kami merancang tata letak,")
+                ? "Mulai dari tata letak satu rumah atau satu lemari yang pas di sudut kamar."
+                : description}
+            </Copy>
+          </p>
+          <div className="hero-actions">
+            <Link
+              className="studio-action"
+              href={projects.length ? "/projects" : "/#layanan"}
+            >
+              <Copy>{projects.length ? "Lihat proyek" : "Lihat layanan"}</Copy>
+            </Link>
+          </div>
         </div>
-        <figcaption><PhotoCredit image={image} /></figcaption>
-      </figure>
+      </ProjectStage>
     </section>
   );
 }

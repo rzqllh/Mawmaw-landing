@@ -1,0 +1,524 @@
+/* Public material system: Japandi warmth, functional glass, and content-led bento.
+   Existing palette, route hierarchy and interaction contracts stay untouched. */
+.public-site,
+.lightbox-backdrop {
+  --studio-radius-control: 999px;
+  --studio-radius-media: 16px;
+  --studio-radius-panel: 24px;
+  --studio-radius-inner: 12px;
+  --studio-sheet: var(--paper);
+  --studio-mat: var(--linen);
+  --studio-outline: color-mix(in srgb, var(--pine) 20%, var(--ivory));
+  --studio-glass-solid: var(--paper);
+  --studio-glass-tint: rgb(255 254 250 / 92%);
+  --studio-glass-edge: rgb(255 254 250 / 72%);
+  --studio-glass-shadow: 0 5px 20px rgb(24 38 31 / 6%);
+  --studio-panel-pad: clamp(18px, 3vw, 44px);
+  --studio-bento-gap: clamp(16px, 2.1vw, 32px);
+  --studio-press: 140ms;
+  --studio-hover: 180ms;
+}
+
+/* Glass is a functional layer, not a decoration on every content card.
+   The pseudo-element owns the backdrop so fixed mobile menus keep viewport positioning. */
+.public-site .studio-header {
+  isolation: isolate;
+  background: transparent;
+  border-bottom: 0;
+}
+.public-site .studio-header::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: max(4px, env(safe-area-inset-top)) clamp(6px, 1.35vw, 22px) 0;
+  border-radius: 24px;
+  background: var(--studio-glass-solid);
+  border: 1px solid var(--studio-outline);
+  box-shadow: var(--studio-glass-shadow);
+}
+@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+  .public-site .studio-header::before {
+    background: var(--studio-glass-tint);
+    border-color: var(--studio-glass-edge);
+    -webkit-backdrop-filter: blur(14px) saturate(110%);
+    backdrop-filter: blur(14px) saturate(110%);
+  }
+}
+.public-site .studio-header .header-row:first-child {
+  min-height: clamp(66px, 5.4vw, 78px);
+}
+.public-site .studio-header .studio-menu {
+  background: var(--ivory);
+}
+.public-site .header-row :is(.mobile-inquiry, .studio-links a:last-child),
+.public-site .studio-header :is(.language-switch, .studio-menu-button) {
+  border-radius: var(--studio-radius-control);
+}
+.public-site .studio-header .header-row[data-layout="wide"] .studio-links a:not(:last-child) {
+  text-decoration-thickness: 1px;
+}
+.public-site .studio-header .studio-links a[aria-current]:not(:last-child) {
+  text-decoration: underline;
+  text-underline-offset: 0.38em;
+}
+.public-site .studio-action {
+  border-radius: var(--studio-radius-control);
+  min-height: 48px;
+  padding-inline: 1.35em;
+}
+.public-site :is(.studio-action, .mobile-inquiry, .scene-controls button, .language-switch, .studio-menu-button) {
+  transition: background-color var(--studio-hover) var(--ease-out),
+    color var(--studio-hover) var(--ease-out),
+    border-color var(--studio-hover) var(--ease-out),
+    transform var(--studio-press) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .public-site .studio-header :is(.language-switch, .studio-menu-button):hover {
+    background-color: var(--linen);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .public-site .studio-header::before {
+    background: var(--studio-glass-solid);
+    border-color: var(--studio-outline);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Hero: two purposeful surfaces. Artwork remains the larger focal anchor.
+   The text panel is matte linen, not glass, for sustained reading comfort. */
+.public-site .showroom {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: var(--studio-bento-gap);
+  align-items: stretch;
+  padding-top: clamp(28px, 5vw, 64px);
+  padding-bottom: clamp(36px, 5vw, 72px);
+}
+.public-site .stage-visual {
+  align-content: start;
+}
+.public-site .stage-frame {
+  aspect-ratio: 1.16;
+  border-radius: var(--studio-radius-panel);
+}
+.public-site .showroom-inner {
+  background: var(--studio-mat);
+  border: 1px solid var(--studio-outline);
+  border-radius: var(--studio-radius-panel);
+  padding: var(--studio-panel-pad);
+  align-items: center;
+  margin-bottom: clamp(36px, 4vw, 56px);
+  min-width: 0;
+}
+.public-site .hero-message {
+  max-width: 36rem;
+  padding: 0;
+}
+.public-site .hero-message h1 {
+  font-size: clamp(2.15rem, 3.75vw, 4.1rem);
+  line-height: 1.09;
+  letter-spacing: -0.044em;
+  max-width: 18ch;
+}
+.public-site .hero-message p {
+  max-width: 39ch;
+  margin-block: 1.25rem 1.6rem;
+}
+.public-site .stage-work-caption {
+  padding-inline: 0.35rem;
+}
+.public-site .scene-choice {
+  padding-inline: 0.35rem;
+}
+.public-site .scene-controls {
+  padding: 2px;
+  border-radius: var(--studio-radius-control);
+  background: var(--studio-sheet);
+}
+.public-site .scene-controls button {
+  border-color: var(--studio-outline);
+  background: var(--studio-sheet);
+}
+
+/* Selected projects: one broad visual, a focused supporting tile, then two works. */
+.public-site .showcase {
+  padding-top: clamp(24px, 3.2vw, 48px);
+  padding-bottom: var(--space-related);
+}
+.public-site .viewer {
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--studio-bento-gap);
+}
+.public-site .viewer > figure {
+  max-width: none;
+}
+.public-site .viewer > figure .studio-image {
+  border-radius: var(--studio-radius-media);
+}
+.public-site .viewer-story {
+  max-width: none;
+  background: var(--studio-sheet);
+  border: 1px solid var(--studio-outline);
+  border-radius: var(--studio-radius-panel);
+  padding: clamp(16px, 2.2vw, 32px);
+  gap: clamp(16px, 1.85vw, 28px);
+}
+.public-site .viewer-story figure {
+  width: 100%;
+}
+.public-site .viewer-story figure img {
+  border-radius: var(--studio-radius-inner);
+}
+.public-site .viewer-story .studio-subtitle {
+  line-height: 1.25;
+}
+.public-site .showcase-pair {
+  gap: var(--studio-bento-gap);
+  margin-top: var(--studio-bento-gap);
+  align-items: start;
+}
+.public-site .showcase-card {
+  background: var(--studio-sheet);
+  border: 1px solid var(--studio-outline);
+  border-radius: var(--studio-radius-panel);
+  padding: 10px;
+}
+.public-site .showcase-card .studio-image {
+  border-radius: var(--studio-radius-inner);
+}
+.public-site .showcase-card-caption,
+.public-site .showcase-card > .photo-credit {
+  padding-inline: 0.65rem;
+}
+.public-site .showcase-card > .photo-credit {
+  padding-bottom: 0.55rem;
+}
+.public-site .showcase-card:nth-child(2) {
+  margin-top: clamp(20px, 4vw, 58px);
+}
+
+/* Product browsing: comparison needs a consistent grid rather than decorative bento. */
+.public-site .joinery {
+  background: var(--studio-mat);
+  padding-block: var(--space-related);
+}
+.public-site .furniture-list {
+  gap: clamp(14px, 2.2vw, 32px);
+}
+.public-site .furniture-list article {
+  background: var(--studio-sheet);
+  border: 1px solid var(--studio-outline);
+  border-radius: var(--studio-radius-media);
+  padding: 8px;
+}
+.public-site .furniture-list .studio-image {
+  border-radius: var(--studio-radius-inner);
+}
+.public-site .furniture-list h3 {
+  margin-top: 0.7rem;
+  padding: 0 0.55rem 0.65rem;
+  text-wrap: pretty;
+}
+.public-site :is(.room-list, .catalog-filters) {
+  gap: 0.5rem;
+  padding: 6px 2px;
+}
+.public-site :is(.room-list, .catalog-filters) a {
+  border: 1px solid var(--studio-outline);
+  border-radius: var(--studio-radius-control);
+  padding-inline: 1rem;
+  background: var(--studio-sheet);
+}
+.public-site :is(.room-list, .catalog-filters) a[aria-current] {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: var(--ivory);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.public-site .type-choice select {
+  border-radius: var(--studio-radius-control);
+  background: var(--studio-sheet);
+}
+
+/* Services: a single forest panel. Tonal list treatment rather than stacked glass. */
+.public-site .service-short {
+  background: transparent;
+  padding: var(--space-related) var(--gutter) 0;
+}
+.public-site .service-short > .section-container {
+  width: min(100%, var(--container-max));
+  padding: clamp(24px, 4.4vw, 64px);
+  background: var(--surface-brand);
+  border-radius: var(--studio-radius-panel);
+  align-items: center;
+  gap: var(--studio-bento-gap);
+}
+.public-site .service-short ul {
+  padding: clamp(12px, 2vw, 24px);
+  background: rgb(247 245 239 / 8%);
+  border: 1px solid var(--border-dark);
+  border-radius: var(--studio-radius-media);
+}
+.public-site .service-short li a {
+  padding-block: 0.95rem;
+  min-height: 44px;
+}
+.public-site .service-short li:first-child a {
+  padding-top: 0.75rem;
+}
+.public-site .service-short li:last-child a {
+  padding-bottom: 0.75rem;
+}
+.public-site .approach {
+  width: min(calc(100% - 2 * var(--gutter)), var(--container-max));
+  background: var(--studio-mat);
+  border: 1px solid var(--studio-outline);
+  border-radius: var(--studio-radius-panel);
+  margin-block: var(--studio-bento-gap) var(--space-related);
+  padding: clamp(24px, 4vw, 64px);
+  align-items: start;
+  gap: var(--studio-bento-gap);
+}
+.public-site .approach .studio-title {
+  max-width: 18ch;
+}
+.public-site .approach p {
+  max-width: 50ch;
+}
+.public-site .journal-preview {
+  gap: var(--studio-bento-gap);
+  align-items: start;
+}
+.public-site .journal-preview .entry-lead {
+  background: var(--studio-sheet);
+  border: 1px solid var(--studio-outline);
+  border-radius: var(--studio-radius-panel);
+  padding: 10px;
+}
+.public-site .journal-preview .entry-lead .studio-image {
+  border-radius: var(--studio-radius-inner);
+}
+.public-site .journal-preview .entry-lead a > div:last-child {
+  padding: 0 0.55rem 0.65rem;
+}
+.public-site .journal-preview .entry-support .studio-image {
+  border-radius: var(--studio-radius-inner);
+}
+.public-site .invitation {
+  background: transparent;
+  padding: 0 var(--gutter) var(--space-related);
+}
+.public-site .invitation > .section-container {
+  width: min(100%, var(--container-max));
+  background: var(--studio-mat);
+  border: 1px solid var(--studio-outline);
+  border-radius: var(--studio-radius-panel);
+  padding: clamp(24px, 4.4vw, 64px);
+}
+.public-site .studio-footer {
+  padding-top: var(--space-related);
+}
+
+/* Shared route surfaces, with no changes to link destinations or form behavior. */
+.public-site .work-index .project-spread,
+.public-site .journal-index .editorial-entry {
+  border: 1px solid var(--studio-outline);
+  border-radius: var(--studio-radius-panel);
+  background: var(--studio-sheet);
+  padding: clamp(10px, 1.5vw, 20px);
+}
+.public-site :is(.work-index, .journal-index, .work-gallery, .detail-page, .product-pair, .service-index) .studio-image,
+.public-site .studio-profile figure img {
+  border-radius: var(--studio-radius-media);
+}
+.public-site .work-caption {
+  padding-inline: 0.35rem;
+}
+.public-site .product-pair > div {
+  padding: var(--studio-panel-pad);
+  background: var(--studio-sheet);
+  border: 1px solid var(--studio-outline);
+  border-radius: var(--studio-radius-panel);
+}
+.public-site .studio-services > ul {
+  padding-inline: clamp(16px, 2.1vw, 32px);
+  background: var(--studio-sheet);
+  border: 1px solid var(--studio-outline);
+  border-radius: var(--studio-radius-panel);
+}
+.public-site .studio-services li:first-child {
+  border-top: 0;
+}
+.public-site .service-toggle {
+  min-height: 48px;
+}
+.public-site .service-context > div {
+  background: var(--studio-mat);
+  padding: var(--studio-panel-pad);
+  border: 1px solid var(--studio-outline);
+  border-radius: var(--studio-radius-panel);
+}
+.public-site .profile-history dl > div {
+  border-radius: var(--studio-radius-inner);
+  padding: 1rem;
+  background: var(--studio-sheet);
+}
+.public-site .studio-contact .form-surface {
+  border-radius: var(--studio-radius-panel);
+  border: 1px solid var(--forest);
+  margin-inline: 0;
+}
+.public-site .studio-contact :is(input, textarea, [role="combobox"]) {
+  border-radius: var(--studio-radius-inner);
+}
+.public-site .studio-contact .contact-submit-button {
+  border-radius: var(--studio-radius-control);
+}
+.public-site .studio-contact .studio-mode {
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border-dark);
+  border-radius: var(--studio-radius-media);
+}
+.public-site .studio-contact .studio-mode button {
+  border-radius: var(--studio-radius-inner);
+}
+.lightbox-backdrop .gallery-tools {
+  background: var(--forest);
+  border-bottom: 1px solid var(--border-dark);
+}
+.lightbox-backdrop .lightbox-control {
+  border-radius: var(--studio-radius-control);
+  border: 1px solid var(--border-dark);
+  background: rgb(25 59 49 / 94%);
+}
+@supports ((backdrop-filter: blur(10px)) or (-webkit-backdrop-filter: blur(10px))) {
+  .lightbox-backdrop .touch-none > .lightbox-control {
+    background: rgb(25 59 49 / 91%);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .lightbox-backdrop .touch-none > .lightbox-control {
+    background: var(--forest);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Reflow the same DOM, not a duplicate mobile experience. */
+@media (max-width: 899px) {
+  .public-site .showroom {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding-top: 1.25rem;
+    padding-bottom: clamp(28px, 5vw, 54px);
+  }
+  .public-site .stage-frame {
+    border-radius: 18px;
+    aspect-ratio: 1.55;
+  }
+  .public-site .showroom-inner {
+    margin-bottom: 0;
+    padding: clamp(20px, 4.5vw, 32px);
+    border-radius: 18px;
+  }
+  .public-site .hero-message h1 {
+    font-size: clamp(2rem, 7.15vw, 3.3rem);
+    max-width: 20ch;
+  }
+  .public-site .hero-message p {
+    margin-block: 0.8rem 1.25rem;
+  }
+  .public-site .viewer {
+    grid-template-columns: 1fr;
+  }
+  .public-site .viewer-story {
+    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  }
+  .public-site .showcase-card:nth-child(2) {
+    margin-top: 0;
+  }
+  .public-site .service-short > .section-container,
+  .public-site .approach,
+  .public-site .invitation > .section-container {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+}
+@media (max-width: 680px) {
+  .public-site .studio-header::before {
+    inset: max(3px, env(safe-area-inset-top)) 4px 0;
+    border-radius: 20px;
+  }
+  .public-site .viewer-story {
+    grid-template-columns: 1fr;
+    padding: 14px;
+  }
+  .public-site .showcase-card,
+  .public-site .furniture-list article {
+    padding: 6px;
+  }
+  .public-site .furniture-list h3 {
+    padding: 0 0.35rem 0.5rem;
+    font-size: 0.98rem;
+  }
+  .public-site .journal-preview .entry-lead {
+    padding: 8px;
+    border-radius: var(--studio-radius-media);
+  }
+  .public-site .service-short > .section-container,
+  .public-site .approach,
+  .public-site .invitation > .section-container {
+    border-radius: 18px;
+    padding: 22px;
+  }
+  .public-site .service-short ul {
+    padding: 12px;
+  }
+  .public-site .studio-contact .form-surface {
+    padding-inline: 16px;
+    border-radius: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .public-site *,
+  .public-site *::before,
+  .public-site *::after,
+  .lightbox-backdrop * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Same component-shape language in the full-screen mobile menu and enquiry wizard. */
+.public-site .studio-menu .studio-links {
+  gap: 0;
+  border-top: 1px solid var(--studio-outline);
+}
+.public-site .studio-menu .studio-links a:not(:last-child) {
+  min-height: 54px;
+  padding-block: 0.65rem;
+  border-bottom: 1px solid var(--studio-outline);
+}
+.public-site .studio-menu .studio-links a:last-child {
+  margin-top: 1.25rem;
+  border-radius: var(--studio-radius-control);
+  min-height: 48px;
+  text-decoration: none;
+}
+.public-site .studio-contact .contact-form-card button {
+  border-radius: var(--studio-radius-inner);
+}
+.public-site .studio-contact .contact-form-card button:not([aria-pressed])[class*="bg-gold"],
+.public-site .studio-contact .contact-submit-button {
+  border-radius: var(--studio-radius-control);
+  min-height: 48px;
+}

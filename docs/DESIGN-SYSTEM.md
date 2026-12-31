@@ -1,16 +1,75 @@
 # Design system
 
-## Editorial direction
-Ruang & Material is an internal design direction, not a rebrand. The studio's public pages use an architectural editorial layout: warm paper, deep forest, restrained brass and genuine photographs. Use thin rules and content-led composition instead of generic glass cards. Keep the existing studio mark.
+## Public revamp — Japandi / soft bento / restrained glass
 
-- Paper and surfaces: #f7f6f2, #fffefa. Forest ink and dark studio bands: #112019. Brass #80622c on paper, #e0c28a on forest. Use the shared Tailwind tokens in `src/styles/globals.css` and semantic public aliases in `src/styles/studio.css`.
-- Display: Cormorant Garamond; body and interface: Plus Jakarta Sans. Natural Indonesian copy. Mobile gutters 16–20px; desktop section canvas max-width 1376px. Use 12-column 5/7 split where content allows. Hero photo is 4:3 mobile and 3:2 desktop, with a clear internal consultation action.
-- Section order: proposition, services, designer credentials, published portfolio if available, editorial articles, consultation. Portfolio and articles can be visited independently. Do not show claims, counts, customer testimonials or completed-project narratives without evidence.
-- Published, draft and unavailable catalogs are distinct. Preserve CMS owner custom text; exact generic legacy strings use the curated editorial defaults. Concepts-only headings and photo labels stay truthful. Hide unavailable contact fields and avoid displaying unverified legacy contact or stat-card copy.
-- Credits: label all known stock photos as illustrations. Keep photographer/source link when known, and never use a stock image as a designer portrait. The six PDF-derived reference projects start as private drafts. Only review and publish after approval.
-- Consultation: one internal entry, guided or direct form, explicit success/error, preserve input on failed storage. Optional WhatsApp link only after successful wizard persistence; external message is never sent automatically. Owner must verify configured studio contact number before release.
-- Motion: existing CSS and Motion. 100–180ms press/hover, 180–240ms meaningful disclosure, selection, dialog and cover transitions. No scrolljacking or hidden entrance content; honor reduced motion. No new GSAP dependency.
-- Keyboard: 44px minimum controls, strong focus indicator on both paper and forest, Escape for modal close and focus restoration. Selected filters and disclosures have non-color cues.
+The approved gallery-first hierarchy remains the design owner: proposition and
+real project visual, selected work, furniture references, services, designer,
+journal, then consultation. This is an evolution of the studio identity, not a
+rebrand. Use matte, natural surfaces and the existing mark. No faux wood texture,
+stock designer portrait, invented testimonials or product prices.
+
+### Architecture and primitives
+
+- SSOT for the public palette remains `src/styles/studio.css`: ivory #f7f5ef,
+  paper #fffefa, linen #efece3, forest #193b31, ink #18261f, pine #435950,
+  clay #884729, peach #f2c6a6. Public material component aliases live in
+  `src/styles/studio-material.css` after the established public stylesheet.
+  Admin/theme tokens in globals remain unchanged.
+- Typography: existing Plus Jakarta Sans. 3-level headline / section / body
+  scale; warm, direct Indonesian and corresponding English copy.
+  Avoid editorial excess, uppercase micro-labels and overlong headings.
+- Shape scale: 12px inner media, 16px media/cards, 24px grouped panels,
+  full radius only on controls (buttons, filter chips, navigation utilities).
+  Near-flat matte surfaces with subtle line separation.
+- Elevation: light, high-opacity glass only on the sticky navigation functional
+  layer; a solid paper fallback, reduced-transparency support, 14px blur and
+  one small shadow. Image viewer controls have separate dark solid fallbacks.
+  No translucent reading cards, blanket blur or background animation.
+- Bento: hero photo and text are separate purposeful surfaces; artwork is
+  largest. Selected works: dominant render, companion detail panel, two real
+  supporting works. Furniture uses equal cards for comparison rather than
+  random mosaic. Service list has a single forest panel with a tonal group.
+  Articles distinguish lead vs supporting entries. About and consultation
+  are quieter matte surfaces. Whitespace groups information, not empty space.
+- Responsive: same semantic DOM and routes, media first on mobile, one column
+  from 899px for hero/feature/contact, two furniture columns at narrow widths,
+  16px minimum margins. Do not position fixed dialogs inside a filtered
+  ancestor. Respect focus, contrast, 44px targets (48px primary), 320px reflow,
+  native keyboard, reduced motion and reduced transparency.
+- Motion: existing CSS/React Motion only; 140ms press, 180ms hover, meaningful
+  existing disclosure and cover transitions. Never animate blur or layout per
+  frame. No scroll-jacking, autoplay or new animation library.
+- CMS content: published, draft and unavailable remain separate. Explicitly
+  configured hero image/owner custom text stays; otherwise prefer real
+  published concept render, then credited stock fallback. Concept renders
+  are labelled. Stock images are illustrative, not project work/inventory.
+- Consultation: existing guided/direct forms, validation, focus, drafts and
+  context links remain. No new data handling, order behavior or external
+  message. Owner verification of production contact and publication stays gated.
+
+### Research translated into product decisions
+
+- Material Design 3 [design tokens](https://m3.material.io/foundations/design-tokens/overview),
+  [elevation](https://m3.material.io/styles/elevation/applying-elevation),
+  [motion](https://m3.material.io/styles/motion) and
+  [shape/type/color roles](https://developer.android.com/develop/ui/compose/designsystems/material3):
+  semantic roles, a restrained shape scale, tonal elevation, coherent state motion.
+  No Material component dependency or native Android theme is installed.
+- Apple HIG [Materials](https://developer.apple.com/design/human-interface-guidelines/materials)
+  and [Layout](https://developer.apple.com/design/human-interface-guidelines/layout):
+  keep glass in the functional/navigation layer; content remains legible.
+  This is a web interpretation, not native Apple Liquid Glass.
+- NN/g [visual hierarchy](https://www.nngroup.com/articles/visual-hierarchy-ux-definition/),
+  [proximity](https://www.nngroup.com/articles/gestalt-proximity/) and
+  [layer-cake scanning](https://www.nngroup.com/articles/layer-cake-pattern-scanning/):
+  one focal anchor, grouped captions, descriptive headings, quiet chrome.
+- Tuch et al. (2012), [visual complexity and prototypicality](https://research.google/pubs/the-role-of-visual-complexity-and-prototypicality-regarding-first-impression-of-websites-working-towards-understanding-aesthetic-judgments/):
+  restrained complexity and familiar navigation before visual effects.
+- W3C [WCAG 2.2](https://www.w3.org/TR/WCAG22/):
+  contrast, target size, reflow, focus visibility and non-color state cues.
+
+These are research-informed decisions, not claims of measured human eye tracking.
+The local candidate still requires production build/release verification.
 
 ## Admin boundary
 Admin login retains its current auth contract and uses a local credited studio illustration. Protected routes and database behavior are unchanged. Owner approval of admin authorization remains a separate release gate.

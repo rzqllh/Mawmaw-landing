@@ -1,4 +1,5 @@
 "use client";
+import { Copy } from "@/components/layout/language";
 
 import { useWizardStore } from "../../stores/use-wizard-store";
 
@@ -18,8 +19,8 @@ export function WizardStep5Timeline() {
     <div className="editorial-enter space-y-5 sm:space-y-6"
     >
       <div>
-        <h2 tabIndex={-1} id="wizard-step-5-title" className="mb-1 font-serif text-xl sm:text-2xl md:text-3xl font-normal text-white">Target waktu proyek</h2>
-        <p className="text-xs sm:text-sm font-sans text-white/70">Kapan Anda berencana memulai proyek?</p>
+        <h2 tabIndex={-1} id="wizard-step-5-title" className="mb-1 font-serif text-xl sm:text-2xl md:text-3xl font-normal text-white"><Copy>Target waktu proyek</Copy></h2>
+        <p className="text-xs sm:text-sm font-sans text-white/70"><Copy>Kapan Anda berencana memulai proyek?</Copy></p>
       </div>
 
       <div className="flex flex-col gap-3" role="group" aria-labelledby="wizard-step-5-title">
@@ -38,9 +39,9 @@ export function WizardStep5Timeline() {
               }`}
             >
               <div>
-                <span className="font-sans font-medium block">{time.label}</span>
+                <span className="font-sans font-medium block"><Copy>{time.label}</Copy></span>
                 <span className="mt-1 block font-sans text-sm text-white/70">
-                  {time.desc}
+                  <Copy>{time.desc}</Copy>
                 </span>
               </div>
               <div className={`w-5 h-5 rounded-full border-2 flex-shrink-0 flex items-center justify-center transition-colors ${
@@ -59,7 +60,7 @@ export function WizardStep5Timeline() {
           onClick={prevStep}
           className="min-h-11 rounded-md px-6 py-3 font-sans font-medium text-white/70 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300"
         >
-          Kembali
+          <Copy>Kembali</Copy>
         </button>
         <button
           type="button"
@@ -67,7 +68,7 @@ export function WizardStep5Timeline() {
           onClick={nextStep}
           className="min-h-11 rounded-md bg-gold-200 px-8 py-3 font-sans font-semibold text-forest-950 transition-colors hover:bg-gold-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          Lanjut
+          <Copy>Lanjut</Copy>
         </button>
       </div>
     </div>

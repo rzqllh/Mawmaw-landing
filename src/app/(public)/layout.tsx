@@ -1,17 +1,22 @@
+import { Copy, LanguageProvider } from "@/components/layout/language";
 import { ownerDraftEnabled } from "@/server/modules/draft";
-import { getProjectsSection } from "@/features/projects";
 import { getSiteSettings } from "@/features/settings";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
-import { navItems, siteConfig } from "@/data/public-content";
-import { resolveInPageHref } from "@/lib/navigation";
+import { siteConfig } from "@/data/public-content";
 import { serializeJsonLd } from "@/lib/seo";
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
-  const [settings, projects, preview] = await Promise.all([getSiteSettings(), getProjectsSection(), ownerDraftEnabled()]);
-  const hasProjects = projects.status === "ready" && projects.data.length > 0;
-  const links = navItems
-    .map(item => ({ ...item, href: item.href === "#proyek" && !hasProjects ? "/projects" : resolveInPageHref(item.href) }));
+  const [settings, preview] = await Promise.all([getSiteSettings(), ownerDraftEnabled()]);
+  const links = [
+    { label: "Proyek", href: "/projects" },
+    { label: "Furnitur", href: "/products" },
+    { label: "Layanan", href: "/services" },
+    { label: "Tentang", href: "/about" },
+    { label: "Artikel", href: "/articles" },
+    { label: "Kontak", href: "/contact" },
+    { label: "Mulai konsultasi", href: "/consultation" },
+  ];
   const name = settings.siteName || siteConfig.name;
   const structuredData = {
     "@context": "https://schema.org",
@@ -24,18 +29,18 @@ export default async function PublicLayout({ children }: { children: React.React
   };
 
   return (
-    <div className="public-site">
+    <LanguageProvider><div className="public-site">
       <script id="mawmaw-structured-data" type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }} />
-      <a href="#main-content" className="skip-content">Langsung ke konten</a>
+      <a href="#main-content" className="skip-content"><Copy>Langsung ke konten</Copy></a>
       {preview && (
         <div className="bg-gold-200 px-4 py-3 text-center text-sm font-semibold text-forest-900">
-          Pratinjau draf <a href="/api/disable-draft" className="ml-2 underline">Keluar</a>
+          <Copy>Pratinjau draf</Copy> <a href="/api/disable-draft" className="ml-2 underline"><Copy>Keluar</Copy></a>
         </div>
       )}
       <SiteHeader name={name} links={links} />
       <main id="main-content" tabIndex={-1}>{children}</main>
       <SiteFooter name={name} links={links} headline={settings.footerHeadline} summary={settings.footerSummary} copyright={settings.copyright} />
-    </div>
+    </div></LanguageProvider>
   );
 }

@@ -86,33 +86,56 @@ def check_selection_transition(target):
 def check_home(page):
     page.goto(origin, wait_until="domcontentloaded")
     expect(page.locator("h1")).to_have_count(1)
-    expect(page.locator("h1")).to_have_text("Desain interior untuk hunian dan ruang usaha")
-    cta = page.locator("#home-hero").get_by_role("link",name="Diskusikan kebutuhan ruang")
-    expect(cta).to_have_attribute("href", re.compile("^/?#kontak$"))
+    expect(page.locator("h1")).to_have_text("Interior dan furnitur sesuai ruang Anda.")
+    cta = page.locator("#home-hero").get_by_role("link",name="Lihat proyek",exact=True)
+    expect(cta).to_have_attribute("href", "/projects")
     expect(page.locator("a[href*='wa.me'],a[href^='tel:'],a[href^='mailto:']")).to_have_count(0)
     assert "6281234567890" not in page.content()
     assert "studio@example.invalid" not in page.content()
     assert page.locator('link[rel="preload"][as="image"]').count() <= 1
     assert page.locator("main > section").evaluate_all("els=>els.map(el=>el.id)") == [
-        "home-hero","layanan","tentang","proyek","artikel","kontak"]
-    image = page.locator("#home-hero img").bounding_box()
+        "home-hero","proyek","furnitur","layanan","tentang","artikel","kontak"]
+    image = page.locator("#home-hero .stage-frame img[data-visible=true]")
+    expect(image).to_be_visible()
+    expect(image).to_have_count(1)
+    frame = page.locator("#home-hero .stage-frame").bounding_box()
     bounds = cta.bounding_box()
-    width, height = page.viewport_size.values()
-    if width <= 390:
-        assert bounds["y"] + bounds["height"] < image["y"]
-        assert 15 <= image["x"] <= 21
-        assert abs(image["width"]/image["height"]-4/3) < .01
-        assert page.locator("#layanan").bounding_box()["y"] < height
-    if width >= 1200:
-        assert abs(image["width"]/image["height"]-1.5) < .01
-        assert bounds["x"] + bounds["width"] < image["x"]
+    width = page.viewport_size["width"]
+    assert frame["x"] >= 0 and frame["x"] + frame["width"] <= width + 1
+    if width <= 899:
+        # The approved hero is image-first and reflows above the copy.
+        assert frame["y"] + frame["height"] <= bounds["y"]
+        assert abs(frame["width"]/frame["height"]-1.55) < .03
+        assert frame["width"] >= width * .85
+    else:
+        assert abs(frame["width"]/frame["height"]-1.16) < .03
+        assert frame["x"] + frame["width"] <= bounds["x"]
     cta.click()
-    expect(page).to_have_url(re.compile("/#kontak$"))
-    expect(page.locator("#kontak h2").first).to_be_in_viewport()
+    expect(page).to_have_url(origin+"/projects")
+    expect(page.get_by_role("heading",name="Inspirasi ruang",exact=True)).to_be_visible()
     page.go_back()
     expect(page).to_have_url(origin+"/")
     page.go_forward()
-    expect(page).to_have_url(re.compile("/#kontak$"))
+    expect(page).to_have_url(origin+"/projects")
+
+
+def check_furniture_enquiry(page):
+    page.goto(origin+"/products", wait_until="domcontentloaded")
+    expect(page.get_by_role("heading",name="Furnitur custom",exact=True)).to_be_visible()
+    expect(page.locator("main [data-piece]")).to_have_count(6)
+    page.get_by_role("navigation",name="Furnitur per ruang").get_by_role("link",name="Dapur",exact=True).click()
+    expect(page).to_have_url(re.compile(r"/products\?room=Dapur#furnitur$"))
+    expect(page.locator("main [data-piece]")).to_have_count(2)
+    page.locator('main [data-piece="kabinet"] a').click()
+    expect(page).to_have_url(origin+"/products/kabinet")
+    expect(page.get_by_role("heading",name="Kabinet dapur",exact=True)).to_be_visible()
+    page.get_by_role("link",name="Minta penawaran",exact=True).click()
+    expect(page).to_have_url(origin+"/contact?product=kabinet")
+    expect(page.get_by_role("heading",name="Minta penawaran furnitur",exact=True)).to_be_visible()
+    expect(page.get_by_role("button",name="Form langsung",exact=True)).to_have_attribute("aria-pressed","true")
+    expect(page.locator("#kontak textarea")).to_have_value(re.compile("kabinet dapur",re.I))
+    # Do not submit any enquiry; this only verifies contextual prefill.
+    print("PASS furniture room filter, detail, enquiry context")
 
 def check_catalog(page,path):
     page.goto(origin+path,wait_until="domcontentloaded")
@@ -161,6 +184,7 @@ if __name__ == "__main__":
             page=ctx.new_page()
             if motion == "reduce":
                 check_home(page)
+                check_furniture_enquiry(page)
             check_catalog(page, "/projects")
             check_catalog(page, "/articles")
             if motion == "reduce":
